@@ -1,0 +1,33 @@
+# Runtime artifacts produced by the skills
+.swarm/
+.expert-team/
+
+# Backup files created by install.sh
+*.bak-*
+
+# Python
+__pycache__/
+*.pyc
+
+# Local AI tool configs (keep them out of this repo)
+.zcode/
+.claude/
+.agents/
+.cursor/
+.codex/
+.gemini/
+.windsurf/
+.opencode/
+.continue/
+.roo/
+.aider*
+.claude.json
+.zcode.json
+.mcp.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
