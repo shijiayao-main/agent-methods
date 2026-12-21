@@ -1,0 +1,11 @@
+# 文档索引
+
+根目录 [README](../README.md) 保留总览与安装步骤；各 skill 的详细说明在下方文档：
+
+| 文档 | 对应 skill | 一句话 |
+|---|---|---|
+| [expert-team.md](expert-team.md) | `skills/expert-team/` | 单任务专家流水线：`/expert-team` |
+| [swarm.md](swarm.md) | `skills/swarm/` | 分层蜂群：`/swarm` |
+| [xqc-swarm.md](xqc-swarm.md) | `skills/xqc-swarm/` | 分层蜂群加压档：`/xqc-swarm` |
+| [council.md](council.md) | `skills/council/` | 议会对抗分析（只读多视角对抗核对）：`/council` |
+| [anti-doc-ddos.md](anti-doc-ddos.md) | `skills/anti-doc-ddos/` | 面向人阅读的文档规范（结构优先 + 简洁措辞） |

@@ -1,0 +1,130 @@
+# agent-methods
+
+[English](README.md) | [简体中文](README.zh-CN.md) | **日本語**
+
+Claude Code / ZCode 向けのマルチエージェント協働およびドキュメント出力メソッド集です。6 つの skill と 15 の agent を含みます。
+
+| Skill | 役割 | トリガー | 詳細 |
+|---|---|---|---|
+| `expert-team` | 単一タスクのエキスパート流水線（調査／要件／設計／実装／レビュー／検証／ドキュメント／画像認識／セキュリティ／テスト設計） | `/expert-team` を明示的に実行 | [docs/expert-team.md](docs/expert-team.md) |
+| `swarm` | 階層蜂群：executive → director → lead → worker で実行を組織し、段階的に検収 | `/swarm` を明示的に実行 | [docs/swarm.md](docs/swarm.md) |
+| `xqc-swarm` | `swarm` の強化版：レビュー重視、大規模、予算を広めに解放 | `/xqc-swarm` を明示的に実行 | [docs/xqc-swarm.md](docs/xqc-swarm.md) |
+| `council` | 議会式対抗分析：N 視点を並行 → 高信頼主張の対抗チェック → 合意攻撃 → 最終仲裁（読み取り専用） | `/council` を明示的に実行 | [docs/council.md](docs/council.md) |
+| `anti-doc-ddos` | 人が読むためのドキュメント規範：構造の階層化 + 簡潔で無駄のない表現 | ドキュメントの起稿／改稿時に自動ロード（明示実行も可） | [docs/anti-doc-ddos.md](docs/anti-doc-ddos.md) |
+| `skill-creator` | skill の作成・改善・ベンチマーク（英語優先の執筆規約と出力言語ルールを内蔵） | skill の作成／編集／最適化時 | `skills/skill-creator/SKILL.md` |
+
+最初の 4 つはマルチエージェント協働の入口で、明示的に起動したときだけ動作します。`anti-doc-ddos` は横断的な執筆規範で、人向けのレポート・設計書・レビュー・まとめを生成する際に自動的に有効になりますが、どの入口も置き換えません。
+
+## 構造の全体像
+
+```text
+ユーザー ─▶ メイン会話
+        ├─ /expert-team ─▶ orchestrator ─▶ 11 名のエキスパート
+        │
+        ├─ /council ─▶ N 視点（平行）─▶ 対抗チェック ─▶ 合意攻撃 ─▶ 最終仲裁
+        │
+        └─ /swarm または /xqc-swarm ─▶ executive（統括）
+                                     └─▶ director（領域ごとに分担）
+                                           └─▶ lead（方向ごとにタスク分解）
+                                                 └─▶ 同じ 11 名のエキスパート（worker として実行）
+
+ドキュメント出力 ──▶ 各入口／メインモデルがレポート・設計書・レビュー・まとめを書くとき anti-doc-ddos を自動ロード
+```
+
+協働入口は同じ agent ファイル群を共有し、違いは組織方法とガバナンスの強度だけです。`council` は終始読み取り専用で、agent ファイルではなく Workflow ツールを使います。`anti-doc-ddos` はすべての入口にまたがって動作します。
+
+## 選び方
+
+| シナリオ | 使うもの |
+|---|---|
+| 1 つの開発タスクで「調査 → 設計 → コード変更 → 検証 → レビュー」が必要 | [`/expert-team`](docs/expert-team.md) |
+| 大規模・多方面・複数方向で、分担・スケジューリング・並行実施・段階的検収が必要 | [`/swarm`](docs/swarm.md) |
+| 同じく複雑だが、レビュー／再検証をより重視し、規模を大きく、判断をユーザーに投げ返したくない | [`/xqc-swarm`](docs/xqc-swarm.md) |
+| 読み取り専用の多角度対抗分析／重要な結論の納品前クロスチェック | [`/council`](docs/council.md) |
+| レポート・設計書・レビュー・振り返り・まとめ・長文回答を書く／直す | [`anti-doc-ddos`](docs/anti-doc-ddos.md) を自動ロード、または `/anti-doc-ddos` を明示実行 |
+| 単発の小さな修正、一度の検索で答えられる質問、雑談 | メインモデルが直接処理 |
+
+## リポジトリ構成
+
+```text
+agent-methods/
+├── README.md                 # English
+├── README.zh-CN.md           # 简体中文
+├── README.ja.md              # 日本語
+├── install.sh
+├── docs/                     # 各 skill の詳細説明（現状は中国語）
+│   ├── README.md             # ドキュメント索引
+│   ├── expert-team.md
+│   ├── swarm.md
+│   ├── xqc-swarm.md
+│   ├── council.md
+│   └── anti-doc-ddos.md
+├── skills/
+│   ├── expert-team/SKILL.md
+│   ├── swarm/SKILL.md
+│   ├── xqc-swarm/SKILL.md
+│   ├── council/SKILL.md
+│   ├── anti-doc-ddos/
+│   │   ├── SKILL.md
+│   │   └── references/{TEMPLATES.md, WRITING_STYLE.md}
+│   └── skill-creator/        # skill 執筆と評価ツールキット
+└── agents/                   # 15 個：orchestrator + 11 名のエキスパート + 3 つの swarm 管理ロール
+```
+
+## インストール
+
+このディレクトリを固定の場所に置き、次を実行します：
+
+```bash
+cd /path/to/agent-methods
+./install.sh
+```
+
+既定では既存の `~/.claude`、`~/.zcode`、`~/.agents` を検出し、6 つの skill と 15 の agent をシンボリックリンクします（いずれもなければ `~/.claude` を使用）。同名の項目が既にあれば `*.bak-<timestamp>` としてバックアップします。該当セッションを再起動すると有効になります。
+
+よく使うオプション：
+
+```bash
+./install.sh --host all        # .claude / .zcode / .agents に同時にデプロイ
+./install.sh --host claude     # Claude Code のみにデプロイ
+./install.sh --copy            # シンボリックリンクではなくファイルをコピー
+./install.sh --uninstall       # このスクリプトでデプロイしたリンク／コピーを削除
+```
+
+デプロイ先：
+
+```text
+~/.claude/skills/{swarm,xqc-swarm,expert-team,council,anti-doc-ddos,skill-creator}/SKILL.md
+~/.claude/agents/{orchestrator,researcher,...,swarm-lead}.md
+（~/.zcode、~/.agents も同じ構造）
+```
+
+## 使用前に確認する 2 点
+
+1. **モデルマッピング**：agent ファイル内の `model: sonnet` は別名であり、ホスト側で実際のモデルにマッピングする必要があります（Claude Code / ZCode のモデル設定で構成）。モデルを変えるときはデプロイ層のマッピングだけを変更すればよく、このリポジトリのファイルは触りません。
+2. **画像認識ロール**：`vision` はエキスパート団唯一の画像認識ロールです。マッピング先のモデルは画像入力に対応している必要があります。対応していない場合、画像を含むタスクは結果をでっち上げず、明示的にブロッカーを返します。
+
+ホストがネストされたディスパッチ（`Agent` または `Task` ツール）に対応していない場合、協働入口は「先に計画書を生成し、メイン会話がウェーブごとに代行実行する」モードに自動フォールバックします。検収と意思決定は依然としてオーケストレーターに属し、サブエージェントが実行中であるふりはしません。`anti-doc-ddos` はモデル別名やディスパッチツールに依存しません。
+
+## 実行時に書き込まれるファイル
+
+タスク中のレポートはタスクルート直下に書き込まれます。業務リポジトリの `.gitignore` に次を追加することをおすすめします：
+
+```gitignore
+.expert-team/
+.swarm/
+```
+
+| 入口 | 成果物の場所 |
+|---|---|
+| `expert-team` | `.expert-team/artifacts/<stage>-<expert>-<subtask>.md` |
+| `swarm` / `xqc-swarm` | `.swarm/charter.md`、`.swarm/state.md`、`.swarm/artifacts/...`（`EXEC_REPORT.md`、`DIRECTOR_REPORT.md`、`LEAD_REPORT.md` を含む） |
+| `council` | ファイル書き込みなし（読み取り専用）。成果物は会話で提示する分析裁定 |
+| `anti-doc-ddos` | 管理成果物なし。明示的なレビュー／改写時のみ新規ファイルを生成（既定 `<name>_clean.<ext>`、元ファイルは上書きしない） |
+
+すべてのエキスパートレポートは再開と検収のため先頭に統一のサマリー行を持ちます。管理ロールは管理成果物だけを書き、実際のコード変更は `coder` などの実行ロールがタスク票に従って行います。`anti-doc-ddos` の自動ロードはホストが description で skill をトリガーする仕組みに依存します。自動ロードされない場合は `/anti-doc-ddos` を明示実行してください。
+
+## さらに詳しく
+
+- 各 skill の詳細説明：[docs/README.md](docs/README.md)
+- 設計の要点・境界・品質ゲート：各 skill のドキュメントを参照。まずは [docs/swarm.md](docs/swarm.md) と [docs/anti-doc-ddos.md](docs/anti-doc-ddos.md) から。

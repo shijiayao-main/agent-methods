@@ -1,0 +1,130 @@
+# agent-methods
+
+**English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
+
+A set of multi-agent collaboration and document-writing methods for Claude Code / ZCode, containing 6 skills and 15 agents.
+
+| Skill | Purpose | Trigger | Docs |
+|---|---|---|---|
+| `expert-team` | Single-task expert pipeline (research / requirements / design / coding / review / verification / docs / vision / security / test design) | Explicit `/expert-team` | [docs/expert-team.md](docs/expert-team.md) |
+| `swarm` | Hierarchical swarm: executive → director → lead → worker, organizing execution with staged sign-off | Explicit `/swarm` | [docs/swarm.md](docs/swarm.md) |
+| `xqc-swarm` | Pressure-test variant of `swarm`: heavier review, larger scale, looser budget | Explicit `/xqc-swarm` | [docs/xqc-swarm.md](docs/xqc-swarm.md) |
+| `council` | Adversarial council analysis: N perspectives in parallel → adversarial cross-checking → consensus attack → final arbitration (read-only) | Explicit `/council` | [docs/council.md](docs/council.md) |
+| `anti-doc-ddos` | Human-readable document conventions: layered structure + concise, filler-free prose | Auto-loaded when drafting/rewriting documents (or explicit) | [docs/anti-doc-ddos.md](docs/anti-doc-ddos.md) |
+| `skill-creator` | Create, improve, and benchmark skills (with English-by-default authoring conventions) | Create/edit/optimize a skill | `skills/skill-creator/SKILL.md` |
+
+The first four are multi-agent entry points and start only on explicit invocation. `anti-doc-ddos` is a cross-cutting writing standard that takes effect automatically when producing human-facing reports, designs, reviews, and summaries; it does not replace any entry point.
+
+## Architecture at a glance
+
+```text
+User ─▶ Main conversation
+        ├─ /expert-team ─▶ orchestrator ─▶ 11 experts
+        │
+        ├─ /council ─▶ N perspectives (parallel) ─▶ adversarial cross-check ─▶ consensus attack ─▶ arbiter
+        │
+        └─ /swarm or /xqc-swarm ─▶ executive (coordination)
+                                     └─▶ director (domain split)
+                                           └─▶ lead (workstream tasks)
+                                                 └─▶ same 11 experts (as workers)
+
+Document output ──▶ anti-doc-ddos auto-loads when any entry point / main model writes reports, designs, reviews, or summaries
+```
+
+The collaboration entry points share the same set of agent files; they differ only in organization and governance intensity. `council` is read-only and uses the Workflow tool instead of dispatching agent files. `anti-doc-ddos` works across all entry points.
+
+## Choosing a skill
+
+| Scenario | Use |
+|---|---|
+| One engineering task needing "investigate → design → change code → verify → review" | [`/expert-team`](docs/expert-team.md) |
+| Large, multi-domain, multi-workstream task needing division of labor, scheduling, parallel execution, and staged sign-off | [`/swarm`](docs/swarm.md) |
+| Same complexity, but with heavier review/re-verification, larger scale, and less bouncing decisions back to you | [`/xqc-swarm`](docs/xqc-swarm.md) |
+| Read-only multi-angle adversarial analysis / cross-verifying important conclusions | [`/council`](docs/council.md) |
+| Writing/editing reports, designs, reviews, retrospectives, summaries, or long answers | Auto-loads [`anti-doc-ddos`](docs/anti-doc-ddos.md); can also be invoked as `/anti-doc-ddos` |
+| Small single-point edits, questions answerable by one lookup, chit-chat | Handled directly by the main model |
+
+## Repository layout
+
+```text
+agent-methods/
+├── README.md                 # English
+├── README.zh-CN.md           # 简体中文
+├── README.ja.md              # 日本語
+├── install.sh
+├── docs/                     # Detailed skill docs (Chinese for now)
+│   ├── README.md             # Docs index
+│   ├── expert-team.md
+│   ├── swarm.md
+│   ├── xqc-swarm.md
+│   ├── council.md
+│   └── anti-doc-ddos.md
+├── skills/
+│   ├── expert-team/SKILL.md
+│   ├── swarm/SKILL.md
+│   ├── xqc-swarm/SKILL.md
+│   ├── council/SKILL.md
+│   ├── anti-doc-ddos/
+│   │   ├── SKILL.md
+│   │   └── references/{TEMPLATES.md, WRITING_STYLE.md}
+│   └── skill-creator/        # skill authoring + eval toolkit
+└── agents/                   # 15: orchestrator + 11 experts + 3 swarm management roles
+```
+
+## Installation
+
+Clone or place this directory at a fixed location, then run:
+
+```bash
+cd /path/to/agent-methods
+./install.sh
+```
+
+By default it detects existing `~/.claude`, `~/.zcode`, and `~/.agents` directories and symlinks the 6 skills and 15 agents into them (falling back to `~/.claude` if none exist). Existing entries with the same name are backed up as `*.bak-<timestamp>`. Restart the corresponding session to take effect.
+
+Common options:
+
+```bash
+./install.sh --host all        # deploy to .claude / .zcode / .agents at once
+./install.sh --host claude     # deploy to Claude Code only
+./install.sh --copy            # copy files instead of symlinking
+./install.sh --uninstall       # remove symlinks/copies deployed by this script
+```
+
+Deployment locations:
+
+```text
+~/.claude/skills/{swarm,xqc-swarm,expert-team,council,anti-doc-ddos,skill-creator}/SKILL.md
+~/.claude/agents/{orchestrator,researcher,...,swarm-lead}.md
+(same layout under ~/.zcode and ~/.agents)
+```
+
+## Two prerequisites
+
+1. **Model mapping**: `model: sonnet` in agent files is an alias that the host must map to a concrete model (configure in the Claude Code / ZCode model settings). Switching models only changes the deployment-layer mapping; no files in this repo need to change.
+2. **Vision role**: `vision` is the only image-capable role in the expert team; the mapped model must support image input. Otherwise image tasks explicitly report a blocker instead of fabricating results.
+
+If the host does not support nested dispatch (no `Agent` or `Task` tool), collaboration entry points fall back to "generate a plan first, main conversation executes wave by wave"; acceptance and decisions still belong to the orchestrator, and it never pretends sub-agents are running. `anti-doc-ddos` does not depend on model aliases or dispatch tools.
+
+## Runtime files
+
+Task reports are written under the task root. Add the following to your project's `.gitignore`:
+
+```gitignore
+.expert-team/
+.swarm/
+```
+
+| Entry point | Artifacts |
+|---|---|
+| `expert-team` | `.expert-team/artifacts/<stage>-<expert>-<subtask>.md` |
+| `swarm` / `xqc-swarm` | `.swarm/charter.md`, `.swarm/state.md`, `.swarm/artifacts/...` (including `EXEC_REPORT.md`, `DIRECTOR_REPORT.md`, `LEAD_REPORT.md`) |
+| `council` | No file writes (read-only); output is an analysis verdict presented in the conversation |
+| `anti-doc-ddos` | No management artifacts; only creates new files on explicit review/rewrite (default `<name>_clean.<ext>`, never overwrites the original) |
+
+All expert reports start with a unified summary line for resumption and sign-off. Management roles only write management artifacts; actual code changes are made solely by execution roles such as `coder` per task orders. Auto-loading of `anti-doc-ddos` depends on the host triggering skills by description; invoke `/anti-doc-ddos` explicitly when it is not auto-loaded.
+
+## More
+
+- Detailed skill docs: [docs/README.md](docs/README.md)
+- Design notes, boundaries, and quality gates: see each skill doc; start with [docs/swarm.md](docs/swarm.md) and [docs/anti-doc-ddos.md](docs/anti-doc-ddos.md).
