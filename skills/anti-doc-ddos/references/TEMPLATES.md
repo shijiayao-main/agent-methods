@@ -120,9 +120,25 @@ stateDiagram-v2
   InReview --> InProgress: Rework
 ```
 
-Note: keep Mermaid node labels short — no long sentences, parentheses, or complex symbols; split diagrams that exceed 9 nodes or put detail in an appendix.
+Note: keep Mermaid node labels short — no long sentences, parentheses, or complex symbols; if the diagram needs a second caption sentence or becomes hard to read at its placed size, split it or put detail in an appendix (see §5).
 
-## 5. ASCII diagram templates (terminal / plain text)
+## 5. Splitting a giant diagram (simple → detailed)
+
+When a diagram stops being graspable in one view (caption needs “and also…”, a zone is a separate topic, or fitting it forces zooming or type smaller than body text), consider splitting by information role rather than shrinking it:
+
+| Piece | Role | Content | Standalone? |
+|---|---|---|---|
+| Overview figure | Mental model | Categories, layers, top-level relationships, one-line reading guide | Yes — own caption (+ source where the doc cites sources) |
+| Detail companion (table or appendix) | Lookup density | Per-category rows with parameters, exceptions, links | Yes — own caption (+ source) |
+
+Guidelines:
+
+- Give each piece its own caption, and numbering/source where the document uses them; cross-reference (“see table 3 / companion figure”) for depth, but don't make the companion required to understand the overview.
+- Dense parallel items usually belong in a table; a diagram is for relationship/structure.
+- Avoid presentation that only works across tiles (`(1/3)`, “overview/continued”) or that forces the reader to open the source file; where the medium paginates, check the figure doesn't break badly across a page break.
+- Check at the smallest real viewing context (page, slide, preview): type should stay comparable to body text and nothing should clip or overlap.
+
+## 6. ASCII diagram templates (terminal / plain text)
 
 Flow:
 
@@ -160,7 +176,7 @@ Timeline:
 10:00 Trigger ── 10:03 Alert ── 10:12 Localize ── 10:25 Roll back ── 10:40 Recover
 ```
 
-## 6. Before/after rewrite example
+## 7. Before/after rewrite example
 
 **Before (information wall; conclusion only at the end):**
 

@@ -2,19 +2,22 @@
 
 [← 返回 README](../README.md) · [文档索引](README.md)
 
-**多层级组织执行**：用户只面对主对话；主对话把需求原样交给独立 `swarm-executive`，由 executive 组织多个 `swarm-director` → `swarm-lead` → 专家 worker，层层判断、设计、执行、评审并逐级汇报，最终由 executive 交付闭环。
+**多层级组织执行**：用户只面对主对话；主对话把需求原样交给独立 `swarm-executive`，由 executive 组织多个 `swarm-director` → `swarm-lead` → 专家 worker，层层判断、设计、执行、评审并逐级汇报，最终由 executive 交付闭环。面向用户的节点/最终报告由 `user-writer` 呈现服务从 executive 的事实 brief 成文（事实不变，executive 校验并签名；不可用时 executive 自写）。
 
 ## 结构
 
 ```text
 用户 ⇄ 主对话（薄壳：传令 / 原样呈现 executive 的大节点汇报，过程静默）
           └─ swarm-executive（executive：需求转译、组织设计、排期、终审汇报）
+              ├─ user-writer（呈现服务：把 executive 的事实 brief 写成用户可读报告；一次性、off-chain）
               └─ swarm-director（director：按领域拆分、评审门禁）
                   └─ swarm-lead（lead：按方向技术设计、派 worker）
                       └─ worker 蜂群（12 位专家 agent）
 ```
 
-三个管理角色只写 `.swarm/` 管理产物；实际业务代码只由 worker 层的 `coder` 等按任务单修改。
+三个管理角色只写 `.swarm/` 管理产物；实际业务代码只由 worker 层的 `coder` 等按任务单修改。`user-writer` 是呈现服务（不是管理层）：executive 在节点处一次性派单，不占 span、不进返工/除名记录；它只读、不决策、不写文件，产出只是用户可读的报告文本。
+
+**文档受众边界**：`anti-doc-ddos` 只作用于用户可读输出（`user-writer` 成文的节点/最终报告、交付给用户的文档、主对话自己的用户可见消息）；内部过程文档（`.swarm/charter.md`、`.swarm/state.md`、task order、`DIRECTOR_REPORT.md`/`LEAD_REPORT.md`、worker 报告、`SUMMARY:` 行、证据/义务表格）是 agent-facing 协议件，保持固定结构、不做可读性重排。
 
 ## 组织模式（executive 按任务选择）
 
@@ -63,6 +66,7 @@
 - **双模式降级**：宿主派单工具不可用或不支持嵌套时，executive 返回计划书，主对话逐波代执行并回传结果；验收与下一步决策仍归 executive。各层同样不模拟调度、不编造下级结果。
 - **上下文与流程优化**：任务单与回报以路径 + `SUMMARY` 引用为主，不重复贴宪章/计划书全文；同域小改动可合并派单（独立评审优先不硬并）；不重复查读前序产物（复核例外）；工具循环软预算只是收敛提醒，质量与验证完备优先；上下文膨胀且连续性要求不高时可凭产物接力。
 - **增值回报**：内部每条回报（worker → lead → director → executive）= `SUMMARY:` 行 + 产物路径 + 一句最有信息量的增量信号（关键发现/风险/偏差）；纯状态回报不展开成段、不为过程叙述耗 token；executive 主业是成果汇报（三大节点）与管理下游，把有用信号攒进下一个节点汇报。
+- **用户出口呈现**：executive 在每个节点写「事实 brief」（结论、数字、表格、必填字段），派单 `user-writer` 成文，校验事实不变后签名；主对话仍原样呈现。可读性规范（`anti-doc-ddos`）只在用户可读输出上应用，过程文档不参与。
 
 ## 产物与命名
 
@@ -74,10 +78,10 @@
 | lead 报告 | `.swarm/artifacts/<领域>/<方向>/LEAD_REPORT.md` |
 | worker 报告 | `.expert-team/artifacts/<阶段号>-<专家>-<子任务号>.md` |
 
-面向用户汇报与产物路径使用英文注册名/代号（executive / director / lead / worker）；领域和方向目录可用中文技术名。建议业务仓库 `.gitignore` 忽略 `.swarm/` 与 `.expert-team/`。
+面向用户汇报与产物路径使用英文注册名/代号（executive / director / lead / user-writer / worker）；领域和方向目录可用中文技术名。建议业务仓库 `.gitignore` 忽略 `.swarm/` 与 `.expert-team/`。
 
 ## 前提与边界
 
-- 需要部署三份 `swarm-*.md` 与 12 位专家 agent；缺失时入口明确报错并终止，不会模拟执行。
+- 需要部署三份 `swarm-*.md` 与 12 位专家 agent；缺失时入口明确报错并终止，不会模拟执行。`user-writer` 可选：未部署或派单失败时 executive 自行撰写用户报告，不阻塞交付。
 - agents 的 `model: sonnet` 需宿主映射到实际模型；`vision` 要求映射模型支持图像输入。
 - 多层级组织比单模型直接回答更耗 token 与时间；简单/单任务请直接用主模型或 `/expert-team`。更重评审与更大规模用 `/xqc-swarm`。

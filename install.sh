@@ -2,11 +2,11 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SKILLS=(swarm xqc-swarm expert-team council combo anti-doc-ddos skill-creator)
+SKILLS=(swarm xqc-swarm expert-team council combo anti-doc-ddos skill-creator commit-fusion)
 AGENTS=(
   orchestrator researcher analyst architect coder reviewer
   spec-reviewer security-reviewer test-designer verifier tech-writer vision arbiter
-  swarm-executive swarm-director swarm-lead
+  swarm-executive swarm-director swarm-lead user-writer
 )
 
 MODE="symlink"

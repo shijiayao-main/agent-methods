@@ -1,15 +1,18 @@
 ---
 name: anti-doc-ddos
-description: "Document readability conventions for human-facing documents and long answers: conclusion first, layered progressive disclosure, clear heading hierarchy, tables/diagrams for relationships, flows, and data, details moved to appendices, and concise filler-free prose. Load before drafting, rewriting, or reviewing any report, design, review, retrospective, summary, guide, or long answer. Never drops facts or evidence — it only reorganizes, adds navigation, and tightens wording. Not for machine-parsed output, code files, or raw logs/transcripts. (触发词：文档可读性、去 DDoS、去 AI 腔、/anti-doc-ddos)"
+description: "Use before writing or rewriting any user-facing output — report, design doc, review, retrospective, summary, guide, plan, analysis, or substantive answer to the user. Conclusion first, layered progressive disclosure, clear headings, tables/diagrams for relationships, flows and data, details pushed to appendices, concise filler-free prose; never drops facts or evidence, only reorganizes, adds navigation, and tightens wording. Not for internal AI-generated process artifacts (agent-to-agent reports, task orders, ledgers, SUMMARY lines), code files, machine-parsed output, or raw logs. (触发词：文档可读性、去 DDoS、去 AI 腔、/anti-doc-ddos)"
+when_to_use: "Load whenever about to produce or rewrite content the user reads (files or chat) — reports, analyses, designs, reviews, summaries, guides, plans, or substantive answers. Never wait to be asked. Skip for internal agent/process artifacts (not user-facing), trivial replies, code files, machine output, raw logs."
 ---
 
 # Document Readability (anti-doc-ddos)
 
-Human-facing documents are not database dumps, nor a dump of everything the model knows. Readers have limited working memory: a conclusion buried at the end, a wall of flat data, and no hierarchy or diagrams make comprehension expensive ("information DDoS").
+Human-facing outputs — documents and substantive answers to the user alike — are not database dumps, nor a dump of everything the model knows. Readers have limited working memory: a conclusion buried at the end, a wall of flat data, and no hierarchy or diagrams make comprehension expensive ("information DDoS").
 
 This skill is not about cutting information density — it is about **layering it for readers and tightening the wording**: let the reader get the conclusion and the basis for a decision in 30 seconds, then drill down to evidence and details as needed. **Information is only moved, never lost**; risks, failures, and unverified items stay visible at the top layer and are never "prettified" away.
 
 **Language**: Respond in the language the user writes in, and write generated documents in the same language unless the user specifies otherwise.
+
+**Audience boundary**: this skill is for output a human user will read — reports, documents, analyses, and substantive answers addressed to the user (including swarm user-facing milestone/final reports composed by `user-writer`). It is **not** for AI-generated internal process artifacts: agent-to-agent reports (e.g. `DIRECTOR_REPORT.md` / `LEAD_REPORT.md` / worker artifacts under `.expert-team/artifacts/`), task orders, charter/state ledgers, `SUMMARY:` lines, and evidence/obligations tables. Those are agent-facing protocol documents — they keep their fixed structure, follow their own template, and do not need readability rewrites; applying this skill to them only burns tokens.
 
 ## 1. Core principles
 
@@ -61,10 +64,10 @@ Trimming rules:
 
 ## 4. Structure, typography, and density
 
-- **Headings**: at most 3–4 levels deep; consistent style at each level; one core question per section.
-- **Paragraphs**: one central idea per paragraph, topic sentence first; keep to 3–5 sentences, otherwise split or convert to a list/table.
-- **Lists**: only for parallel items, steps, or condition checklists; don't bullet-point the whole document; nesting at most 2 levels.
-- **Tables**: for multi-object comparisons, states, and parameter matrices; keep 3–6 key columns in the body and move wide/full tables to appendices; add a one-line caption before the table stating what it shows; bold key rows when useful.
+- **Headings**: usually no deeper than 3–4 levels; consistent style at each level; one core question per section.
+- **Paragraphs**: one central idea per paragraph, topic sentence first; when a paragraph carries several ideas or starts running long (roughly beyond 3–5 sentences), split it or convert to a list/table.
+- **Lists**: only for parallel items, steps, or condition checklists; don't bullet-point the whole document; keep nesting shallow (about 2 levels at most).
+- **Tables**: for multi-object comparisons, states, and parameter matrices; keep only the key columns in the body (typically 3–6) and move wide/full tables to appendices; add a one-line caption before the table stating what it shows; bold key rows when useful.
 - **Emphasis**: bold for conclusions, key numbers, and risks only; don't bold whole paragraphs or highlight everywhere.
 - **Numbers**: give "primary metric + baseline/change + meaning"; don't flatten all metrics with equal weight; secondary metrics go to an appendix table.
 - **Terminology**: explain each term once at first use; avoid walls of undefined acronyms.
@@ -79,7 +82,7 @@ Goal: every sentence gives the reader something new (a fact, evidence, causality
 - **Stop at the deliverable**: no chat sign-offs ("Hope this helps!", "Let me know if you have further questions!"; "希望对您有所帮助", "如果您还有其他问题，欢迎随时提问").
 - **Concrete over vague**: numbers and evidence beat adjectives ("8/8 tests pass vs 0/15" over "significantly better"); give a specific source instead of "experts believe" / "专家认为"; drop filler transitions ("It is worth noting that" / "值得注意的是", "In summary" / "综上所述", "needless to say" / "不难发现", "it should be pointed out" / "需要指出的是").
 - **Measured hedging**: label a doubt as a suspicion with a verification path, instead of piling up may/probably/possibly; avoid empty "not only… but also" contrasts and forced rule-of-three triads.
-- **Short sentences**: one information point per clause; keep em-dashes to at most 2 in a document, preferring periods.
+- **Short sentences**: one information point per clause; prefer periods to em-dashes (more than a couple in a document starts to read as style rather than structure).
 - **Keep what carries information**: Markdown structure, verbatim log/command/error-code quotes, domain terminology, and causal sentences are not filler — don't delete them to "sound cleaner".
 - **Examples**:
   - Bad: "This fix played a vital role." → Good: "After the fix, the API latency dropped from 4.2s to 1.1s."
@@ -103,10 +106,24 @@ Prefer a diagram over long prose when:
 How to draw and keep them readable:
 
 - In Markdown-rendering environments prefer Mermaid (`flowchart LR`, `sequenceDiagram`, `stateDiagram-v2`, `timeline`); in terminals or uncertain renderers use monospaced ASCII art; don't rely on external images. See `references/TEMPLATES.md` for examples.
-- One idea per diagram; aim for ≤9 nodes, split into a main diagram + appendix detail beyond that.
+- One clear point per diagram is a good default: if a single caption sentence can't cover it, or the caption needs “and also…”, that's a signal to split it or move detail out — not a node-count quota.
 - Arrows must represent real relationships; nodes use short labels (a short phrase or identifier), not whole sentences.
 - Add a one-line caption/conclusion before the diagram; don't drop a diagram and make readers guess.
 - Never use color as the only differentiator; diagrams are not decoration — if one line of text explains it, skip the diagram.
+
+**Avoid giant figures — a wall of diagram is still doc DDoS**
+
+Whether a figure is "giant" is a reading-experience judgment, not a pixel area, node count, or point-size cutoff:
+
+- **Question test**: where the reader actually meets it (page, slide, chat/report preview), can they grasp the point in one view — without zooming, scrolling, or opening the source file? Is it answering one question clearly? A caption that needs “and also…”, or a region that is really another topic, is a sign to split or move detail out — whatever the node count.
+- **Check the strictest real view**: judge at the smallest medium the reader will use, not the source file. If fitting it forces type noticeably smaller than the document's normal body text, or would need a fold-out, magnifier, or “continued” tile, the content is overloaded. There is no universal point-size or node limit — viewing distance and medium decide; the document's own body text is the reference.
+- **Split by information role, not by area**:
+  - **Overview**: the mental model — categories, layers, main flow; glanceable at reading size.
+  - **Detail companion**: parameters, enumerations, exceptions — a table or appendix, where readers scan/search instead of decoding geometry.
+  - Each piece should stand on its own with its own caption (plus numbering/source citation where the document uses them); cross-reference for depth (“see table 3 / companion figure”) without requiring the companion to understand the overview.
+- **Diagrams for structure, tables for lists**: parallel items, parameters, and exceptions usually read better as a table; when a diagram's boxes are bullet points in disguise, shorten labels to phrases, drop a layer, or move detail out.
+- **Fragments and posters**: avoid figures that only work as tiles (`(1/3)`, “overview/continued”) or by opening the source file, dense multi-panel walls, and box matrices that are really tables — each section should land as a complete thought. Where the medium paginates, a figure that straddles a page break breaks that flow too.
+- **Redesign, don't shrink**: when the check fails, try splitting overview/detail, switching to a table, or dropping a layer; shrinking the figure or adding zoom instructions rarely fixes the reader's problem.
 
 Minimal example:
 
@@ -130,6 +147,7 @@ Request ─▶ Triage/schedule ─▶ Parallel work ─▶ Independent review �
 - **10-second test**: from headings and the first screen alone, can the reader see the conclusion, key evidence, and next step?
 - **Drill-down test**: is each section's first sentence its conclusion? Can details be located quickly via headings or references?
 - **Diagram test**: are any relationships, flows, or comparisons written as long prose when a diagram or table would do?
+- **Giant-diagram test**: does each figure make its point in one view at the size/medium the reader actually uses — no zoom, scroll, page-turn, or source file? If one caption sentence can't cover it, or a region is another topic, split into overview + detail table/appendix (§6).
 - **Honesty test**: are key numbers, risks, failures, and unverified items still visible at the top? Can evidence be traced to its source?
 - **Noise test**: remove sentences that only restate, set up, or summarize; check that long paragraphs are split and wide tables pushed down; scan for filler, chatty phrasing, puffery, and vague attribution.
 - **Template compatibility**: are mandatory templates, required fields, and protocol fields preserved? This skill changes only organization and presentation inside them.
@@ -149,7 +167,7 @@ Request ─▶ Triage/schedule ─▶ Parallel work ─▶ Independent review �
 
 ## 10. Boundaries and collaboration
 
-- **Not for**: code files themselves, machine-parsed JSON/CSV/API output, verbatim transcripts or raw logs (they can be appendix material); for purely creative writing, follow the user's style preferences.
+- **Not for**: AI-generated internal process artifacts meant for other agents (agent-to-agent reports, task orders, ledgers, `SUMMARY:` lines, structured evidence tables) — they keep their protocol format; code files themselves; machine-parsed JSON/CSV/API output; verbatim transcripts or raw logs (they can be appendix material); for purely creative writing, follow the user's style preferences.
 - **Structure and wording are one skill**: this skill covers structure/information layering (§1–§4, §6) and concise wording (§5); when generating, organize layers and visuals first, then tighten sentences.
 - **Quality first**: never delete facts, numbers, failure records, risks, or unverified items for the sake of "concise, clean, short"; uncertain content may be pushed deeper or labeled, but must remain traceable.
 - **Hard protocols win**: when a report has a mandatory first line (e.g. `SUMMARY:`), fixed sections, or required statistics tables, those requirements override this skill's layout advice; this skill only decides how to organize and present within them.
