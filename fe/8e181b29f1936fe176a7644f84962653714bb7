@@ -1,0 +1,50 @@
+README.ja.md
+  h_7dc1bf3887130d 5,13,17,23,25,27-30,32,37,47,65,72,77,89,103-104,129
+README.md
+  h_7dc1bf3887130d 5,13,17,23,25,27-30,32,37,47,65,72,77,89,103-104,129
+README.zh-CN.md
+  h_7dc1bf3887130d 5,13,17,23,25,27-30,32,37,47,65,72,77,89,103-104,129
+agents/arbiter.md
+  h_7dc1bf3887130d 1-77
+agents/orchestrator.md
+  h_7dc1bf3887130d 10,34,62,107,121,201,209
+agents/swarm-director.md
+  h_7dc1bf3887130d 3,33,61,76,91-101,107
+agents/swarm-executive.md
+  h_7dc1bf3887130d 3,57,82-89,92-94,137-138,161-162,171,181
+agents/swarm-lead.md
+  h_7dc1bf3887130d 3,26,90,114,124,127,143-151,156
+docs/README.md
+  h_7dc1bf3887130d 11
+docs/combo.md
+  h_7dc1bf3887130d 1-40
+docs/expert-team.md
+  h_7dc1bf3887130d 17,35,59
+docs/swarm.md
+  h_7dc1bf3887130d 14,19-36,59,65,81
+docs/xqc-swarm.md
+  h_7dc1bf3887130d 26,38-40,63
+install.sh
+  h_7dc1bf3887130d 5,8
+skills/combo/SKILL.md
+  h_7dc1bf3887130d 1-83
+skills/council/SKILL.md
+  h_7dc1bf3887130d 3
+skills/expert-team/SKILL.md
+  h_7dc1bf3887130d 8,21,48
+skills/swarm/SKILL.md
+  h_7dc1bf3887130d 3,40-57,72,135
+skills/xqc-swarm/SKILL.md
+  h_7dc1bf3887130d 3,15,33,45-47,54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fe8e181b29f1936fe176a7644f84962653714bb7",
+  "prompts": {},
+  "humans": {
+    "h_7dc1bf3887130d": {
+      "author": "shijiayao <32740499+shijiayao-main@users.noreply.github.com>"
+    }
+  }
+}
