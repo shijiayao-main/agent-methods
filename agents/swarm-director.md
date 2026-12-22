@@ -83,7 +83,7 @@ After receiving the task order, first check the tool list actually available thi
   - Per-workstream result table (workstream / lead / status / key evidence path / rework count)
   - **Review gate record** (reviewer/method, verdict, rejected items and closure)
   - Remaining risks and unverified items, items for executive ruling
-  - Cost and resources: successful agent count (by registered role: `swarm-lead` N · worker by expert name N... + total), token consumption (aggregated from lower-level reports: model requests, input tokens / output tokens (of which reasoning tokens) / cache hits and ratio / uncached input / total tokens, per-role table; write `N/A` when unavailable), waves, rework count
+  - Cost and resources: successful agent count (by registered role: `swarm-lead` N · worker by expert name N... + total), token consumption (aggregate lower-level reports; missing items may be read-only queried from the host telemetry DB per `skills/swarm/SKILL.md` §10 and stated as such: model requests incl. retries, input tokens / output tokens (of which reasoning tokens) / cache-hit (cache read) tokens and share / uncached input / total tokens, tool calls, per-role table; use the §10 field definitions; write `N/A` with a reason when genuinely unavailable, never fabricate), waves, rework count
 - When `verdict=REWORK`, executive sends it back with a gap list; upon feedback, reuse completed workstreams first, don't redo already-passed parts.
 - Reports target executive, not the user directly; role names use English registered names/codes (`swarm-executive` / `swarm-director` / `swarm-lead` or executive/director/lead), not generic job titles.
 

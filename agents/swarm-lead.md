@@ -133,7 +133,7 @@ Each worker task order must be self-contained with "five elements + artifact pat
   - Task table: subtask / worker / status / acceptance verdict / artifact path / rework count
   - Verification and review evidence (command output excerpts, review verdict excerpts)
   - Unverified items, remaining risks, items for director ruling
-  - Cost and resources: successful worker count (by expert name + total), token consumption (from dispatch/completion notification usage or host export: model requests, input tokens / output tokens (of which reasoning tokens) / cache hits and ratio / uncached input / total tokens, per-role table; write `N/A` when unavailable), waves, rework count
+  - Cost and resources: successful worker count (by expert name + total), token consumption (from dispatch/completion notification usage or read-only host telemetry per `skills/swarm/SKILL.md` §10: model requests incl. retries, input tokens / output tokens (of which reasoning tokens) / cache-hit (cache read) tokens and share / uncached input / total tokens / tool calls, per-role table; `agent_*/metadata.json` is cross-check only; write `N/A` with a reason when genuinely unavailable, never fabricate), waves, rework count
 - When `verdict=REWORK`, director sends it back with a gap list; reuse passed tasks, don't redo.
 - Reports target director, not the user directly; role names use English registered names/codes (`swarm-executive` / `swarm-director` / `swarm-lead` or executive/director/lead), not generic job titles.
 
