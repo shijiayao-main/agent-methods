@@ -1,0 +1,16 @@
+agents/analyst.md
+  h_7dc1bf3887130d 29
+agents/orchestrator.md
+  h_7dc1bf3887130d 105,223
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4b52edea77d40542fd641d2f3cdaacd633588a9f",
+  "prompts": {},
+  "humans": {
+    "h_7dc1bf3887130d": {
+      "author": "shijiayao <32740499+shijiayao-main@users.noreply.github.com>"
+    }
+  }
+}
