@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-A set of multi-agent collaboration and document-writing methods for Claude Code / ZCode, containing 6 skills and 15 agents.
+A set of multi-agent collaboration and document-writing methods for Claude Code / ZCode, containing 7 skills and 16 agents.
 
 | Skill | Purpose | Trigger | Docs |
 |---|---|---|---|
@@ -10,28 +10,31 @@ A set of multi-agent collaboration and document-writing methods for Claude Code 
 | `swarm` | Hierarchical swarm: executive → director → lead → worker, organizing execution with staged sign-off | Explicit `/swarm` | [docs/swarm.md](docs/swarm.md) |
 | `xqc-swarm` | Pressure-test variant of `swarm`: heavier review, larger scale, looser budget | Explicit `/xqc-swarm` | [docs/xqc-swarm.md](docs/xqc-swarm.md) |
 | `council` | Adversarial council analysis: N perspectives in parallel → adversarial cross-checking → consensus attack → final arbitration (read-only) | Explicit `/council` | [docs/council.md](docs/council.md) |
+| `combo` | Combined orchestration: council pins the direction → expert team lands the work, with a structured handoff brief (`combo_brief.md`) | Explicit `/combo` | [docs/combo.md](docs/combo.md) |
 | `anti-doc-ddos` | Human-readable document conventions: layered structure + concise, filler-free prose | Auto-loaded when drafting/rewriting documents (or explicit) | [docs/anti-doc-ddos.md](docs/anti-doc-ddos.md) |
 | `skill-creator` | Create, improve, and benchmark skills (with English-by-default authoring conventions) | Create/edit/optimize a skill | `skills/skill-creator/SKILL.md` |
 
-The first four are multi-agent entry points and start only on explicit invocation. `anti-doc-ddos` is a cross-cutting writing standard that takes effect automatically when producing human-facing reports, designs, reviews, and summaries; it does not replace any entry point.
+The first five are multi-agent entry points and start only on explicit invocation. `anti-doc-ddos` is a cross-cutting writing standard that takes effect automatically when producing human-facing reports, designs, reviews, and summaries; it does not replace any entry point.
 
 ## Architecture at a glance
 
 ```text
 User ─▶ Main conversation
-        ├─ /expert-team ─▶ orchestrator ─▶ 11 experts
+        ├─ /expert-team ─▶ orchestrator ─▶ 12 experts (incl. arbiter for verdict clashes)
         │
-        ├─ /council ─▶ N perspectives (parallel) ─▶ adversarial cross-check ─▶ consensus attack ─▶ arbiter
+        ├─ /council ─▶ N perspectives (parallel) ─▶ adversarial cross-check ─▶ consensus attack ─▶ arbiter merge (in-council step)
         │
-        └─ /swarm or /xqc-swarm ─▶ executive (coordination)
-                                     └─▶ director (domain split)
+        ├─ /combo ─▶ council segment (pins direction) ─▶ combo_brief.md ─▶ expert-team segment (lands the work)
+        │
+        └─ /swarm or /xqc-swarm ─▶ executive (coordination, organizational patterns)
+                                     └─▶ director (domain split, review gates; optional acceptance line)
                                            └─▶ lead (workstream tasks)
-                                                 └─▶ same 11 experts (as workers)
+                                                 └─▶ same 12 experts (as workers)
 
 Document output ──▶ anti-doc-ddos auto-loads when any entry point / main model writes reports, designs, reviews, or summaries
 ```
 
-The collaboration entry points share the same set of agent files; they differ only in organization and governance intensity. `council` is read-only and uses the Workflow tool instead of dispatching agent files. `anti-doc-ddos` works across all entry points.
+The collaboration entry points share the same set of agent files; they differ only in organization and governance intensity. `council` is read-only and uses the Workflow tool instead of dispatching agent files. `combo` chains the two engines with a structured handoff brief instead of new rules. The swarm family's executive selects organizational patterns per task (standard / split acceptance / adversarial re-check / exploratory decomposition / mixed) — separation of judge and player, on-demand structures disbanded at wrap-up. `anti-doc-ddos` works across all entry points.
 
 ## Choosing a skill
 
@@ -41,6 +44,7 @@ The collaboration entry points share the same set of agent files; they differ on
 | Large, multi-domain, multi-workstream task needing division of labor, scheduling, parallel execution, and staged sign-off | [`/swarm`](docs/swarm.md) |
 | Same complexity, but with heavier review/re-verification, larger scale, and less bouncing decisions back to you | [`/xqc-swarm`](docs/xqc-swarm.md) |
 | Read-only multi-angle adversarial analysis / cross-verifying important conclusions | [`/council`](docs/council.md) |
+| Both in one go: adversarial analysis to pin the direction, then engineering landing | [`/combo`](docs/combo.md) |
 | Writing/editing reports, designs, reviews, retrospectives, summaries, or long answers | Auto-loads [`anti-doc-ddos`](docs/anti-doc-ddos.md); can also be invoked as `/anti-doc-ddos` |
 | Small single-point edits, questions answerable by one lookup, chit-chat | Handled directly by the main model |
 
@@ -58,17 +62,19 @@ agent-methods/
 │   ├── swarm.md
 │   ├── xqc-swarm.md
 │   ├── council.md
+│   ├── combo.md
 │   └── anti-doc-ddos.md
 ├── skills/
 │   ├── expert-team/SKILL.md
 │   ├── swarm/SKILL.md
 │   ├── xqc-swarm/SKILL.md
 │   ├── council/SKILL.md
+│   ├── combo/SKILL.md
 │   ├── anti-doc-ddos/
 │   │   ├── SKILL.md
 │   │   └── references/{TEMPLATES.md, WRITING_STYLE.md}
 │   └── skill-creator/        # skill authoring + eval toolkit
-└── agents/                   # 15: orchestrator + 11 experts + 3 swarm management roles
+└── agents/                   # 16: orchestrator + 12 experts + 3 swarm management roles
 ```
 
 ## Installation
@@ -80,7 +86,7 @@ cd /path/to/agent-methods
 ./install.sh
 ```
 
-By default it detects existing `~/.claude`, `~/.zcode`, and `~/.agents` directories and symlinks the 6 skills and 15 agents into them (falling back to `~/.claude` if none exist). Existing entries with the same name are backed up as `*.bak-<timestamp>`. Restart the corresponding session to take effect.
+By default it detects existing `~/.claude`, `~/.zcode`, and `~/.agents` directories and symlinks the 7 skills and 16 agents into them (falling back to `~/.claude` if none exist). Existing entries with the same name are backed up as `*.bak-<timestamp>`. Restart the corresponding session to take effect.
 
 Common options:
 
@@ -94,8 +100,8 @@ Common options:
 Deployment locations:
 
 ```text
-~/.claude/skills/{swarm,xqc-swarm,expert-team,council,anti-doc-ddos,skill-creator}/SKILL.md
-~/.claude/agents/{orchestrator,researcher,...,swarm-lead}.md
+~/.claude/skills/{swarm,xqc-swarm,expert-team,council,combo,anti-doc-ddos,skill-creator}/SKILL.md
+~/.claude/agents/{orchestrator,researcher,...,arbiter,swarm-lead}.md
 (same layout under ~/.zcode and ~/.agents)
 ```
 
@@ -120,6 +126,7 @@ Task reports are written under the task root. Add the following to your project'
 | `expert-team` | `.expert-team/artifacts/<stage>-<expert>-<subtask>.md` |
 | `swarm` / `xqc-swarm` | `.swarm/charter.md`, `.swarm/state.md`, `.swarm/artifacts/...` (including `EXEC_REPORT.md`, `DIRECTOR_REPORT.md`, `LEAD_REPORT.md`) |
 | `council` | No file writes (read-only); output is an analysis verdict presented in the conversation |
+| `combo` | `combo_brief.md` at the task root (council-segment verdict) + `.expert-team/artifacts/...` for the landing segment |
 | `anti-doc-ddos` | No management artifacts; only creates new files on explicit review/rewrite (default `<name>_clean.<ext>`, never overwrites the original) |
 
 All expert reports start with a unified summary line for resumption and sign-off. Management roles only write management artifacts; actual code changes are made solely by execution roles such as `coder` per task orders. Auto-loading of `anti-doc-ddos` depends on the host triggering skills by description; invoke `/anti-doc-ddos` explicitly when it is not auto-loaded.

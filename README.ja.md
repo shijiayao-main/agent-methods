@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | **日本語**
 
-Claude Code / ZCode 向けのマルチエージェント協働およびドキュメント出力メソッド集です。6 つの skill と 15 の agent を含みます。
+Claude Code / ZCode 向けのマルチエージェント協働およびドキュメント出力メソッド集です。7 つの skill と 16 の agent を含みます。
 
 | Skill | 役割 | トリガー | 詳細 |
 |---|---|---|---|
@@ -10,28 +10,31 @@ Claude Code / ZCode 向けのマルチエージェント協働およびドキュ
 | `swarm` | 階層蜂群：executive → director → lead → worker で実行を組織し、段階的に検収 | `/swarm` を明示的に実行 | [docs/swarm.md](docs/swarm.md) |
 | `xqc-swarm` | `swarm` の強化版：レビュー重視、大規模、予算を広めに解放 | `/xqc-swarm` を明示的に実行 | [docs/xqc-swarm.md](docs/xqc-swarm.md) |
 | `council` | 議会式対抗分析：N 視点を並行 → 高信頼主張の対抗チェック → 合意攻撃 → 最終仲裁（読み取り専用） | `/council` を明示的に実行 | [docs/council.md](docs/council.md) |
+| `combo` | 組み合わせ編成：議会が方向を確定 → エキスパート団が着地。段間は構造化 brief（`combo_brief.md`）で引き継ぎ | `/combo` を明示的に実行 | [docs/combo.md](docs/combo.md) |
 | `anti-doc-ddos` | 人が読むためのドキュメント規範：構造の階層化 + 簡潔で無駄のない表現 | ドキュメントの起稿／改稿時に自動ロード（明示実行も可） | [docs/anti-doc-ddos.md](docs/anti-doc-ddos.md) |
 | `skill-creator` | skill の作成・改善・ベンチマーク（英語優先の執筆規約と出力言語ルールを内蔵） | skill の作成／編集／最適化時 | `skills/skill-creator/SKILL.md` |
 
-最初の 4 つはマルチエージェント協働の入口で、明示的に起動したときだけ動作します。`anti-doc-ddos` は横断的な執筆規範で、人向けのレポート・設計書・レビュー・まとめを生成する際に自動的に有効になりますが、どの入口も置き換えません。
+最初の 5 つはマルチエージェント協働の入口で、明示的に起動したときだけ動作します。`anti-doc-ddos` は横断的な執筆規範で、人向けのレポート・設計書・レビュー・まとめを生成する際に自動的に有効になりますが、どの入口も置き換えません。
 
 ## 構造の全体像
 
 ```text
 ユーザー ─▶ メイン会話
-        ├─ /expert-team ─▶ orchestrator ─▶ 11 名のエキスパート
+        ├─ /expert-team ─▶ orchestrator ─▶ 12 名のエキスパート（判定衝突の arbiter を含む）
         │
-        ├─ /council ─▶ N 視点（平行）─▶ 対抗チェック ─▶ 合意攻撃 ─▶ 最終仲裁
+        ├─ /council ─▶ N 視点（平行）─▶ 対抗チェック ─▶ 合意攻撃 ─▶ 最終仲裁（議会内部ステップ）
         │
-        └─ /swarm または /xqc-swarm ─▶ executive（統括）
-                                     └─▶ director（領域ごとに分担）
+        ├─ /combo ─▶ 議会セグメント（方向を確定）─▶ combo_brief.md ─▶ エキスパート団セグメント（着地）
+        │
+        └─ /swarm または /xqc-swarm ─▶ executive（統括、タスクごとに組織パターンを選択）
+                                     └─▶ director（領域ごとに分担、レビューゲート；任意の独立検収線）
                                            └─▶ lead（方向ごとにタスク分解）
-                                                 └─▶ 同じ 11 名のエキスパート（worker として実行）
+                                                 └─▶ 同じ 12 名のエキスパート（worker として実行）
 
 ドキュメント出力 ──▶ 各入口／メインモデルがレポート・設計書・レビュー・まとめを書くとき anti-doc-ddos を自動ロード
 ```
 
-協働入口は同じ agent ファイル群を共有し、違いは組織方法とガバナンスの強度だけです。`council` は終始読み取り専用で、agent ファイルではなく Workflow ツールを使います。`anti-doc-ddos` はすべての入口にまたがって動作します。
+協働入口は同じ agent ファイル群を共有し、違いは組織方法とガバナンスの強度だけです。`council` は終始読み取り専用で、agent ファイルではなく Workflow ツールを使います。`combo` は構造化 brief で 2 つのエンジンをつなぎ、新しい実行ルールを追加しません。swarm ファミリーの executive はタスクごとに組織パターン（standard / split acceptance / adversarial re-check / exploratory decomposition / mixed）を選択します——判定者と実行者の分離、特設構造は完了とともに解散。`anti-doc-ddos` はすべての入口にまたがって動作します。
 
 ## 選び方
 
@@ -41,6 +44,7 @@ Claude Code / ZCode 向けのマルチエージェント協働およびドキュ
 | 大規模・多方面・複数方向で、分担・スケジューリング・並行実施・段階的検収が必要 | [`/swarm`](docs/swarm.md) |
 | 同じく複雑だが、レビュー／再検証をより重視し、規模を大きく、判断をユーザーに投げ返したくない | [`/xqc-swarm`](docs/xqc-swarm.md) |
 | 読み取り専用の多角度対抗分析／重要な結論の納品前クロスチェック | [`/council`](docs/council.md) |
+| 対抗分析で方向を確定したうえで工程着地まで一気に | [`/combo`](docs/combo.md) |
 | レポート・設計書・レビュー・振り返り・まとめ・長文回答を書く／直す | [`anti-doc-ddos`](docs/anti-doc-ddos.md) を自動ロード、または `/anti-doc-ddos` を明示実行 |
 | 単発の小さな修正、一度の検索で答えられる質問、雑談 | メインモデルが直接処理 |
 
@@ -58,17 +62,19 @@ agent-methods/
 │   ├── swarm.md
 │   ├── xqc-swarm.md
 │   ├── council.md
+│   ├── combo.md
 │   └── anti-doc-ddos.md
 ├── skills/
 │   ├── expert-team/SKILL.md
 │   ├── swarm/SKILL.md
 │   ├── xqc-swarm/SKILL.md
 │   ├── council/SKILL.md
+│   ├── combo/SKILL.md
 │   ├── anti-doc-ddos/
 │   │   ├── SKILL.md
 │   │   └── references/{TEMPLATES.md, WRITING_STYLE.md}
 │   └── skill-creator/        # skill 執筆と評価ツールキット
-└── agents/                   # 15 個：orchestrator + 11 名のエキスパート + 3 つの swarm 管理ロール
+└── agents/                   # 16 個：orchestrator + 12 名のエキスパート + 3 つの swarm 管理ロール
 ```
 
 ## インストール
@@ -80,7 +86,7 @@ cd /path/to/agent-methods
 ./install.sh
 ```
 
-既定では既存の `~/.claude`、`~/.zcode`、`~/.agents` を検出し、6 つの skill と 15 の agent をシンボリックリンクします（いずれもなければ `~/.claude` を使用）。同名の項目が既にあれば `*.bak-<timestamp>` としてバックアップします。該当セッションを再起動すると有効になります。
+既定では既存の `~/.claude`、`~/.zcode`、`~/.agents` を検出し、7 つの skill と 16 の agent をシンボリックリンクします（いずれもなければ `~/.claude` を使用）。同名の項目が既にあれば `*.bak-<timestamp>` としてバックアップします。該当セッションを再起動すると有効になります。
 
 よく使うオプション：
 
@@ -94,8 +100,8 @@ cd /path/to/agent-methods
 デプロイ先：
 
 ```text
-~/.claude/skills/{swarm,xqc-swarm,expert-team,council,anti-doc-ddos,skill-creator}/SKILL.md
-~/.claude/agents/{orchestrator,researcher,...,swarm-lead}.md
+~/.claude/skills/{swarm,xqc-swarm,expert-team,council,combo,anti-doc-ddos,skill-creator}/SKILL.md
+~/.claude/agents/{orchestrator,researcher,...,arbiter,swarm-lead}.md
 （~/.zcode、~/.agents も同じ構造）
 ```
 
@@ -120,6 +126,7 @@ cd /path/to/agent-methods
 | `expert-team` | `.expert-team/artifacts/<stage>-<expert>-<subtask>.md` |
 | `swarm` / `xqc-swarm` | `.swarm/charter.md`、`.swarm/state.md`、`.swarm/artifacts/...`（`EXEC_REPORT.md`、`DIRECTOR_REPORT.md`、`LEAD_REPORT.md` を含む） |
 | `council` | ファイル書き込みなし（読み取り専用）。成果物は会話で提示する分析裁定 |
+| `combo` | タスクルートの `combo_brief.md`（議会セグメントの裁定）+ 着地セグメントの `.expert-team/artifacts/...` |
 | `anti-doc-ddos` | 管理成果物なし。明示的なレビュー／改写時のみ新規ファイルを生成（既定 `<name>_clean.<ext>`、元ファイルは上書きしない） |
 
 すべてのエキスパートレポートは再開と検収のため先頭に統一のサマリー行を持ちます。管理ロールは管理成果物だけを書き、実際のコード変更は `coder` などの実行ロールがタスク票に従って行います。`anti-doc-ddos` の自動ロードはホストが description で skill をトリガーする仕組みに依存します。自動ロードされない場合は `/anti-doc-ddos` を明示実行してください。

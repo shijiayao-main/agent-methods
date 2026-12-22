@@ -1,6 +1,6 @@
 ---
 name: swarm
-description: "Hierarchical swarm: hands the user's request to an independent executive (`swarm-executive`), which organizes directors (`swarm-director`) → leads (`swarm-lead`) → worker swarm to judge, design, execute, and review level by level, with final delivery from the executive. Invoke only via `/swarm`; the model must not call it automatically and may only recommend it to the user. Use for large, multi-domain, multi-workstream tasks requiring multi-level planning and parallel execution, where the user wants the AI to organize the loop to completion on its own. Not for: read-only multi-perspective adversarial analysis (use `/council`), single engineering pipelines (use `/expert-team`), vehicle log analysis (use log-helper), single-point edits or chit-chat (handled directly by the main model)."
+description: "Hierarchical swarm: hands the user's request to an independent executive (`swarm-executive`), which organizes directors (`swarm-director`) → leads (`swarm-lead`) → worker swarm to judge, design, execute, and review level by level, with final delivery from the executive. Invoke only via `/swarm`; the model must not call it automatically and may only recommend it to the user. Use for large, multi-domain, multi-workstream tasks requiring multi-level planning and parallel execution, where the user wants the AI to organize the loop to completion on its own. Not for: read-only multi-perspective adversarial analysis (use `/council`), single engineering pipelines (use `/expert-team`), single-point edits or chit-chat (handled directly by the main model)."
 ---
 
 # Hierarchical Swarm (swarm)
@@ -32,11 +32,28 @@ User ⇄ Main conversation (thin shell: relays / presents executive milestone re
   - **read-only multi-perspective adversarial analysis / cross-verifying important conclusions** → use `/council`;
   - **single engineering pipeline / one deep sequential task** → use `/expert-team`;
   - **wanting a heavier, pressure-test tier** → use `/xqc-swarm` (the thin pressure-test tier of this skill);
-  - **vehicle log analysis** → use the log-helper series;
   - **single-point edits, one-lookup questions, chit-chat** → handled directly by the main model;
   - **purely creative tasks (no objective criteria)** → handled directly by the main model.
 - **Division of labor with other entry points**: swarm is "multi-level organized execution"; council is "read-only adversarial verification"; expert-team is "single-task expert pipeline". **Never run both in parallel for the same stage**; **sequencing is valid** (e.g. use `/council` to pin down the direction first, then `/swarm` to organize execution).
 - **No silent auto-trigger**: when the model thinks a task fits, it may only recommend (e.g. "This looks like a good fit for `/swarm` hierarchical swarm — start it?") and wait for confirmation.
+
+## 1a. Organizational patterns (executive-selected structures)
+
+The three-level chain above is the **standard backbone**; the executive shapes the organization per task by selecting from the pattern library below and writing the selection into the task charter (see `agents/swarm-executive.md` §5 Step 1). Three principles bind every pattern:
+
+1. **Judge ≠ player**: the final acceptor of a deliverable must never be its producing manager; independent gates (reviewer / verifier / spec-reviewer) are never optional.
+2. **On-demand, disbanded on completion**: special-purpose structures (e.g. an acceptance line) exist only for the charter's scope and dissolve at wrap-up — no standing bureaucracy.
+3. **Path-first handoff**: cross-structure handoffs pass only the artifact path + `SUMMARY:` line — the receiving side reads persisted artifacts directly, no level-by-level re-narration.
+
+| Pattern | What the executive appoints | Use when |
+|---|---|---|
+| `standard` | Directors dispatch and gate their own domains (the backbone above) | Default; routine, low-risk runs |
+| `split acceptance` | An **acceptance director** — a `swarm-director` instance that produced nothing this run — takes over substantive acceptance after each producing domain's own gate passes; it splits acceptance into workstreams and dispatches **acceptance leads** (likewise non-producing `swarm-lead` instances), which dispatch `reviewer`/`verifier`/`spec-reviewer`/`security-reviewer` for substantive checks | High-stakes deliverables; many producing domains needing one acceptance yardstick; runs where judge-and-player separation must be structural |
+| `adversarial re-check` | An independent falsification-style re-check of key conclusions before final review | High-risk technical decisions |
+| `exploratory decomposition` | Small probe workstreams dispatched into high-uncertainty areas first; full decomposition follows what survives | Exploration-heavy goals |
+| `mixed` | Per-domain combination of the above | Large runs with heterogeneous risk |
+
+Gate: `standard` is the default; heavier patterns open only when the stakes justify them (critical deliverables, many producing domains, user pressure) — never open every structure on every run. Acceptance-line instances never overlap with producing-line instances; acceptance orders carry deliverable path + acceptance criteria, never producer self-assessment (anti-anchoring); the acceptance line rules but never patches — rework routes back through the producing line. Cross-line handoffs route through the executive (deliverable path + `SUMMARY:` line in; verdicts and rework gap lists out) — no lateral direct contact between producing and acceptance instances.
 
 ## 2. Environment self-check (mandatory before starting)
 
@@ -52,7 +69,7 @@ Call the executive by name (registered name `swarm-executive`) via the dispatch 
 - **User's verbatim request**: the user's original request text (do not rewrite or technically translate — translation is the executive's first duty).
 - **Context**: necessary context already in this conversation (paths, conclusions, preferences, screenshots the user gave; only necessary information, no whole-conversation-history dump).
 - **Context slimming**: include the user's verbatim request and necessary context only once; in later relay/re-dispatch rounds pass only the current task order and "path + SUMMARY/minimal summary"; never re-paste the charter, plan, or full historical reports.
-- **Governance policy card (if the user explicitly specified one)**: pass through the user's stated scale/budget/intensity verbatim (e.g. "heavy / run loose / pressure / xqc tier"); if the user didn't say, write "default: standard, executive judges by task scale". Policy card fields: `Run intensity` (standard/xqc), `Scale` (light/standard/heavy), `Budget stance`, `Review intensity`, `Decision escalation threshold`, `Risk disclosure level` — set by the executive and written into the task charter (see `agents/swarm-executive.md` §4).
+- **Governance policy card (if the user explicitly specified one)**: pass through the user's stated scale/budget/intensity verbatim (e.g. "heavy / run loose / pressure / xqc tier"); if the user didn't say, write "default: standard, executive judges by task scale". Policy card fields: `Run intensity` (standard/xqc), `Scale` (light/standard/heavy), `Budget stance`, `Review intensity`, `Decision escalation threshold`, `Risk disclosure level`, `Structure pattern` (standard / split acceptance / adversarial re-check / exploratory decomposition / mixed; §1a) — set by the executive and written into the task charter (see `agents/swarm-executive.md` §4).
 - **Task root and artifact directories**:
   - management artifacts: `<task root>/.swarm/` (`charter.md`, `state.md`, `artifacts/...`; English report and level directory identifiers see §7)
   - worker reports: `<task root>/.expert-team/artifacts/`
@@ -115,6 +132,7 @@ When fallback occurs at the director/lead level, the same logic is handled by th
 - **Soft tool-loop budget (convergence reminder, not a hard cap)**: task orders may give a suggested reference by complexity (about 20–30 calls for simple tasks; relax as needed for complex tasks) and a read-only scope; when hit, first judge whether evidence is sufficient — if yes, converge and report; if definitely not, state the gap and ask to expand the budget or split the order; **never drop necessary verification or review because of the budget**.
 - **Local reads and summarized output**: locate first and read locally; keep key excerpts of command output (failure lines / pass verdict lines / SUMMARY); long logs are persisted and referenced by path; paragraphs and logs needed for failure localization or necessary evidence must be read in full — truncation applies only to irrelevant noise and full long logs; verification and management layers must not truncate evidence paragraphs.
 - **Relay on demand when context grows**: when continuity requirements are low, spawn a new instance with artifacts + SUMMARY to relay; when it depends on a continuous reasoning chain/long-context consistency, keep the original session; before relaying, persist key conclusions and open items.
+- **Lean, signal-bearing intermediate returns**: intermediate returns along the chain (worker → lead → director → executive) are unavoidable — so make each carry signal at near-zero cost: a `SUMMARY:` line + artifact path + at most one sentence of the most informative increment (a key finding / risk / deviation). Pure status returns must not expand into paragraphs; never write returns whose only content is progress narration; no extra tokens spent just to describe process. The executive absorbs useful signals into its next milestone report rather than forwarding them.
 
 ## 10. Usage and Elapsed-Time Statistics (mandatory; reporting to the user is a hard requirement)
 
