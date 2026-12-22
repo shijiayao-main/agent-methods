@@ -1,0 +1,26 @@
+README.ja.md
+  h_7dc1bf3887130d 5,12,16,24-25,34,43,60,66,83,97,122,131
+README.md
+  h_7dc1bf3887130d 5,12,16,24-25,34,43,60,66,83,97,122,131
+README.zh-CN.md
+  h_7dc1bf3887130d 5,12,16,24-25,34,43,60,66,83,97,122,131
+docs/README.md
+  h_7dc1bf3887130d 10
+docs/council.md
+  h_7dc1bf3887130d 1-50
+install.sh
+  h_7dc1bf3887130d 5
+skills/council/SKILL.md
+  h_7dc1bf3887130d 1-189
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "082f8208c66727dd1c7c7c1763800a5e319901e8",
+  "prompts": {},
+  "humans": {
+    "h_7dc1bf3887130d": {
+      "author": "shijiayao <32740499+shijiayao-main@users.noreply.github.com>"
+    }
+  }
+}
