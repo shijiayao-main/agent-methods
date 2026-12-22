@@ -1,0 +1,28 @@
+docs/council.md
+  h_7dc1bf3887130d 24
+docs/expert-team.md
+  h_7dc1bf3887130d 43,63
+docs/swarm.md
+  h_7dc1bf3887130d 25
+docs/xqc-swarm.md
+  h_7dc1bf3887130d 51
+skills/council/SKILL.md
+  h_7dc1bf3887130d 3
+skills/expert-team/SKILL.md
+  h_7dc1bf3887130d 3,48
+skills/swarm/SKILL.md
+  h_7dc1bf3887130d 3
+skills/xqc-swarm/SKILL.md
+  h_7dc1bf3887130d 3,15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8c04208629e1197bec8579e5e9572c28886efa8b",
+  "prompts": {},
+  "humans": {
+    "h_7dc1bf3887130d": {
+      "author": "shijiayao <32740499+shijiayao-main@users.noreply.github.com>"
+    }
+  }
+}
