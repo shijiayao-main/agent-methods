@@ -1,0 +1,36 @@
+README.ja.md
+  h_7dc1bf3887130d 124
+README.md
+  h_7dc1bf3887130d 124
+README.zh-CN.md
+  h_7dc1bf3887130d 124
+agents/orchestrator.md
+  h_7dc1bf3887130d 103,156
+docs/expert-team.md
+  h_7dc1bf3887130d 43,54,63
+docs/swarm.md
+  h_7dc1bf3887130d 25,40
+docs/xqc-swarm.md
+  h_7dc1bf3887130d 51
+skills/anti-doc-ddos/SKILL.md
+  h_7dc1bf3887130d 78-80,89
+skills/anti-doc-ddos/references/WRITING_STYLE.md
+  h_7dc1bf3887130d 17-21,32
+skills/expert-team/SKILL.md
+  h_7dc1bf3887130d 3,48,66
+skills/swarm/SKILL.md
+  h_7dc1bf3887130d 3,32,35,38
+skills/xqc-swarm/SKILL.md
+  h_7dc1bf3887130d 3,15-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "99272a1fc00b880b87f9dcdec677f34f709b0233",
+  "prompts": {},
+  "humans": {
+    "h_7dc1bf3887130d": {
+      "author": "shijiayao <32740499+shijiayao-main@users.noreply.github.com>"
+    }
+  }
+}
