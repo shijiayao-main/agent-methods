@@ -1,0 +1,112 @@
+skills/skill-creator/scripts/run_eval.py
+  h_7dc1bf3887130d 1-310
+README.md
+  h_7dc1bf3887130d 1-130
+agents/swarm-lead.md
+  h_7dc1bf3887130d 1-157
+skills/anti-doc-ddos/references/WRITING_STYLE.md
+  h_7dc1bf3887130d 1-63
+agents/coder.md
+  h_7dc1bf3887130d 1-78
+agents/vision.md
+  h_7dc1bf3887130d 1-78
+agents/security-reviewer.md
+  h_7dc1bf3887130d 1-111
+skills/anti-doc-ddos/references/TEMPLATES.md
+  h_7dc1bf3887130d 1-189
+skills/skill-creator/agents/grader.md
+  h_7dc1bf3887130d 1-223
+agents/researcher.md
+  h_7dc1bf3887130d 1-81
+agents/swarm-executive.md
+  h_7dc1bf3887130d 1-167
+skills/expert-team/SKILL.md
+  h_7dc1bf3887130d 1-76
+skills/council/SKILL.md
+  h_7dc1bf3887130d 1-188
+README.ja.md
+  h_7dc1bf3887130d 1-130
+skills/skill-creator/references/schemas.md
+  h_7dc1bf3887130d 1-430
+agents/swarm-director.md
+  h_7dc1bf3887130d 1-107
+skills/skill-creator/eval-viewer/generate_review.py
+  h_7dc1bf3887130d 1-471
+skills/skill-creator/scripts/aggregate_benchmark.py
+  h_7dc1bf3887130d 1-405
+skills/skill-creator/agents/analyzer.md
+  h_7dc1bf3887130d 1-274
+agents/analyst.md
+  h_7dc1bf3887130d 1-97
+agents/orchestrator.md
+  h_7dc1bf3887130d 1-250
+agents/test-designer.md
+  h_7dc1bf3887130d 1-97
+skills/skill-creator/SKILL.md
+  h_7dc1bf3887130d 1-505
+agents/reviewer.md
+  h_7dc1bf3887130d 1-76
+skills/skill-creator/eval-viewer/viewer.html
+  h_7dc1bf3887130d 1-1325
+docs/council.md
+  h_7dc1bf3887130d 1-50
+agents/spec-reviewer.md
+  h_7dc1bf3887130d 1-100
+.gitignore
+  h_7dc1bf3887130d 1-33
+skills/xqc-swarm/SKILL.md
+  h_7dc1bf3887130d 1-51
+skills/skill-creator/scripts/quick_validate.py
+  h_7dc1bf3887130d 1-103
+skills/skill-creator/scripts/package_skill.py
+  h_7dc1bf3887130d 1-136
+skills/skill-creator/scripts/utils.py
+  h_7dc1bf3887130d 1-47
+skills/skill-creator/agents/comparator.md
+  h_7dc1bf3887130d 1-202
+skills/anti-doc-ddos/SKILL.md
+  h_7dc1bf3887130d 1-157
+README.zh-CN.md
+  h_7dc1bf3887130d 1-130
+skills/skill-creator/assets/eval_review.html
+  h_7dc1bf3887130d 1-146
+agents/tech-writer.md
+  h_7dc1bf3887130d 1-96
+docs/swarm.md
+  h_7dc1bf3887130d 1-64
+skills/skill-creator/scripts/generate_report.py
+  h_7dc1bf3887130d 1-326
+agents/verifier.md
+  h_7dc1bf3887130d 1-85
+agents/architect.md
+  h_7dc1bf3887130d 1-114
+docs/expert-team.md
+  h_7dc1bf3887130d 1-69
+skills/swarm/SKILL.md
+  h_7dc1bf3887130d 1-116
+docs/anti-doc-ddos.md
+  h_7dc1bf3887130d 1-91
+skills/skill-creator/scripts/run_loop.py
+  h_7dc1bf3887130d 1-328
+skills/skill-creator/LICENSE.txt
+  h_7dc1bf3887130d 1-202
+skills/skill-creator/scripts/improve_description.py
+  h_7dc1bf3887130d 1-247
+install.sh
+  h_7dc1bf3887130d 1-158
+docs/xqc-swarm.md
+  h_7dc1bf3887130d 1-60
+docs/README.md
+  h_7dc1bf3887130d 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c104952c067491627642fe10772961d88a2b9f33",
+  "prompts": {},
+  "humans": {
+    "h_7dc1bf3887130d": {
+      "author": "shijiayao <32740499+shijiayao-main@users.noreply.github.com>"
+    }
+  }
+}
