@@ -1,0 +1,24 @@
+agents/orchestrator.md
+  h_7dc1bf3887130d 222
+agents/swarm-director.md
+  h_7dc1bf3887130d 86
+agents/swarm-executive.md
+  h_7dc1bf3887130d 139-146
+agents/swarm-lead.md
+  h_7dc1bf3887130d 136
+skills/swarm/SKILL.md
+  h_7dc1bf3887130d 3,18,35,60,65,86,94,97,114,118-139
+skills/xqc-swarm/SKILL.md
+  h_7dc1bf3887130d 3,12,15-16,29,43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "421d391b64c0857f35b60a24e459a794c050e25f",
+  "prompts": {},
+  "humans": {
+    "h_7dc1bf3887130d": {
+      "author": "shijiayao <32740499+shijiayao-main@users.noreply.github.com>"
+    }
+  }
+}
