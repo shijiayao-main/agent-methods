@@ -1,0 +1,38 @@
+README.ja.md
+  h_7dc1bf3887130d 5,14,18,31,36-37,40,82,94,109,137
+README.md
+  h_7dc1bf3887130d 5,14,18,31,36-37,40,82,94,109,137
+README.zh-CN.md
+  h_7dc1bf3887130d 5,14,18,31,36-37,40,82,94,109,137
+agents/swarm-director.md
+  h_7dc1bf3887130d 94
+agents/swarm-executive.md
+  h_7dc1bf3887130d 3,16,27,34,36,46,99,111,150,163-164,175,190
+agents/swarm-lead.md
+  h_7dc1bf3887130d 144
+agents/user-writer.md
+  h_7dc1bf3887130d 1-46
+docs/README.md
+  h_7dc1bf3887130d 12
+docs/anti-doc-ddos.md
+  h_7dc1bf3887130d 5,7,75,77,89
+docs/swarm.md
+  h_7dc1bf3887130d 5,12,18-20,69,81,85
+install.sh
+  h_7dc1bf3887130d 9
+skills/anti-doc-ddos/SKILL.md
+  h_7dc1bf3887130d 3-4,9,15-16,155
+skills/swarm/SKILL.md
+  h_7dc1bf3887130d 13,19-20,23,51,69,86,91,104,113,122-123,151,159
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4927644fc39567bea82e532f3bb0398a9a11a0d1",
+  "prompts": {},
+  "humans": {
+    "h_7dc1bf3887130d": {
+      "author": "shijiayao <32740499+shijiayao-main@users.noreply.github.com>"
+    }
+  }
+}
