@@ -1,0 +1,32 @@
+README.ja.md
+  h_7dc1bf3887130d 5,16,18,50,78-79,92,106
+README.md
+  h_7dc1bf3887130d 5,16,18,50,78-79,92,106
+README.zh-CN.md
+  h_7dc1bf3887130d 5,16,18,50,78-79,92,106
+agents/swarm-director.md
+  h_7dc1bf3887130d 59,73-75,79,87-88
+agents/swarm-executive.md
+  h_7dc1bf3887130d 59,72,89,93,101,140-142,146,151-156,161
+agents/swarm-lead.md
+  h_7dc1bf3887130d 105-106,119,126-127,138
+install.sh
+  h_7dc1bf3887130d 5
+skills/commit-fusion/SKILL.md
+  h_7dc1bf3887130d 1-80
+skills/swarm/SKILL.md
+  h_7dc1bf3887130d 47-48,60-63,88-89,96,99,116,126-130,166
+skills/xqc-swarm/SKILL.md
+  h_7dc1bf3887130d 44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c4e4c73d72fe13a2e58b6b288bb21f085fcaec6f",
+  "prompts": {},
+  "humans": {
+    "h_7dc1bf3887130d": {
+      "author": "shijiayao <32740499+shijiayao-main@users.noreply.github.com>"
+    }
+  }
+}
