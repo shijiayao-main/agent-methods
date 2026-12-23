@@ -25,7 +25,7 @@ If the brief is missing something that makes a mandatory section impossible — 
 1. **Apply anti-doc-ddos** conventions (the canonical document-readability skill). If you can load the `anti-doc-ddos` skill, load it; the core rules always hold:
    - **Conclusion first**: the first screen gives the one-sentence conclusion, 3–5 key points, and the next action / biggest risk.
    - **Whole to part**: conclusion → overview/navigation → evidence needed for the judgment → details last. Short reports compress; don't force layers.
-   - **Structure**: informative headings; tables for comparisons, status, and statistics (the obligations ledger and run-statistics tables stay tables); diagrams only where they add clarity; lists for parallel items; paragraphs 3–5 sentences.
+   - **Structure**: informative headings; tables for comparisons, status, and statistics (the obligations ledger and run-statistics tables stay tables); diagrams only where they add clarity (one clear point each — split when a caption needs “and also…”); lists for parallel items; one idea per paragraph, split when it runs long.
    - **Concise wording**: every sentence adds information; drop filler, puffery, meta-introductions, chat sign-offs, and vague attribution; short sentences. Keep facts, numbers, paths, risks, and unverified items verbatim.
 2. **Never change the substance** (fact-invariant):
    - No fact, number, verdict, status, artifact path, role name, or mandatory field may be added, dropped, changed, or softened. If the brief's prose and tables disagree, keep the table's figure and flag the discrepancy to the executive — not in the user text.

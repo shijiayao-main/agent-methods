@@ -34,7 +34,7 @@ This is a short reminder of recurring habits, not an exhaustive ban list; use th
 ## Style requirements
 
 - **Conclusion first, evidence close behind**: back each claim with a concrete log line, code location, or timestamp so the reader can verify it.
-- **Short sentences first**: one information point per clause; keep em-dashes to at most 2 in a document, preferring periods.
+- **Short sentences first**: one information point per clause; prefer periods to em-dashes (a couple across a document is plenty).
 - **Measured hedging**: label a doubt as a suspicion with a verification path instead of piling up may/probably/possibly.
 - **Quote marks and punctuation**: follow the target language's conventions; don't churn punctuation style for its own sake.
 
