@@ -2,7 +2,7 @@
 
 [English](README.md) | **简体中文** | [日本語](README.ja.md)
 
-一套面向 Claude Code / ZCode 的多智能体协作与文档输出方法，包含 7 个 skill 与 16 个 agent。
+一套面向 Claude Code / ZCode 的多智能体协作与文档输出方法，包含 8 个 skill 与 16 个 agent。
 
 | Skill | 作用 | 触发 | 详细说明 |
 |---|---|---|---|
@@ -13,8 +13,9 @@
 | `combo` | 组合编排：议会钉方向 → 专家团落地，段间用结构化 brief（`combo_brief.md`）移交 | 显式 `/combo` | [docs/combo.md](docs/combo.md) |
 | `anti-doc-ddos` | 面向人阅读的文档规范：结构分层 + 简洁克制的措辞 | 起草/改写文档时自动加载（也可显式） | [docs/anti-doc-ddos.md](docs/anti-doc-ddos.md) |
 | `skill-creator` | 创建/优化/评测 skill（内置英文优先与输出语言约定） | 创建、修改、评测 skill 时 | `skills/skill-creator/SKILL.md` |
+| `commit-fusion` | 时间衰减式 git 历史融合：越早的提交按日/周/月/季/年逐级合桶，内容逐字节校验不变，时间戳归一为桶周期起点 | 显式 `/commit-fusion` | `skills/commit-fusion/SKILL.md` |
 
-前五个是多 agent 协作入口，只在你显式触发时启动；`anti-doc-ddos` 是横向写作规范，生成面向人的报告、方案、评审、总结时自动生效，不替代任何入口。
+前五个是多 agent 协作入口，只在你显式触发时启动；`anti-doc-ddos` 是横向写作规范，生成面向人的报告、方案、评审、总结时自动生效，不替代任何入口。`skill-creator` 与 `commit-fusion` 为独立工具，同样仅显式触发。
 
 ## 一张图看结构
 
@@ -46,6 +47,7 @@
 | 只读多角度对抗分析 / 重要结论交付前交叉验证 | [`/council`](docs/council.md) |
 | 一次搞定：对抗分析钉死方向，再工程落地 | [`/combo`](docs/combo.md) |
 | 写/改报告、方案、评审、复盘、总结或长回答 | 自动加载 [`anti-doc-ddos`](docs/anti-doc-ddos.md)，也可显式 `/anti-doc-ddos` |
+| 个人单分支仓库攒了一堆 commit 历史，想融合/衰减压缩 | [`/commit-fusion`](skills/commit-fusion/SKILL.md) |
 | 单点小改动、一次检索能答、闲聊 | 主模型直接处理 |
 
 ## 仓库结构
@@ -73,7 +75,8 @@ agent-methods/
 │   ├── anti-doc-ddos/
 │   │   ├── SKILL.md
 │   │   └── references/{TEMPLATES.md, WRITING_STYLE.md}
-│   └── skill-creator/        # skill 编写与评测工具链
+│   ├── skill-creator/        # skill 编写与评测工具链
+│   └── commit-fusion/        # 时间衰减 git 历史融合（仅手动触发）
 └── agents/                   # 16 个：orchestrator + 12 位专家 + 3 个 swarm 管理角色
 ```
 
@@ -86,7 +89,7 @@ cd /path/to/agent-methods
 ./install.sh
 ```
 
-默认会查找已有的 `~/.claude`、`~/.zcode`、`~/.agents`，把 7 个 skill 和 16 个 agent 软链进去（都不存在时默认 `~/.claude`）；已存在的同名项会先备份为 `*.bak-<时间>`。重启对应会话后生效。
+默认会查找已有的 `~/.claude`、`~/.zcode`、`~/.agents`，把 8 个 skill 和 16 个 agent 软链进去（都不存在时默认 `~/.claude`）；已存在的同名项会先备份为 `*.bak-<时间>`。重启对应会话后生效。
 
 常用选项：
 
@@ -100,7 +103,7 @@ cd /path/to/agent-methods
 部署位置：
 
 ```text
-~/.claude/skills/{swarm,xqc-swarm,expert-team,council,combo,anti-doc-ddos,skill-creator}/SKILL.md
+~/.claude/skills/{swarm,xqc-swarm,expert-team,council,combo,anti-doc-ddos,skill-creator,commit-fusion}/SKILL.md
 ~/.claude/agents/{orchestrator,researcher,...,arbiter,swarm-lead}.md
 （~/.zcode、~/.agents 结构相同）
 ```

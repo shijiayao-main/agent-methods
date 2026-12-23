@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-A set of multi-agent collaboration and document-writing methods for Claude Code / ZCode, containing 7 skills and 16 agents.
+A set of multi-agent collaboration and document-writing methods for Claude Code / ZCode, containing 8 skills and 16 agents.
 
 | Skill | Purpose | Trigger | Docs |
 |---|---|---|---|
@@ -13,8 +13,9 @@ A set of multi-agent collaboration and document-writing methods for Claude Code 
 | `combo` | Combined orchestration: council pins the direction → expert team lands the work, with a structured handoff brief (`combo_brief.md`) | Explicit `/combo` | [docs/combo.md](docs/combo.md) |
 | `anti-doc-ddos` | Human-readable document conventions: layered structure + concise, filler-free prose | Auto-loaded when drafting/rewriting documents (or explicit) | [docs/anti-doc-ddos.md](docs/anti-doc-ddos.md) |
 | `skill-creator` | Create, improve, and benchmark skills (with English-by-default authoring conventions) | Create/edit/optimize a skill | `skills/skill-creator/SKILL.md` |
+| `commit-fusion` | Time-decayed git history fusion: commits merge into progressively coarser time buckets as they age (day/week/month/quarter/year), content byte-verified, timestamps normalized to bucket period starts | Explicit `/commit-fusion` | `skills/commit-fusion/SKILL.md` |
 
-The first five are multi-agent entry points and start only on explicit invocation. `anti-doc-ddos` is a cross-cutting writing standard that takes effect automatically when producing human-facing reports, designs, reviews, and summaries; it does not replace any entry point.
+The first five are multi-agent entry points and start only on explicit invocation. `anti-doc-ddos` is a cross-cutting writing standard that takes effect automatically when producing human-facing reports, designs, reviews, and summaries; it does not replace any entry point. `skill-creator` and `commit-fusion` are standalone toolkits — explicit-only as well.
 
 ## Architecture at a glance
 
@@ -46,6 +47,7 @@ The collaboration entry points share the same set of agent files; they differ on
 | Read-only multi-angle adversarial analysis / cross-verifying important conclusions | [`/council`](docs/council.md) |
 | Both in one go: adversarial analysis to pin the direction, then engineering landing | [`/combo`](docs/combo.md) |
 | Writing/editing reports, designs, reviews, retrospectives, summaries, or long answers | Auto-loads [`anti-doc-ddos`](docs/anti-doc-ddos.md); can also be invoked as `/anti-doc-ddos` |
+| Personal single-branch repo with piled-up commit history to fuse / decay-compress | [`/commit-fusion`](skills/commit-fusion/SKILL.md) |
 | Small single-point edits, questions answerable by one lookup, chit-chat | Handled directly by the main model |
 
 ## Repository layout
@@ -73,7 +75,8 @@ agent-methods/
 │   ├── anti-doc-ddos/
 │   │   ├── SKILL.md
 │   │   └── references/{TEMPLATES.md, WRITING_STYLE.md}
-│   └── skill-creator/        # skill authoring + eval toolkit
+│   ├── skill-creator/        # skill authoring + eval toolkit
+│   └── commit-fusion/        # time-decayed git history fusion (manual-only)
 └── agents/                   # 16: orchestrator + 12 experts + 3 swarm management roles
 ```
 
@@ -86,7 +89,7 @@ cd /path/to/agent-methods
 ./install.sh
 ```
 
-By default it detects existing `~/.claude`, `~/.zcode`, and `~/.agents` directories and symlinks the 7 skills and 16 agents into them (falling back to `~/.claude` if none exist). Existing entries with the same name are backed up as `*.bak-<timestamp>`. Restart the corresponding session to take effect.
+By default it detects existing `~/.claude`, `~/.zcode`, and `~/.agents` directories and symlinks the 8 skills and 16 agents into them (falling back to `~/.claude` if none exist). Existing entries with the same name are backed up as `*.bak-<timestamp>`. Restart the corresponding session to take effect.
 
 Common options:
 
@@ -100,7 +103,7 @@ Common options:
 Deployment locations:
 
 ```text
-~/.claude/skills/{swarm,xqc-swarm,expert-team,council,combo,anti-doc-ddos,skill-creator}/SKILL.md
+~/.claude/skills/{swarm,xqc-swarm,expert-team,council,combo,anti-doc-ddos,skill-creator,commit-fusion}/SKILL.md
 ~/.claude/agents/{orchestrator,researcher,...,arbiter,swarm-lead}.md
 (same layout under ~/.zcode and ~/.agents)
 ```

@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | **日本語**
 
-Claude Code / ZCode 向けのマルチエージェント協働およびドキュメント出力メソッド集です。7 つの skill と 16 の agent を含みます。
+Claude Code / ZCode 向けのマルチエージェント協働およびドキュメント出力メソッド集です。8 つの skill と 16 の agent を含みます。
 
 | Skill | 役割 | トリガー | 詳細 |
 |---|---|---|---|
@@ -13,8 +13,9 @@ Claude Code / ZCode 向けのマルチエージェント協働およびドキュ
 | `combo` | 組み合わせ編成：議会が方向を確定 → エキスパート団が着地。段間は構造化 brief（`combo_brief.md`）で引き継ぎ | `/combo` を明示的に実行 | [docs/combo.md](docs/combo.md) |
 | `anti-doc-ddos` | 人が読むためのドキュメント規範：構造の階層化 + 簡潔で無駄のない表現 | ドキュメントの起稿／改稿時に自動ロード（明示実行も可） | [docs/anti-doc-ddos.md](docs/anti-doc-ddos.md) |
 | `skill-creator` | skill の作成・改善・ベンチマーク（英語優先の執筆規約と出力言語ルールを内蔵） | skill の作成／編集／最適化時 | `skills/skill-creator/SKILL.md` |
+| `commit-fusion` | 時間減衰型 git 履歴融合：古いコミットほど日／週／月／四半期／年単位で粗く統合、内容はバイト検証、タイムスタンプはバケット期間の起点に正規化 | `/commit-fusion` を明示的に実行 | `skills/commit-fusion/SKILL.md` |
 
-最初の 5 つはマルチエージェント協働の入口で、明示的に起動したときだけ動作します。`anti-doc-ddos` は横断的な執筆規範で、人向けのレポート・設計書・レビュー・まとめを生成する際に自動的に有効になりますが、どの入口も置き換えません。
+最初の 5 つはマルチエージェント協働の入口で、明示的に起動したときだけ動作します。`anti-doc-ddos` は横断的な執筆規範で、人向けのレポート・設計書・レビュー・まとめを生成する際に自動的に有効になりますが、どの入口も置き換えません。`skill-creator` と `commit-fusion` は独立ツールで、同じく明示実行のみです。
 
 ## 構造の全体像
 
@@ -46,6 +47,7 @@ Claude Code / ZCode 向けのマルチエージェント協働およびドキュ
 | 読み取り専用の多角度対抗分析／重要な結論の納品前クロスチェック | [`/council`](docs/council.md) |
 | 対抗分析で方向を確定したうえで工程着地まで一気に | [`/combo`](docs/combo.md) |
 | レポート・設計書・レビュー・振り返り・まとめ・長文回答を書く／直す | [`anti-doc-ddos`](docs/anti-doc-ddos.md) を自動ロード、または `/anti-doc-ddos` を明示実行 |
+| 個人用シングルブランチリポジトリの commit 履歴が積み重なっており、統合・減衰圧縮したい | [`/commit-fusion`](skills/commit-fusion/SKILL.md) |
 | 単発の小さな修正、一度の検索で答えられる質問、雑談 | メインモデルが直接処理 |
 
 ## リポジトリ構成
@@ -73,7 +75,8 @@ agent-methods/
 │   ├── anti-doc-ddos/
 │   │   ├── SKILL.md
 │   │   └── references/{TEMPLATES.md, WRITING_STYLE.md}
-│   └── skill-creator/        # skill 執筆と評価ツールキット
+│   ├── skill-creator/        # skill 執筆と評価ツールキット
+│   └── commit-fusion/        # 時間減衰 git 履歴融合（手動実行のみ）
 └── agents/                   # 16 個：orchestrator + 12 名のエキスパート + 3 つの swarm 管理ロール
 ```
 
@@ -86,7 +89,7 @@ cd /path/to/agent-methods
 ./install.sh
 ```
 
-既定では既存の `~/.claude`、`~/.zcode`、`~/.agents` を検出し、7 つの skill と 16 の agent をシンボリックリンクします（いずれもなければ `~/.claude` を使用）。同名の項目が既にあれば `*.bak-<timestamp>` としてバックアップします。該当セッションを再起動すると有効になります。
+既定では既存の `~/.claude`、`~/.zcode`、`~/.agents` を検出し、8 つの skill と 16 の agent をシンボリックリンクします（いずれもなければ `~/.claude` を使用）。同名の項目が既にあれば `*.bak-<timestamp>` としてバックアップします。該当セッションを再起動すると有効になります。
 
 よく使うオプション：
 
@@ -100,7 +103,7 @@ cd /path/to/agent-methods
 デプロイ先：
 
 ```text
-~/.claude/skills/{swarm,xqc-swarm,expert-team,council,combo,anti-doc-ddos,skill-creator}/SKILL.md
+~/.claude/skills/{swarm,xqc-swarm,expert-team,council,combo,anti-doc-ddos,skill-creator,commit-fusion}/SKILL.md
 ~/.claude/agents/{orchestrator,researcher,...,arbiter,swarm-lead}.md
 （~/.zcode、~/.agents も同じ構造）
 ```
