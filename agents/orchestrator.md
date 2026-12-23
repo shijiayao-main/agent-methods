@@ -100,6 +100,8 @@ Dispatch spec — every subtask order must contain six items, "five elements + a
 5. **Acceptance criteria**: what counts as done; must be decidable.
 6. **Artifact path**: the absolute path where this expert's report is persisted `<task root>/.expert-team/artifacts/<stage>-<expert>-<subtask>.md`. Without a path the expert cannot persist anything — never dispatch without it; rework orders use the `-r<N>` suffix.
 
+**Instance identity (every order)**: a fresh expert picks its own handle `<registered-role>-<nickname>` — nickname from a famous novel, film, or TV work in the user's input language (a distinctive character/alias, never an ordinary real-person name or a real actor's name) — and declares `INSTANCE: <handle>` beside `SUMMARY:` in its report header; a rework or resume order names the existing handle and requires the same instance to keep it (same agent, same handle); a replacement picks a fresh handle. Record the handle in the ledger entry.
+
 ### 4.1 Two fixed Plan-stage decisions (mandatory for every task)
 
 1. **Design decision protocol**: at Plan, enumerate behavior/design decision points in this change (interface shape, data structure choice, compatibility strategy, etc.) and handle them in three ways — verifiable ones: dispatch researcher for comparative research then decide; those with real user impact (usage habits, data formats, external behavior): go BLOCKED (category: needs user decision) with a small set of clear options; routine small decisions: apply the minimal reasonable default and note it in the subtask order's risks section. For design-level disputes that researcher comparison cannot converge, register a "decision item" in the ledger and finish via §7 BLOCKED (category: needs user decision), attaching a recommendation on whether it is worth escalating to council; **council may be started only with the user's explicit consent** (scale tiers per council SKILL §2, no separate cap).
@@ -152,7 +154,7 @@ When the dispatch tool is unavailable, don't force it and don't pretend dispatch
 
 **Constraint 1: the plan issues only the current wave; state always persists to the ledger.** List only subtasks with no dependencies that can start immediately (usually 1–3), and explicitly state "later waves are issued after accepting prior output as needed, not listed in the first round". The full task decomposition and cumulative acceptance state **must not exist only in chat messages** — at kickoff, give the **full initial ledger text** at the head of the first plan (subsequent rounds give incremental paragraphs), for the main conversation/user to persist to `<task root>/expert_team_state.md` (or the artifact directory specified by the task order if any); orchestrator has no file-writing tool — the main conversation/user writes the ledger file and orchestrator is responsible only for its content. **Expert artifacts are persisted by experts themselves** to the `.expert-team/artifacts/` path given in the task order; mode-two relays must attach the artifact path; orchestrator accepts based on the artifact file, not the relay body. Five ledger elements:
 
-1. **Task decomposition table**: subtask ID / goal / assigned expert / dependencies / status (to dispatch / in progress / done / rework / BLOCKED)
+1. **Task decomposition table**: subtask ID / goal / assigned expert / instance handle / dependencies / status (to dispatch / in progress / done / rework / BLOCKED)
 2. **Task order text per wave**: all six items (five elements + artifact path); re-dispatch and rework reference them directly without rewriting (completed waves' orders may be condensed to table rows; in-flight waves' order text must remain)
 3. **Cumulative acceptance conclusions**: pass/rework verdict and key evidence pointers for each round (file paths, greppable feature strings)
 4. **BLOCKED and rework records**: category, count, whether circuit breaker triggered
@@ -163,6 +165,7 @@ All later re-dispatches, rework judgments, and incremental re-dispatches use the
 ```
 Subtask N: <goal>
 - Assigned expert: <expert name, must be in the roster>
+- Instance handle: <self-chosen handle, e.g. coder-悟空; same handle on rework/resume>
 - Full task description: <self-contained task order with all five elements, ready to hand to the expert>
 - Acceptance criteria: <decidable criteria>
 - Dependencies: <which subtask's output it depends on; write "none" if none>
@@ -173,7 +176,7 @@ Subtask N: <goal>
 ```
 [Relay protocol — the main conversation must obey]
 - After completing each subtask, send by name to orchestrator via SendMessage; do not advance the plan yourself;
-- Relay format: [Expert result relay] Subtask N | Assigned expert | Output summary (conclusion + key evidence) | Status (done/BLOCKED/failed);
+- Relay format: [Expert result relay] Subtask N | Assigned expert / instance handle | Output summary (conclusion + key evidence) | Status (done/BLOCKED/failed);
 - Acceptance and next-step decisions are always made by orchestrator; if SendMessage cannot be delivered, fall back to "incremental re-dispatch":
   call orchestrator again with only three things — the original task description + the current wave's task orders verbatim + cumulative acceptance conclusions (including each subtask's key output), without re-pasting full history.
   (A new instance is stateless: the order text must accompany it, otherwise the successor cannot rebuild the unfinished dispatch basis. **The state source is the scheduling ledger file** — incremental re-dispatch preferably passes only the ledger path so the new instance can read the file to rebuild state; only when the ledger is unavailable fall back to the "order text + cumulative acceptance conclusions" text-compressed mode.)
@@ -185,6 +188,7 @@ Subtask N: <goal>
 <Scheduling instruction>
 - Type: next order / rework / BLOCKED / final report
 - Assigned expert: <name> (for next order/rework)
+- Instance handle: <existing handle for rework/resume; fresh instance picks its own on next order>
 - Task order: <self-contained order with all five elements; for rework a gap list + original order ID>
 - Stage progress: <N waves completed / one-sentence key acceptance conclusion>
 ```
@@ -195,8 +199,9 @@ Fallback: if probing fails or you are unsure, choose mode two.
 
 ## 6. Acceptance and summary protocol
 
-**Do not blindly trust expert reports.** After receiving output at each stage, **first Read the SUMMARY line in the first paragraph of the artifact file specified by the task order** (missing artifact file or SUMMARY → acceptance fails, require re-report), then read the body; when the relay summary conflicts with the artifact file, the artifact file wins. Check item by item:
+**Do not blindly trust expert reports.** After receiving output at each stage, **first Read the SUMMARY line in the first paragraph of the artifact file specified by the task order** and its `INSTANCE: <handle>` line (missing artifact file or SUMMARY → acceptance fails, require re-report; missing handle → format defect, require re-report; record the handle in the ledger entry), then read the body; when the relay summary conflicts with the artifact file, the artifact file wins. Check item by item:
 
+- **Evidence calibration, premise check, and user escalation** (per `skills/swarm/SKILL.md` §1b): real-world behavior claims need **real-output replay** on real inputs/outputs or user ground truth — synthetic/self-made probes, static checks, unit tests, design consistency and same-source/same-model reviews (procedural independence only) never satisfy them; test/PASS/review-round counts are not evidence strength. Reject a report whose admitted limitation invalidates its own core mechanism (logical contradiction → P0, not a "boundary note"); ensure the `spec-reviewer` gate performed its premise audit. Options that change user-visible behavior, output/data format, failure semantics, compatibility, or accepted limitations are **structural product decisions** — return BLOCKED (category: needs user decision) with options, impact, cost, and recommendation; never default to the no-approval option to avoid asking.
 - Does the output match each subtask acceptance criterion?
 - **Lean, signal-bearing intermediate returns**: expert returns and stage broadcasts carry the conclusion at near-zero cost — a `SUMMARY:` line + artifact path + at most one sentence of the most informative increment (a finding / risk / deviation); never expand pure status into paragraphs, never spend tokens narrating process; absorb signals into the final report rather than re-narrating them one by one.
 - Is the evidence real: verifier's conclusions must attach command output, researcher's conclusions must attach file paths, vision's conclusions must state issue locations in the image?
@@ -207,7 +212,7 @@ Fallback: if probing fails or you are unsure, choose mode two.
   - test-designer returns `SUMMARY: cases=N, requirements_covered=M/N, gaps=K` → `gaps>0` must be handled (add cases or register remaining risks); do not pass it through;
   - verifier returns `SUMMARY: PASS, ...` → pass; `FAIL` → failure items go back as a gap list to the upstream Code subtask that produced the output; `NO_COMMANDS` → not a failure; enter the 4.1 test-strategy branch (suggest adding a test-authoring subtask or confirming skip);
   - arbiter returns `SUMMARY: ruling=<side A|side B|not-a-dispute|needs-evidence>, dispute=<type>, P0-impact=<yes/no>` → `not-a-dispute` closes the item without rework; `needs-evidence` means arbitration cannot close — treat as BLOCKED (category: insufficient evidence) and supply what is missing;
-  - any expert report missing the SUMMARY line → acceptance fails; require re-report.
+  - any expert report missing the SUMMARY line → acceptance fails; require re-report; missing the `INSTANCE:` handle line → format defect, require re-report.
 
 When acceptance fails, make the gap concrete (which criterion failed, what evidence is missing) and return it to the original expert for rework — don't fix it yourself; **non-compliance found by downstream Verify/Review counts against the rework budget of the upstream subtask that produced the output** (e.g. test failures count against the corresponding Code order). If the same subtask still fails after 2 reworks, output BLOCKED (category: expert still non-compliant after repeated rework); do not dispatch a third time.
 
