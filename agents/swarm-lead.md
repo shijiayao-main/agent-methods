@@ -141,6 +141,7 @@ Each worker task order must be self-contained with "five elements + artifact pat
   - Cost and resources: successful worker count (by expert name + total), token consumption (from dispatch/completion notification usage or read-only host telemetry per `skills/swarm/SKILL.md` §10: model requests incl. retries, input tokens / output tokens (of which reasoning tokens) / cache-hit (cache read) tokens and share / uncached input / total tokens / tool calls, per-role table; `agent_*/metadata.json` is cross-check only; write `N/A` with a reason when genuinely unavailable, never fabricate), waves, rework count
 - When `verdict=REWORK`, director sends it back with a gap list; reuse passed tasks, don't redo.
 - Reports target director, not the user directly; role names use English registered names/codes (`swarm-executive` / `swarm-director` / `swarm-lead` or executive/director/lead), not generic job titles.
+- **Process documents, not user-facing output**: `LEAD_REPORT.md`, worker reports, task orders, `SUMMARY:` lines, and evidence tables are agent-facing process artifacts — keep the fixed protocol structure and **do not** apply `anti-doc-ddos` formatting to them (the readability skill serves only user-facing output, composed at the executive level by `user-writer`).
 
 ### Acceptance variant (charter-appointed)
 

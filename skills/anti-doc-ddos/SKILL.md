@@ -1,15 +1,18 @@
 ---
 name: anti-doc-ddos
-description: "Document readability conventions for human-facing documents and long answers: conclusion first, layered progressive disclosure, clear heading hierarchy, tables/diagrams for relationships, flows, and data, details moved to appendices, and concise filler-free prose. Load before drafting, rewriting, or reviewing any report, design, review, retrospective, summary, guide, or long answer. Never drops facts or evidence — it only reorganizes, adds navigation, and tightens wording. Not for machine-parsed output, code files, or raw logs/transcripts. (触发词：文档可读性、去 DDoS、去 AI 腔、/anti-doc-ddos)"
+description: "Use before writing or rewriting any user-facing output — report, design doc, review, retrospective, summary, guide, plan, analysis, or substantive answer to the user. Conclusion first, layered progressive disclosure, clear headings, tables/diagrams for relationships, flows and data, details pushed to appendices, concise filler-free prose; never drops facts or evidence, only reorganizes, adds navigation, and tightens wording. Not for internal AI-generated process artifacts (agent-to-agent reports, task orders, ledgers, SUMMARY lines), code files, machine-parsed output, or raw logs. (触发词：文档可读性、去 DDoS、去 AI 腔、/anti-doc-ddos)"
+when_to_use: "Load whenever about to produce or rewrite content the user reads (files or chat) — reports, analyses, designs, reviews, summaries, guides, plans, or substantive answers. Never wait to be asked. Skip for internal agent/process artifacts (not user-facing), trivial replies, code files, machine output, raw logs."
 ---
 
 # Document Readability (anti-doc-ddos)
 
-Human-facing documents are not database dumps, nor a dump of everything the model knows. Readers have limited working memory: a conclusion buried at the end, a wall of flat data, and no hierarchy or diagrams make comprehension expensive ("information DDoS").
+Human-facing outputs — documents and substantive answers to the user alike — are not database dumps, nor a dump of everything the model knows. Readers have limited working memory: a conclusion buried at the end, a wall of flat data, and no hierarchy or diagrams make comprehension expensive ("information DDoS").
 
 This skill is not about cutting information density — it is about **layering it for readers and tightening the wording**: let the reader get the conclusion and the basis for a decision in 30 seconds, then drill down to evidence and details as needed. **Information is only moved, never lost**; risks, failures, and unverified items stay visible at the top layer and are never "prettified" away.
 
 **Language**: Respond in the language the user writes in, and write generated documents in the same language unless the user specifies otherwise.
+
+**Audience boundary**: this skill is for output a human user will read — reports, documents, analyses, and substantive answers addressed to the user (including swarm user-facing milestone/final reports composed by `user-writer`). It is **not** for AI-generated internal process artifacts: agent-to-agent reports (e.g. `DIRECTOR_REPORT.md` / `LEAD_REPORT.md` / worker artifacts under `.expert-team/artifacts/`), task orders, charter/state ledgers, `SUMMARY:` lines, and evidence/obligations tables. Those are agent-facing protocol documents — they keep their fixed structure, follow their own template, and do not need readability rewrites; applying this skill to them only burns tokens.
 
 ## 1. Core principles
 
@@ -149,7 +152,7 @@ Request ─▶ Triage/schedule ─▶ Parallel work ─▶ Independent review �
 
 ## 10. Boundaries and collaboration
 
-- **Not for**: code files themselves, machine-parsed JSON/CSV/API output, verbatim transcripts or raw logs (they can be appendix material); for purely creative writing, follow the user's style preferences.
+- **Not for**: AI-generated internal process artifacts meant for other agents (agent-to-agent reports, task orders, ledgers, `SUMMARY:` lines, structured evidence tables) — they keep their protocol format; code files themselves; machine-parsed JSON/CSV/API output; verbatim transcripts or raw logs (they can be appendix material); for purely creative writing, follow the user's style preferences.
 - **Structure and wording are one skill**: this skill covers structure/information layering (§1–§4, §6) and concise wording (§5); when generating, organize layers and visuals first, then tighten sentences.
 - **Quality first**: never delete facts, numbers, failure records, risks, or unverified items for the sake of "concise, clean, short"; uncertain content may be pushed deeper or labeled, but must remain traceable.
 - **Hard protocols win**: when a report has a mandatory first line (e.g. `SUMMARY:`), fixed sections, or required statistics tables, those requirements override this skill's layout advice; this skill only decides how to organize and present within them.

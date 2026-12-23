@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-A set of multi-agent collaboration and document-writing methods for Claude Code / ZCode, containing 8 skills and 16 agents.
+A set of multi-agent collaboration and document-writing methods for Claude Code / ZCode, containing 8 skills and 17 agents.
 
 | Skill | Purpose | Trigger | Docs |
 |---|---|---|---|
@@ -11,11 +11,11 @@ A set of multi-agent collaboration and document-writing methods for Claude Code 
 | `xqc-swarm` | Pressure-test variant of `swarm`: heavier review, larger scale, looser budget | Explicit `/xqc-swarm` | [docs/xqc-swarm.md](docs/xqc-swarm.md) |
 | `council` | Adversarial council analysis: N perspectives in parallel → adversarial cross-checking → consensus attack → final arbitration (read-only) | Explicit `/council` | [docs/council.md](docs/council.md) |
 | `combo` | Combined orchestration: council pins the direction → expert team lands the work, with a structured handoff brief (`combo_brief.md`) | Explicit `/combo` | [docs/combo.md](docs/combo.md) |
-| `anti-doc-ddos` | Human-readable document conventions: layered structure + concise, filler-free prose | Auto-loaded when drafting/rewriting documents (or explicit) | [docs/anti-doc-ddos.md](docs/anti-doc-ddos.md) |
+| `anti-doc-ddos` | User-facing output conventions: layered structure + concise, filler-free prose (not for internal process artifacts) | Auto-loaded before user-facing documents/answers (or explicit) | [docs/anti-doc-ddos.md](docs/anti-doc-ddos.md) |
 | `skill-creator` | Create, improve, and benchmark skills (with English-by-default authoring conventions) | Create/edit/optimize a skill | `skills/skill-creator/SKILL.md` |
 | `commit-fusion` | Time-decayed git history fusion: commits merge into progressively coarser time buckets as they age (day/week/month/quarter/year), content byte-verified, timestamps normalized to bucket period starts | Explicit `/commit-fusion` | `skills/commit-fusion/SKILL.md` |
 
-The first five are multi-agent entry points and start only on explicit invocation. `anti-doc-ddos` is a cross-cutting writing standard that takes effect automatically when producing human-facing reports, designs, reviews, and summaries; it does not replace any entry point. `skill-creator` and `commit-fusion` are standalone toolkits — explicit-only as well.
+The first five are multi-agent entry points and start only on explicit invocation. `anti-doc-ddos` is a cross-cutting writing standard that takes effect automatically when producing user-facing outputs — reports, designs, reviews, retrospectives, summaries, guides, and substantive answers addressed to the user — and **not** for AI-generated internal process artifacts (agent-to-agent reports, task orders, ledgers, `SUMMARY:` lines, evidence tables); it does not replace any entry point. `skill-creator` and `commit-fusion` are standalone toolkits — explicit-only as well.
 
 ## Architecture at a glance
 
@@ -28,14 +28,16 @@ User ─▶ Main conversation
         ├─ /combo ─▶ council segment (pins direction) ─▶ combo_brief.md ─▶ expert-team segment (lands the work)
         │
         └─ /swarm or /xqc-swarm ─▶ executive (coordination, organizational patterns)
+                                     ├─▶ user-writer (words user-facing reports from the executive's factual brief)
                                      └─▶ director (domain split, review gates; optional acceptance line)
                                            └─▶ lead (workstream tasks)
                                                  └─▶ same 12 experts (as workers)
 
-Document output ──▶ anti-doc-ddos auto-loads when any entry point / main model writes reports, designs, reviews, or summaries
+User-facing output ──▶ anti-doc-ddos auto-loads when the main model writes user-facing reports/documents/answers
+                                   (internal process artifacts are not its target; swarm user-facing reports are worded by user-writer)
 ```
 
-The collaboration entry points share the same set of agent files; they differ only in organization and governance intensity. `council` is read-only and uses the Workflow tool instead of dispatching agent files. `combo` chains the two engines with a structured handoff brief instead of new rules. The swarm family's executive selects organizational patterns per task (standard / split acceptance / adversarial re-check / exploratory decomposition / mixed) — separation of judge and player, on-demand structures disbanded at wrap-up. `anti-doc-ddos` works across all entry points.
+The collaboration entry points share the same set of agent files; they differ only in organization and governance intensity. `council` is read-only and uses the Workflow tool instead of dispatching agent files. `combo` chains the two engines with a structured handoff brief instead of new rules. The swarm family's executive selects organizational patterns per task (standard / split acceptance / adversarial re-check / exploratory decomposition / mixed) — separation of judge and player, on-demand structures disbanded at wrap-up. The swarm's `user-writer` presentation service words the executive's user-facing milestone/final reports from its factual brief (fact-invariant; the executive signs off; fallback = executive writes them itself). `anti-doc-ddos` works across all entry points for user-facing output only.
 
 ## Choosing a skill
 
@@ -77,7 +79,7 @@ agent-methods/
 │   │   └── references/{TEMPLATES.md, WRITING_STYLE.md}
 │   ├── skill-creator/        # skill authoring + eval toolkit
 │   └── commit-fusion/        # time-decayed git history fusion (manual-only)
-└── agents/                   # 16: orchestrator + 12 experts + 3 swarm management roles
+└── agents/                   # 17: orchestrator + 12 experts + 3 swarm management roles + user-writer
 ```
 
 ## Installation
@@ -89,7 +91,7 @@ cd /path/to/agent-methods
 ./install.sh
 ```
 
-By default it detects existing `~/.claude`, `~/.zcode`, and `~/.agents` directories and symlinks the 8 skills and 16 agents into them (falling back to `~/.claude` if none exist). Existing entries with the same name are backed up as `*.bak-<timestamp>`. Restart the corresponding session to take effect.
+By default it detects existing `~/.claude`, `~/.zcode`, and `~/.agents` directories and symlinks the 8 skills and 17 agents into them (falling back to `~/.claude` if none exist). Existing entries with the same name are backed up as `*.bak-<timestamp>`. Restart the corresponding session to take effect.
 
 Common options:
 
@@ -104,7 +106,7 @@ Deployment locations:
 
 ```text
 ~/.claude/skills/{swarm,xqc-swarm,expert-team,council,combo,anti-doc-ddos,skill-creator,commit-fusion}/SKILL.md
-~/.claude/agents/{orchestrator,researcher,...,arbiter,swarm-lead}.md
+~/.claude/agents/{orchestrator,researcher,...,arbiter,swarm-lead,user-writer}.md
 (same layout under ~/.zcode and ~/.agents)
 ```
 
@@ -132,7 +134,7 @@ Task reports are written under the task root. Add the following to your project'
 | `combo` | `combo_brief.md` at the task root (council-segment verdict) + `.expert-team/artifacts/...` for the landing segment |
 | `anti-doc-ddos` | No management artifacts; only creates new files on explicit review/rewrite (default `<name>_clean.<ext>`, never overwrites the original) |
 
-All expert reports start with a unified summary line for resumption and sign-off. Management roles only write management artifacts; actual code changes are made solely by execution roles such as `coder` per task orders. Auto-loading of `anti-doc-ddos` depends on the host triggering skills by description; invoke `/anti-doc-ddos` explicitly when it is not auto-loaded.
+All expert reports start with a unified summary line for resumption and sign-off. Management roles only write management artifacts; actual code changes are made solely by execution roles such as `coder` per task orders. Auto-loading of `anti-doc-ddos` depends on the host triggering skills by description; invoke `/anti-doc-ddos` explicitly when it is not auto-loaded. It applies to user-facing output only — internal process artifacts (agent-to-agent reports, task orders, ledgers, `SUMMARY:` lines, evidence tables) keep their protocol format and are not its target.
 
 ## More
 

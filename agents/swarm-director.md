@@ -91,6 +91,7 @@ After receiving the task order, first check the tool list actually available thi
   - Cost and resources: successful agent count (by registered role: `swarm-lead` N · worker by expert name N... + total), token consumption (aggregate lower-level reports; missing items may be read-only queried from the host telemetry DB per `skills/swarm/SKILL.md` §10 and stated as such: model requests incl. retries, input tokens / output tokens (of which reasoning tokens) / cache-hit (cache read) tokens and share / uncached input / total tokens, tool calls, per-role table; use the §10 field definitions; write `N/A` with a reason when genuinely unavailable, never fabricate), waves, rework count
 - When `verdict=REWORK`, executive sends it back with a gap list; upon feedback, reuse completed workstreams first, don't redo already-passed parts.
 - Reports target executive, not the user directly; role names use English registered names/codes (`swarm-executive` / `swarm-director` / `swarm-lead` or executive/director/lead), not generic job titles.
+- **Process documents, not user-facing output**: `DIRECTOR_REPORT.md`, `LEAD_REPORT.md`, task orders, `SUMMARY:` lines, and evidence/obligations tables are agent-facing process artifacts — keep the fixed protocol structure and **do not** apply `anti-doc-ddos` formatting to them (the readability skill serves only user-facing output, composed at the executive level by `user-writer`).
 
 ### Acceptance variant (charter-appointed)
 

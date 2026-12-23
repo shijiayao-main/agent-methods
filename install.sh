@@ -6,7 +6,7 @@ SKILLS=(swarm xqc-swarm expert-team council combo anti-doc-ddos skill-creator co
 AGENTS=(
   orchestrator researcher analyst architect coder reviewer
   spec-reviewer security-reviewer test-designer verifier tech-writer vision arbiter
-  swarm-executive swarm-director swarm-lead
+  swarm-executive swarm-director swarm-lead user-writer
 )
 
 MODE="symlink"

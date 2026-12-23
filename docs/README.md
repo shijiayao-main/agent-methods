@@ -9,4 +9,4 @@
 | [xqc-swarm.md](xqc-swarm.md) | `skills/xqc-swarm/` | 分层蜂群加压档：`/xqc-swarm` |
 | [council.md](council.md) | `skills/council/` | 议会对抗分析（只读多视角对抗核对）：`/council` |
 | [combo.md](combo.md) | `skills/combo/` | 组合编排（议会钉方向 → 专家团落地）：`/combo` |
-| [anti-doc-ddos.md](anti-doc-ddos.md) | `skills/anti-doc-ddos/` | 面向人阅读的文档规范（结构优先 + 简洁措辞） |
+| [anti-doc-ddos.md](anti-doc-ddos.md) | `skills/anti-doc-ddos/` | 面向用户的输出规范（结构优先 + 简洁措辞；不处理 AI 过程文档） |

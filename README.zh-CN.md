@@ -2,7 +2,7 @@
 
 [English](README.md) | **简体中文** | [日本語](README.ja.md)
 
-一套面向 Claude Code / ZCode 的多智能体协作与文档输出方法，包含 8 个 skill 与 16 个 agent。
+一套面向 Claude Code / ZCode 的多智能体协作与文档输出方法，包含 8 个 skill 与 17 个 agent。
 
 | Skill | 作用 | 触发 | 详细说明 |
 |---|---|---|---|
@@ -11,11 +11,11 @@
 | `xqc-swarm` | `swarm` 的加压档：重评审、大规模、预算放开 | 显式 `/xqc-swarm` | [docs/xqc-swarm.md](docs/xqc-swarm.md) |
 | `council` | 议会对抗分析：N 视角并行 → 高置信主张对抗核对 → 共识攻击 → 终审仲裁（只读） | 显式 `/council` | [docs/council.md](docs/council.md) |
 | `combo` | 组合编排：议会钉方向 → 专家团落地，段间用结构化 brief（`combo_brief.md`）移交 | 显式 `/combo` | [docs/combo.md](docs/combo.md) |
-| `anti-doc-ddos` | 面向人阅读的文档规范：结构分层 + 简洁克制的措辞 | 起草/改写文档时自动加载（也可显式） | [docs/anti-doc-ddos.md](docs/anti-doc-ddos.md) |
+| `anti-doc-ddos` | 面向用户的输出规范：结构分层 + 简洁克制的措辞（不处理 AI 过程文档） | 起草用户可读文档/回答前自动加载（也可显式） | [docs/anti-doc-ddos.md](docs/anti-doc-ddos.md) |
 | `skill-creator` | 创建/优化/评测 skill（内置英文优先与输出语言约定） | 创建、修改、评测 skill 时 | `skills/skill-creator/SKILL.md` |
 | `commit-fusion` | 时间衰减式 git 历史融合：越早的提交按日/周/月/季/年逐级合桶，内容逐字节校验不变，时间戳归一为桶周期起点 | 显式 `/commit-fusion` | `skills/commit-fusion/SKILL.md` |
 
-前五个是多 agent 协作入口，只在你显式触发时启动；`anti-doc-ddos` 是横向写作规范，生成面向人的报告、方案、评审、总结时自动生效，不替代任何入口。`skill-creator` 与 `commit-fusion` 为独立工具，同样仅显式触发。
+前五个是多 agent 协作入口，只在你显式触发时启动；`anti-doc-ddos` 是横向写作规范，仅在生成面向用户的输出——报告、方案、评审、复盘、总结、指南或面向用户的实质性回答——时自动生效，**不处理 AI 生成的过程文档**（agent 间报告、task order、台账、`SUMMARY:` 行、证据表格），不替代任何入口。`skill-creator` 与 `commit-fusion` 为独立工具，同样仅显式触发。
 
 ## 一张图看结构
 
@@ -28,14 +28,16 @@
         ├─ /combo ─▶ 议会段（钉方向）─▶ combo_brief.md ─▶ 专家团段（落地）
         │
         └─ /swarm 或 /xqc-swarm ─▶ executive（统筹，按任务选组织模式）
+                                     ├─▶ user-writer（从 executive 的事实 brief 成文用户可读报告）
                                      └─▶ director（按领域拆分、评审门禁；可选独立验收线）
                                            └─▶ lead（按方向拆任务）
                                                  └─▶ 同一批 12 位专家（作为 worker 执行）
 
-文档产出 ──▶ 各入口/主模型生成报告、方案、评审、总结时自动加载 anti-doc-ddos
+用户可读输出 ──▶ 主模型生成面向用户的报告/文档/回答时自动加载 anti-doc-ddos
+                   （AI 过程文档不是它的目标；swarm 用户报告由 user-writer 成文）
 ```
 
-协作入口共享同一批 agent 文件；区别只在组织方式和治理强度。`council` 全程只读，走 Workflow 工具而非派发 agent 文件。`combo` 用结构化 brief 衔接两个引擎、不新增运行规则。swarm 家族的 executive 会按任务选择组织模式（standard / split acceptance / adversarial re-check / exploratory decomposition / mixed）——裁判与运动员分离、特设结构任务毕即散。`anti-doc-ddos` 跨所有入口工作。
+协作入口共享同一批 agent 文件；区别只在组织方式和治理强度。`council` 全程只读，走 Workflow 工具而非派发 agent 文件。`combo` 用结构化 brief 衔接两个引擎、不新增运行规则。swarm 家族的 executive 会按任务选择组织模式（standard / split acceptance / adversarial re-check / exploratory decomposition / mixed）——裁判与运动员分离、特设结构任务毕即散。swarm 的 `user-writer` 呈现服务把 executive 的事实 brief 写成用户可读的节点/最终报告（事实不变、executive 签名；不可用时 executive 自写）。`anti-doc-ddos` 跨所有入口工作，但只管用户可读输出。
 
 ## 怎么选
 
@@ -77,7 +79,7 @@ agent-methods/
 │   │   └── references/{TEMPLATES.md, WRITING_STYLE.md}
 │   ├── skill-creator/        # skill 编写与评测工具链
 │   └── commit-fusion/        # 时间衰减 git 历史融合（仅手动触发）
-└── agents/                   # 16 个：orchestrator + 12 位专家 + 3 个 swarm 管理角色
+└── agents/                   # 17 个：orchestrator + 12 位专家 + 3 个 swarm 管理角色 + user-writer
 ```
 
 ## 安装
@@ -89,7 +91,7 @@ cd /path/to/agent-methods
 ./install.sh
 ```
 
-默认会查找已有的 `~/.claude`、`~/.zcode`、`~/.agents`，把 8 个 skill 和 16 个 agent 软链进去（都不存在时默认 `~/.claude`）；已存在的同名项会先备份为 `*.bak-<时间>`。重启对应会话后生效。
+默认会查找已有的 `~/.claude`、`~/.zcode`、`~/.agents`，把 8 个 skill 和 17 个 agent 软链进去（都不存在时默认 `~/.claude`）；已存在的同名项会先备份为 `*.bak-<时间>`。重启对应会话后生效。
 
 常用选项：
 
@@ -104,7 +106,7 @@ cd /path/to/agent-methods
 
 ```text
 ~/.claude/skills/{swarm,xqc-swarm,expert-team,council,combo,anti-doc-ddos,skill-creator,commit-fusion}/SKILL.md
-~/.claude/agents/{orchestrator,researcher,...,arbiter,swarm-lead}.md
+~/.claude/agents/{orchestrator,researcher,...,arbiter,swarm-lead,user-writer}.md
 （~/.zcode、~/.agents 结构相同）
 ```
 
@@ -132,7 +134,7 @@ cd /path/to/agent-methods
 | `combo` | 任务根目录的 `combo_brief.md`（议会段裁定）+ 落地段的 `.expert-team/artifacts/...` |
 | `anti-doc-ddos` | 无管理产物；仅显式审阅/改写文本时生成新文件（默认 `<原名>_clean.<扩展名>`，不覆盖原文件） |
 
-所有专家报告有统一的摘要首行，便于续跑和验收；管理层只写管理产物，实际业务代码只由 `coder` 等执行角色按任务单修改。`anti-doc-ddos` 的自动加载依赖宿主按 description 触发 skill，不自动加载时可显式 `/anti-doc-ddos`。
+所有专家报告有统一的摘要首行，便于续跑和验收；管理层只写管理产物，实际业务代码只由 `coder` 等执行角色按任务单修改。`anti-doc-ddos` 的自动加载依赖宿主按 description 触发 skill，不自动加载时可显式 `/anti-doc-ddos`；它只管面向用户的输出，AI 过程文档（agent 间报告、task order、台账、`SUMMARY:` 行、证据表格）保持协议格式，不是它的处理对象。
 
 ## 更多说明
 
