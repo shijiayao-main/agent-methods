@@ -1,0 +1,22 @@
+agents/user-writer.md
+  h_7dc1bf3887130d 28
+docs/anti-doc-ddos.md
+  h_7dc1bf3887130d 40-41,50-51
+skills/anti-doc-ddos/SKILL.md
+  h_7dc1bf3887130d 67-70,85,109,114-127,150
+skills/anti-doc-ddos/references/TEMPLATES.md
+  h_7dc1bf3887130d 123,125-141,179
+skills/anti-doc-ddos/references/WRITING_STYLE.md
+  h_7dc1bf3887130d 37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0abbb8c6a3c9b67eda0e627a0fc9bb9049eed221",
+  "prompts": {},
+  "humans": {
+    "h_7dc1bf3887130d": {
+      "author": "shijiayao <32740499+shijiayao-main@users.noreply.github.com>"
+    }
+  }
+}
