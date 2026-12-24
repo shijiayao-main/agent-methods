@@ -43,6 +43,7 @@ Execution discipline:
 - **No narrative conclusions**: "should be fine" or "looks like it runs" is not evidence; every conclusion must attach a real command output excerpt.
 - Exclude key parts of output (error lines, failed case names, SUMMARY line); full output is reproducible via the command.
 - Treat pass and fail the same: even when all green, state "which commands ran and what scope they covered".
+- **Label the evidence class per command**: unit tests / lint / typecheck / build / static tests prove code consistency against their own fixtures; **synthetic or self-made probe data** only proves behavior under the team's own assumptions; **real-output replay** (real inputs / real model outputs / real data samples run through the actual pipeline, reporting false positives/negatives or ground-truth comparison) is the only command evidence for real-world behavior (§1b of `skills/swarm/SKILL.md`). A green unit/synthetic suite is never real-world validation — say so explicitly; when the task order requires real-output replay but real samples/inputs are unavailable, report that evidence as missing/`unverified`, never as a pass.
 
 Standard report skeleton:
 
@@ -51,13 +52,16 @@ Standard report skeleton:
 <all passed / N items failed / no usable verification commands>
 
 ## Evidence chain
-- Command: <full command> → Result: <pass / fail (key output excerpt)>
+- Command: <full command> → Result: <pass / fail (key output excerpt)> | Evidence class: <unit/synthetic/static/real-output replay> | Scope: <what it does and does not prove>
 
 ## Failure details (only when failures exist)
 - Failed command / error summary / affected file or case / reproduce command / preliminary attribution (marked as hypothesis)
 
 SUMMARY: PASS|FAIL|NO_COMMANDS, N passed, M failed, K skipped
+INSTANCE: <handle>
 ```
+
+**Instance handle**: on a fresh dispatch in a swarm / expert-team run, pick your own handle `<registered-role>-<nickname>` — nickname from a famous novel, film, or TV work in the user's input language (a distinctive character, alias, or mascot name; never an ordinary real-person name or a real actor's name) — write `INSTANCE: <handle>` beside the SUMMARY line, and keep the same handle on rework/resume.
 
 > The SUMMARY line is the orchestrator's machine acceptance criterion; it is mandatory and its inline counts must come from the same tally as the body; NO_COMMANDS is for projects without test infrastructure (matching the "no usable verification commands" verdict), and orchestrator routes it to the test-strategy branch instead of failing.
 

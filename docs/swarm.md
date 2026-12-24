@@ -2,7 +2,7 @@
 
 [← 返回 README](../README.md) · [文档索引](README.md)
 
-**多层级组织执行**：用户只面对主对话；主对话把需求原样交给独立 `swarm-executive`，由 executive 组织多个 `swarm-director` → `swarm-lead` → 专家 worker，层层判断、设计、执行、评审并逐级汇报，最终由 executive 交付闭环。面向用户的节点/最终报告由 `user-writer` 呈现服务从 executive 的事实 brief 成文（事实不变，executive 校验并签名；不可用时 executive 自写）。
+**多层级组织执行**：用户只面对主对话；主对话把需求原样交给独立 `swarm-executive`，由 executive 组织多个 `swarm-director` → `swarm-lead` → 专家 worker，层层判断、设计、执行、评审并逐级汇报，最终由 executive 交付闭环。面向用户的节点/最终报告由 `user-writer` 呈现服务从 executive 的事实 brief 成文（事实不变，executive 校验并签名；不可用时 executive 自写）。初步调研后、进入全量执行前，executive 会先交付一版面向投资人的**效果汇报（outcome forecast）**：能做到什么效果、证据、边界、选项与代价。
 
 ## 结构
 
@@ -35,7 +35,7 @@
 | `exploratory decomposition` | 高不确定区先派小规模探针方向，收敛后再完整拆分 | 探索型目标 |
 | `mixed` | 按领域混搭 | 大型异质风险任务 |
 
-门槛：`standard` 为默认；重模式只在高风险（关键交付、多产出域、用户加压）时开启，不在每次运行开满结构。另设 leaf 专家 `arbiter`（冲突裁决）：评审结论冲突、双门 P0 争议、方案僵局、返工责任争议时给出基于证据的裁定建议；仲裁不替代评审，无真实冲突不派，终裁权仍在派出方。
+门槛：`standard` 为默认；重模式只在高风险（关键交付、多产出域、用户加压）时开启，不在每次运行开满结构。另设 leaf 专家 `arbiter`（冲突裁决）：评审结论冲突、双门 P0 争议、方案僵局、前提/可行性争议、返工责任争议时给出基于证据的裁定建议；仲裁不替代评审，无真实冲突不派，终裁权仍在派出方。
 
 ## 什么时候用
 
@@ -53,19 +53,23 @@
 
 - 仅显式触发；模型认为适合时只会建议，不会自动启动。
 - 任务根目录默认取用户指定路径 > 项目路径 > 当前工作目录；有 `.swarm/state.md` 时自动按续跑处理，已完成验收的部分不重派。
-- **过程静默**：中间派单/回传不向用户播报；只在开工、波次验收、终审等大节点原样呈现 executive 汇报。随时说 **停止蜂群** 可中止派发。
+- **过程静默**：中间派单/回传不向用户播报；只在开工、初步调研后的效果汇报（outcome forecast）、波次验收、终审等大节点原样呈现 executive 汇报。随时说 **停止蜂群** 可中止派发。
+- **效果汇报（outcome forecast）**：kickoff 后先做轻量 preliminary research/feasibility；executive 按「能做到什么效果 / 调研发现（含证据类型）/ 做不到或部分能做到 / 选项与代价（预估值标注）/ 风险假设与反证 / 投资人 ask」成稿，`user-writer` 成文、executive 签名、主对话原样呈现，落盘 `.swarm/artifacts/executive/OUTCOME_FORECAST.md`。报告返回前不派主执行波次；改变可达效果/范围/成本或给出选项时等用户决策；仅确认宪章方案则注明「无需决策，继续」。
 - **最终报告**必须包含：结论、交付物、各领域结果、验证与评审证据、被驳回与返工记录、剩余风险与未验证项、下一步，以及**成功 agent 数**与**运行统计**（模型请求数、输入/输出 token、reasoning token、缓存命中及占比、未缓存输入、总 token、工具调用次数、时间跨度、按角色分表；不可得记 `N/A`）。缺任一项时主对话会要求 executive 补报。
 
 ## 治理机制
 
 - **与其他入口的分工**：swarm 是「多层级组织执行」，`/council` 是「只读对抗核对」，`/expert-team` 是「单任务专家流水」；同一阶段不并行跑两套，先后衔接合法（如先 `/council` 钉方向，再 `/swarm` 组织落地）。
-- **治理策略卡**：开工时确定 `运行强度`、`规模档`、`预算口径`、`评审强度`、`决策升级阈值`、`风险披露程度`、`组织模式`，写入任务宪章 `<任务根目录>/.swarm/charter.md`；未指定时默认 `standard` 档，由 executive 按任务规模自判。
-- **强制评审门禁**：需求规格过 `spec-reviewer` 需求门、技术方案过方案门；代码改动后必接 `verifier` + `reviewer`；涉及认证/权限/密钥/外部接口/依赖升级由 `security-reviewer` 评审；含图任务由 `vision` 看图（唯一看图角色）。
-- **机械验收门**：下级报告首段固定 `SUMMARY:` 行；`P0 > 0` 必返工；`gaps > 0` 需处置；`verifier` 返回 `FAIL` 或 `NO_COMMANDS` 有明确分支；缺 `SUMMARY` 判不通过。验收看产物与证据，不看转述。
+- **治理策略卡**：开工时确定 `运行强度`、`规模档`、`预算口径`、`评审强度`、`决策升级阈值`、`风险披露程度`、`组织模式`，写入任务宪章 `<任务根目录>/.swarm/charter.md`；未指定时默认 `standard` 档，由 executive 按任务规模自判。决策升级阈值默认包含**结构性产品取舍**（改变用户可见行为/输出格式/失败语义/兼容性/接受限制的选项）。
+- **强制评审门禁**：需求规格过 `spec-reviewer` 需求门、技术方案过方案门（含强制 **Premise audit**：核心前提、证据状态、反证条件、逻辑矛盾检查；自相矛盾是 P0 而非边界说明）；代码改动后必接 `verifier` + `reviewer`；涉及认证/权限/密钥/外部接口/依赖升级由 `security-reviewer` 评审；含图任务由 `vision` 看图（唯一看图角色）。
+- **机械验收门**：下级报告首段固定 `SUMMARY:` + `INSTANCE:` 行；`P0 > 0` 必返工；`gaps > 0` 需处置；`verifier` 返回 `FAIL` 或 `NO_COMMANDS` 有明确分支；缺 `SUMMARY`/`INSTANCE` 判不通过；义务台账为 `Obligation | Evidence type | Evidence path | Checked by | Verdict`。验收看产物与证据，不看转述。
+- **方向判断与证据校准**：证据分层——只有真实输出回放（真实输入/模型输出/数据跑真实 pipeline，含误杀/漏放阈值）或用户 ground truth 能支撑真实世界主张；合成样本、静态检查、单测、设计自洽、同模型/同上下文 review（尤其模式二，只是程序独立非认识论独立）只证明内部一致性。真实数据/模型输出类交付物必须在宪章写真实输出回放义务，验收标准须含真实运行可测结果；拿不到则标 `unverified`。约束（fail-closed、不擅自改产品等）不是前提成立的证据。
+- **结构性产品取舍升级**：改变用户可见行为、输出/数据格式、失败语义（fail-closed/open、误杀/漏放取舍）、兼容性或接受限制的选项必须 `BLOCKED (category: needs user decision)` 交回用户，带选项/影响/代价/推荐；不默认选程序上最省事的 no-approval 选项。
+- **实例花名**：每个被派单实例自取 `<注册角色>-<昵称>`（昵称取自用户输入语言的名著/影视特色角色，不取普通人名或演员名）；报告头写 `INSTANCE: <handle>`，账本 instance registry 登记唯一性；返工/续跑沿用同花名，轮换/接替起新花名；per-instance 表按花名一行归并（多任务同列），成功 agent 数按去重花名计数；`user-writer` 标 `user-writer#N`。
 - **熔断与失败处理**：同一子任务返工 ≤ 2 次、波次上限默认 8；单个领域/worker 失败不影响整体，过半领域失败终止并报告已完成部分；缺关键信息或需不可逆决策时返回 `BLOCKED`。
 - **双模式降级**：宿主派单工具不可用或不支持嵌套时，executive 返回计划书，主对话逐波代执行并回传结果；验收与下一步决策仍归 executive。各层同样不模拟调度、不编造下级结果。
 - **上下文与流程优化**：任务单与回报以路径 + `SUMMARY` 引用为主，不重复贴宪章/计划书全文；同域小改动可合并派单（独立评审优先不硬并）；不重复查读前序产物（复核例外）；工具循环软预算只是收敛提醒，质量与验证完备优先；上下文膨胀且连续性要求不高时可凭产物接力。
-- **增值回报**：内部每条回报（worker → lead → director → executive）= `SUMMARY:` 行 + 产物路径 + 一句最有信息量的增量信号（关键发现/风险/偏差）；纯状态回报不展开成段、不为过程叙述耗 token；executive 主业是成果汇报（三大节点）与管理下游，把有用信号攒进下一个节点汇报。
+- **增值回报**：内部每条回报（worker → lead → director → executive）= `SUMMARY:` 行 + 产物路径 + 一句最有信息量的增量信号（关键发现/风险/偏差）；纯状态回报不展开成段、不为过程叙述耗 token；executive 主业是成果汇报（各节点）与管理下游，把有用信号攒进下一个节点汇报。
 - **用户出口呈现**：executive 在每个节点写「事实 brief」（结论、数字、表格、必填字段），派单 `user-writer` 成文，校验事实不变后签名；主对话仍原样呈现。可读性规范（`anti-doc-ddos`）只在用户可读输出上应用，过程文档不参与。
 
 ## 产物与命名
@@ -73,12 +77,13 @@
 | 产物 | 路径 |
 |---|---|
 | 任务宪章 / 调度台账 | `.swarm/charter.md`、`.swarm/state.md` |
+| 初步调研效果汇报 | `.swarm/artifacts/executive/OUTCOME_FORECAST.md` |
 | executive 最终报告 | `.swarm/artifacts/executive/EXEC_REPORT.md` |
 | director 报告 | `.swarm/artifacts/<领域>/DIRECTOR_REPORT.md` |
 | lead 报告 | `.swarm/artifacts/<领域>/<方向>/LEAD_REPORT.md` |
 | worker 报告 | `.expert-team/artifacts/<阶段号>-<专家>-<子任务号>.md` |
 
-面向用户汇报与产物路径使用英文注册名/代号（executive / director / lead / user-writer / worker）；领域和方向目录可用中文技术名。建议业务仓库 `.gitignore` 忽略 `.swarm/` 与 `.expert-team/`。
+面向用户汇报与产物路径使用英文注册名/代号（executive / director / lead / user-writer / worker）；领域和方向目录可用中文技术名。实例花名（`<注册角色>-<昵称>`）是实例身份、不是角色名，报告/表格按花名归并。建议业务仓库 `.gitignore` 忽略 `.swarm/` 与 `.expert-team/`。
 
 ## 前提与边界
 

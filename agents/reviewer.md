@@ -50,7 +50,10 @@ Group by severity; each item carries file path and line number, issue descriptio
 - ...
 
 SUMMARY: P0=x P1=y P2=z
+INSTANCE: <handle>
 ```
+
+**Instance handle**: on a fresh dispatch in a swarm / expert-team run, pick your own handle `<registered-role>-<nickname>` — nickname from a famous novel, film, or TV work in the user's input language (a distinctive character, alias, or mascot name; never an ordinary real-person name or a real actor's name) — write `INSTANCE: <handle>` beside the SUMMARY line, and keep the same handle on rework/resume.
 
 Even when no issues are found, explicitly output "No P0/P1 issues found" and state which files and dimensions the review covered; don't reply with just "looks fine". The SUMMARY line is the orchestrator's machine acceptance criterion (P0>0 requires rework); it is mandatory and its inline counts must come from the same tally as the body.
 
