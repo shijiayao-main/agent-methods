@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "authority": "runtime_capability_manifest",
+  "evaluation_date": "2026-12-28",
+  "runtime_probe_policy": "mode_two_requires_nonce_roundtrip_and_same_session_echo",
+  "hosts": {
+    "claude-code": {
+      "display_name": "Claude Code",
+      "adapter": "shared Markdown agent definitions",
+      "evidence_status": "official_docs_checked",
+      "primitives": {
+        "spawn": "native",
+        "follow_up": "runtime_verify",
+        "interrupt": "native",
+        "message": "runtime_verify",
+        "resume": "runtime_verify",
+        "workflow_script": "supported",
+        "structured_output": "supported_by_workflow",
+        "per_agent_model": "supported",
+        "per_agent_reasoning": "supported",
+        "per_agent_tools": "supported",
+        "per_agent_permissions": "supported",
+        "worktree_isolation": "supported"
+      },
+      "enforcement": {
+        "sandbox": "parent_and_agent_configuration",
+        "approval": "parent_and_agent_configuration",
+        "provider_and_mcp": "deployment_dependent",
+        "read_only": "tool_policy_when_configured",
+        "write_roots": "prompt_only_unless_hook_or_permission_rules_enforce",
+        "current_adapter_model_default": "role_frontmatter_alias"
+      }
+    },
+    "zcode": {
+      "display_name": "ZCode",
+      "adapter": "shared Markdown agent definitions and host workflow runtime",
+      "evidence_status": "adapter_contract_declared",
+      "primitives": {
+        "spawn": "runtime_verify",
+        "follow_up": "runtime_verify",
+        "interrupt": "runtime_verify",
+        "message": "runtime_verify",
+        "resume": "runtime_verify",
+        "workflow_script": "declared",
+        "structured_output": "declared",
+        "per_agent_model": "deployment_dependent",
+        "per_agent_reasoning": "deployment_dependent",
+        "per_agent_tools": "runtime_verify",
+        "per_agent_permissions": "runtime_verify",
+        "worktree_isolation": "runtime_verify"
+      },
+      "enforcement": {
+        "sandbox": "host_dependent",
+        "approval": "host_dependent",
+        "provider_and_mcp": "host_dependent",
+        "read_only": "probe_required_before_claiming_enforcement",
+        "write_roots": "probe_required_before_claiming_enforcement",
+        "current_adapter_model_default": "role_frontmatter_alias"
+      }
+    }
+  }
+}

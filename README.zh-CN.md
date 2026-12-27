@@ -7,7 +7,7 @@
 | Skill | 作用 | 触发 | 详细说明 |
 |---|---|---|---|
 | `expert-team` | 单任务专家流水线（调研/需求/方案/编码/评审/验证/文档/看图/安全/测试设计） | 显式 `/expert-team` | [docs/expert-team.md](docs/expert-team.md) |
-| `swarm` | 分层蜂群：executive → director → lead → worker 组织执行与逐级验收 | 显式 `/swarm` | [docs/swarm.md](docs/swarm.md) |
+| `swarm` | agent 自管理蜂群：executive 负责完整闭环，并选择最小充分拓扑（`lead-direct` 或条件式 `director-fanout`） | 显式 `/swarm` | [docs/swarm.md](docs/swarm.md) |
 | `xqc-swarm` | `swarm` 的加压档：重评审、大规模、预算放开 | 显式 `/xqc-swarm` | [docs/xqc-swarm.md](docs/xqc-swarm.md) |
 | `council` | 议会对抗分析：N 视角并行 → 高置信主张对抗核对 → 共识攻击 → 终审仲裁（只读） | 显式 `/council` | [docs/council.md](docs/council.md) |
 | `combo` | 组合编排：议会钉方向 → 专家团落地，段间用结构化 brief（`combo_brief.md`）移交 | 显式 `/combo` | [docs/combo.md](docs/combo.md) |
@@ -28,24 +28,24 @@
         │
         ├─ /combo ─▶ 议会段（钉方向）─▶ combo_brief.md ─▶ 专家团段（落地）
         │
-        └─ /swarm 或 /xqc-swarm ─▶ executive（统筹，按任务选组织模式）
+        └─ /swarm 或 /xqc-swarm ─▶ executive（完整管理闭环 + 最小充分拓扑）
                                      ├─▶ user-writer（从 executive 的事实 brief 成文用户可读报告）
-                                     └─▶ director（按领域拆分、评审门禁；可选独立验收线）
-                                           └─▶ lead（按方向拆任务）
-                                                 └─▶ 同一批 12 位专家（作为 worker 执行）
+                                     ├─▶ lead-direct：lead → 同一批 12 位专家
+                                     └─▶ director-fanout（仅 2+ 个真正可拆方向）：
+                                           director → leads → 同一批 12 位专家
 
 用户可读输出 ──▶ 主模型生成面向用户的报告/文档/回答时自动加载 anti-doc-ddos
                    （AI 过程文档不是它的目标；swarm 用户报告由 user-writer 成文）
 ```
 
-协作入口共享同一批 agent 文件；区别只在组织方式和治理强度。`swarm` 包携带 `skills/swarm/references/` 与 `skills/swarm/tools/` 便携治理模型/工具，默认部署清单 fail-closed（`signable: false`），直到必需资产与运行时能力验证通过。`council` 全程只读，走 Workflow 工具而非派发 agent 文件。`combo` 用结构化 brief 衔接两个引擎、不新增运行规则。swarm 家族的 executive 会按任务选择组织模式（standard / split acceptance / adversarial re-check / exploratory decomposition / mixed）——裁判与运动员分离、特设结构任务毕即散。swarm 的 `user-writer` 呈现服务把 executive 的事实 brief 写成用户可读的节点/最终报告（事实不变、executive 签名；不可用时 executive 自写）。`anti-doc-ddos` 跨所有入口工作，但只管用户可读输出。
+协作入口共享同一批 agent 文件；区别只在组织方式和治理强度。swarm 是 **agent 自管理闭环**：executive 拥有宪章、拓扑、排期、验收、返工、升级和汇报权，宿主派单与工作流原语只负责执行或强制这些决定。最小拓扑是 `lead-direct`，只有至少两个真正可分离的 workstream 才创建 director；`xqc-swarm` 改变评审压力和容量，不改变管理归属。便携能力清单只声明哪些宿主属性必须在运行期验证，单次 nonce、payload 丢失和 continuation 观测留在验证产物中。mode two 的失联会话通过同一逻辑 appointment 和 handle 继续，不跨管理边界。`council` 全程只读，走 Workflow 工具而非派发 agent 文件。`combo` 用结构化 brief 衔接两个引擎、不新增运行规则。`anti-doc-ddos` 只管用户可读输出。
 
 ## 怎么选
 
 | 场景 | 用哪个 |
 |---|---|
 | 一个工程任务，需要"调查 → 方案 → 改代码 → 验证 → 评审" | [`/expert-team`](docs/expert-team.md) |
-| 大型、多领域、多方向，需要分工、排期、并行实施和逐级验收 | [`/swarm`](docs/swarm.md) |
+| 大型任务需要 agent 自行管理闭环，并且只为真正可分离的工作流增加协调层 | [`/swarm`](docs/swarm.md) |
 | 同样复杂，但希望更重评审/复验、更大规模、不轻易把问题抛回给你 | [`/xqc-swarm`](docs/xqc-swarm.md) |
 | 只读多角度对抗分析 / 重要结论交付前交叉验证 | [`/council`](docs/council.md) |
 | 一次搞定：对抗分析钉死方向，再工程落地 | [`/combo`](docs/combo.md) |
@@ -74,7 +74,7 @@ agent-methods/
 │   ├── expert-team/SKILL.md
 │   ├── swarm/
 │   │   ├── SKILL.md
-│   │   ├── references/{report-template.html, governance.model.yaml, deployment.yaml}
+│   │   ├── references/{agent-owned-orchestration.md, host-capabilities.json, report-template.html, governance.model.yaml, deployment.yaml}
 │   │   └── tools/            # 便携治理校验器与 schema
 │   ├── xqc-swarm/SKILL.md
 │   ├── council/SKILL.md
@@ -121,7 +121,7 @@ cd /path/to/agent-methods
 1. **模型映射**：agent 文件里的 `model: sonnet` 是别名，需要宿主把它映射到实际模型（在 Claude Code / ZCode 的模型设置里配置）。换模型只改部署层映射，不用改本仓库文件。
 2. **看图角色**：`vision` 是专家团唯一看图角色，映射到的模型必须支持图像输入；否则含图任务会明确返回阻塞，不会编造结果。
 
-宿主若不支持嵌套派单（没有 `Agent` 或 `Task` 工具），协作入口会自动退回"先生成计划书、主对话逐波代执行"的模式，验收与决策仍归编排者；不会假装有子 agent 在执行。`anti-doc-ddos` 不依赖模型别名或派单工具。
+宿主若不支持嵌套派单（没有 `Agent` 或 `Task` 工具），协作入口会自动退回"先生成计划书、主对话逐波代执行"的模式，验收与决策仍归编排者；不会假装有子 agent 在执行。mode two 先用 nonce 验证任务送达和 follow-up 回显；若会话无法接收后续消息，dispatcher 为同一逻辑 appointment 和 handle 记录 transport continuation，不能跳过所属层级。`anti-doc-ddos` 不依赖模型别名或派单工具。
 
 ## 运行时会写哪些文件
 

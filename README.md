@@ -7,7 +7,7 @@ A set of multi-agent collaboration and document-writing methods for Claude Code 
 | Skill | Purpose | Trigger | Docs |
 |---|---|---|---|
 | `expert-team` | Single-task expert pipeline (research / requirements / design / coding / review / verification / docs / vision / security / test design) | Explicit `/expert-team` | [docs/expert-team.md](docs/expert-team.md) |
-| `swarm` | Hierarchical swarm: executive → director → lead → worker, organizing execution with staged sign-off | Explicit `/swarm` | [docs/swarm.md](docs/swarm.md) |
+| `swarm` | Agent-owned swarm: the executive runs the closed management loop and selects the minimum sufficient topology (`lead-direct` or conditional `director-fanout`) | Explicit `/swarm` | [docs/swarm.md](docs/swarm.md) |
 | `xqc-swarm` | Pressure-test variant of `swarm`: heavier review, larger scale, looser budget | Explicit `/xqc-swarm` | [docs/xqc-swarm.md](docs/xqc-swarm.md) |
 | `council` | Adversarial council analysis: N perspectives in parallel → adversarial cross-checking → consensus attack → final arbitration (read-only) | Explicit `/council` | [docs/council.md](docs/council.md) |
 | `combo` | Combined orchestration: council pins the direction → expert team lands the work, with a structured handoff brief (`combo_brief.md`) | Explicit `/combo` | [docs/combo.md](docs/combo.md) |
@@ -28,24 +28,24 @@ User ─▶ Main conversation
         │
         ├─ /combo ─▶ council segment (pins direction) ─▶ combo_brief.md ─▶ expert-team segment (lands the work)
         │
-        └─ /swarm or /xqc-swarm ─▶ executive (coordination, organizational patterns)
+        └─ /swarm or /xqc-swarm ─▶ executive (closed management loop + minimum topology)
                                      ├─▶ user-writer (words user-facing reports from the executive's factual brief)
-                                     └─▶ director (domain split, review gates; optional acceptance line)
-                                           └─▶ lead (workstream tasks)
-                                                 └─▶ same 12 experts (as workers)
+                                     ├─▶ lead-direct: lead → same 12 experts
+                                     └─▶ director-fanout (only for 2+ separable workstreams):
+                                           director → leads → same 12 experts
 
 User-facing output ──▶ anti-doc-ddos auto-loads when the main model writes user-facing reports/documents/answers
                                    (internal process artifacts are not its target; swarm user-facing reports are worded by user-writer)
 ```
 
-The collaboration entry points share the same set of agent files; they differ only in organization and governance intensity. The `swarm` package carries its portable governance model and tools under `skills/swarm/references/` and `skills/swarm/tools/`; its default portable deployment manifest is fail-closed (`signable: false`) until required assets and runtime capabilities are verified. `council` is read-only and uses the Workflow tool instead of dispatching agent files. `combo` chains the two engines with a structured handoff brief instead of new rules. The swarm family's executive selects organizational patterns per task (standard / split acceptance / adversarial re-check / exploratory decomposition / mixed) — separation of judge and player, on-demand structures disbanded at wrap-up. The swarm's `user-writer` presentation service words the executive's user-facing milestone/final reports from its factual brief (fact-invariant; the executive signs off; fallback = executive writes them itself). `anti-doc-ddos` works across all entry points for user-facing output only.
+The collaboration entry points share the same set of agent files; they differ only in organization and governance intensity. Swarm is an **agent-owned closed loop**: the executive owns chartering, topology, scheduling, acceptance, rework, escalation, and reporting; host dispatch and workflow primitives only execute or enforce those decisions. The smallest topology is `lead-direct`; a director exists only for at least two genuinely separable workstreams. `xqc-swarm` changes review pressure and capacity, not this ownership model. The portable capability manifest declares which host properties require runtime verification; individual nonce, payload-loss, and continuation observations belong in run artifacts, not the shared skill. In mode two, a failed transport session is replaced through the same logical appointment and handle rather than by crossing a management boundary. `council` is read-only and uses the Workflow tool instead of dispatching agent files. `combo` chains the two engines with a structured handoff brief instead of new rules. `anti-doc-ddos` works across all entry points for user-facing output only.
 
 ## Choosing a skill
 
 | Scenario | Use |
 |---|---|
 | One engineering task needing "investigate → design → change code → verify → review" | [`/expert-team`](docs/expert-team.md) |
-| Large, multi-domain, multi-workstream task needing division of labor, scheduling, parallel execution, and staged sign-off | [`/swarm`](docs/swarm.md) |
+| Large task where an agent should own the closed loop and only create coordination for genuinely separable workstreams | [`/swarm`](docs/swarm.md) |
 | Same complexity, but with heavier review/re-verification, larger scale, and less bouncing decisions back to you | [`/xqc-swarm`](docs/xqc-swarm.md) |
 | Read-only multi-angle adversarial analysis / cross-verifying important conclusions | [`/council`](docs/council.md) |
 | Both in one go: adversarial analysis to pin the direction, then engineering landing | [`/combo`](docs/combo.md) |
@@ -74,7 +74,7 @@ agent-methods/
 │   ├── expert-team/SKILL.md
 │   ├── swarm/
 │   │   ├── SKILL.md
-│   │   ├── references/{report-template.html, governance.model.yaml, deployment.yaml}
+│   │   ├── references/{agent-owned-orchestration.md, host-capabilities.json, report-template.html, governance.model.yaml, deployment.yaml}
 │   │   └── tools/            # portable governance validators + schemas
 │   ├── xqc-swarm/SKILL.md
 │   ├── council/SKILL.md
@@ -121,7 +121,7 @@ Deployment locations:
 1. **Model mapping**: `model: sonnet` in agent files is an alias that the host must map to a concrete model (configure in the Claude Code / ZCode model settings). Switching models only changes the deployment-layer mapping; no files in this repo need to change.
 2. **Vision role**: `vision` is the only image-capable role in the expert team; the mapped model must support image input. Otherwise image tasks explicitly report a blocker instead of fabricating results.
 
-If the host does not support nested dispatch (no `Agent` or `Task` tool), collaboration entry points fall back to "generate a plan first, main conversation executes wave by wave"; acceptance and decisions still belong to the orchestrator, and it never pretends sub-agents are running. `anti-doc-ddos` does not depend on model aliases or dispatch tools.
+If the host does not support nested dispatch (no `Agent` or `Task` tool), collaboration entry points fall back to "generate a plan first, main conversation executes wave by wave"; acceptance and decisions still belong to the orchestrator, and it never pretends sub-agents are running. Mode two first proves payload delivery and follow-up echo with nonces. If a session cannot receive a follow-up, the dispatcher records a transport continuation for the same logical appointment and handle; it does not skip the owning level. `anti-doc-ddos` does not depend on model aliases or dispatch tools.
 
 ## Runtime files
 

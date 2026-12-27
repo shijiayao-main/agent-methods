@@ -1,0 +1,43 @@
+{
+  "type": "object",
+  "required": ["schema_version", "authority", "evaluation_date", "runtime_probe_policy", "hosts"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0"},
+    "authority": {"type": "string", "const": "runtime_capability_manifest"},
+    "evaluation_date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "runtime_probe_policy": {"type": "string", "minLength": 1},
+    "hosts": {
+      "type": "object",
+      "required": ["claude-code", "zcode"],
+      "additionalProperties": {
+        "type": "object",
+        "required": ["display_name", "adapter", "evidence_status", "primitives", "enforcement"],
+        "properties": {
+          "display_name": {"type": "string", "minLength": 1},
+          "adapter": {"type": "string", "minLength": 1},
+          "evidence_status": {"type": "string", "minLength": 1},
+          "primitives": {
+            "type": "object",
+            "required": [
+              "spawn",
+              "follow_up",
+              "message",
+              "workflow_script",
+              "per_agent_tools",
+              "per_agent_permissions"
+            ],
+            "additionalProperties": {"type": "string"}
+          },
+          "enforcement": {
+            "type": "object",
+            "required": ["read_only", "write_roots"],
+            "additionalProperties": {"type": "string"}
+          },
+          "adapter_notice": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": false
+}

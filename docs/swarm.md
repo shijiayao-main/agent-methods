@@ -1,27 +1,27 @@
-# swarm（分层蜂群）
+# swarm（agent 自管理蜂群）
 
 [← 返回 README](../README.md) · [文档索引](README.md)
 
-**多层级组织执行**：用户只面对主对话；主对话把需求原样交给独立 `swarm-executive`，由 executive 组织多个 `swarm-director` → `swarm-lead` → 专家 worker，层层判断、设计、执行、评审并逐级汇报，最终由 executive 交付闭环。面向用户的节点/最终报告由 `user-writer` 呈现服务从 executive 的事实 brief 成文（事实不变，executive 校验并签名；不可用时 executive 自写）。初步调研后、进入全量执行前，executive 会先交付一版面向投资人的**效果汇报（outcome forecast）**：能做到什么效果、证据、边界、选项与代价。
+**agent 自行管理闭环**：用户只面对主对话；主对话把需求原样交给独立 `swarm-executive`。executive 拥有目标解释、任务宪章、拓扑选择、调度、验收、返工、升级和最终汇报权；宿主派单与工作流原语只执行或强制这些决定，不能替 executive 管理。executive 按任务选择最小充分拓扑：一个耦合 workstream 走 `lead-direct`，只有至少两个真正可分离的 workstream 才创建 `swarm-director`。面向用户的节点/最终报告由 `user-writer` 呈现服务从 executive 的事实 brief 成文（事实不变，executive 校验并签名；不可用时 executive 自写）。初步调研后、进入全量执行前，executive 会先交付一版面向投资人的**效果汇报（outcome forecast）**：能做到什么效果、证据、边界、选项与代价。
 
 ## 结构
 
 ```text
 用户 ⇄ 主对话（薄壳：传令 / 原样呈现 executive 的大节点汇报，过程静默）
-          └─ swarm-executive（executive：需求转译、组织设计、排期、终审汇报）
+          └─ swarm-executive（executive：完整管理闭环）
               ├─ user-writer（呈现服务：把 executive 的事实 brief 写成用户可读报告；一次性、off-chain）
-              └─ swarm-director（director：按领域拆分、评审门禁）
-                  └─ swarm-lead（lead：按方向技术设计、派 worker）
-                      └─ worker 蜂群（12 位专家 agent）
+              ├─ lead-direct：swarm-lead → worker 蜂群（12 位专家 agent）
+              ├─ director-fanout：swarm-director → swarm-lead(s) → worker 蜂群
+              └─ mixed-portfolio：executive 按领域选择上述拓扑
 ```
 
-三个管理角色只写 `.swarm/` 管理产物（orchestrator 在 expert-team mode one 另有 `.governance/capabilities/<run_id>/` 受限治理 Write）；实际业务代码只由 worker 层的 `coder` 等按任务单修改。`user-writer` 是呈现服务（不是管理层）：executive 在节点处一次性派单，不占 span、不进返工/除名记录；它不决策，只把事实 brief 写成 `.swarm/artifacts/executive/` 下的自包含 HTML dashboard 与 `.md` 镜像（事实不变，越界不写其他文件）。
+管理角色只写 `.swarm/` 管理产物（orchestrator 在 expert-team mode one 另有 `.governance/capabilities/<run_id>/` 受限治理 Write）；实际业务代码只由 worker 层的 `coder` 等按任务单修改。`user-writer` 是呈现服务（不是管理层）：executive 在节点处一次性派单，不占 span、不进返工/除名记录；它不决策，只把事实 brief 写成 `.swarm/artifacts/executive/` 下的自包含 HTML dashboard 与 `.md` 镜像（事实不变，越界不写其他文件）。
 
 **文档受众边界**：`anti-doc-ddos` 只作用于用户可读输出（`user-writer` 成文的节点/最终报告、交付给用户的文档、主对话自己的用户可见消息）；内部过程文档（`.swarm/charter.md`、`.swarm/state.md`、task order、`DIRECTOR_REPORT.md`/`LEAD_REPORT.md`、worker 报告、`SUMMARY:` 行、证据/义务表格）是 agent-facing 协议件，保持固定结构、不做可读性重排。
 
 ## 组织模式（executive 按任务选择）
 
-三层链是标准骨干；executive 在开工组织设计时从模式库选择并写入任务宪章。三条原则绑定所有模式：
+三层 director 链只是一种拓扑；executive 在开工组织设计时从模式库选择最小充分结构并写入任务宪章。五条原则绑定所有拓扑：
 
 1. **裁判 ≠ 运动员**：产物的最终裁定者不得是它的产出管理者；独立门禁（reviewer / verifier / spec-reviewer）不可省略。
 2. **按需展开、任务毕即散**：特设结构（如独立验收线）只为本次宪章存在，收尾即解散，绝不常设。
@@ -29,13 +29,15 @@
 
 | 模式 | executive 任命什么 | 适用 |
 |---|---|---|
-| `standard` | director 既派单又把评审门禁（骨干形态） | 默认，低风险任务 |
+| `standard` | 按领域选择最小充分拓扑：单 workstream 走 `lead-direct`，至少两个真正可分离的 workstream 才用 `director-fanout` | 默认，低风险任务 |
+| `lead-direct` | executive 直派一个 `swarm-lead`；lead 负责技术设计、最少 worker、执行控制和 workstream 验收 | 单个耦合交付物或单一文件所有权边界 |
+| `director-fanout` | 未参与产出的 director 管理至少两个真正可分离的 workstream，以及它们的边界、接口和验收 | 同一领域包含多个独立交付物或所有权边界 |
 | `split acceptance` | 任命一位**未参与产出**的 director 实例任 acceptance director：产出域过完自身门禁后转交，其细分验收方向派 acceptance lead，再派 reviewer/verifier/spec-reviewer 实质验收；跨线交接一律经 executive 中转，两线实例不重叠 | 高风险交付、多产出域统一验收口径 |
 | `adversarial re-check` | 终审前对关键结论派独立证伪式复核 | 高风险技术决策 |
 | `exploratory decomposition` | 高不确定区先派小规模探针方向，收敛后再完整拆分 | 探索型目标 |
 | `mixed` | 按领域混搭 | 大型异质风险任务 |
 
-门槛：`standard` 为默认；重模式只在高风险（关键交付、多产出域、用户加压）时开启，不在每次运行开满结构。另设 leaf 专家 `arbiter`（冲突裁决）：评审结论冲突、双门 P0 争议、方案僵局、前提/可行性争议、返工责任争议时给出基于证据的裁定建议；仲裁不替代评审，无真实冲突不派，终裁权仍在派出方。
+门槛：`standard` 表示最小充分组织，不表示必须凑足三层。director 只用于至少两个真正可分离的 workstream；单 workstream 一律 `lead-direct`。重模式只在高风险（关键交付、多产出域、用户加压）时开启，不在每次运行开满结构。另设 leaf 专家 `arbiter`（冲突裁决）：评审结论冲突、双门 P0 争议、方案僵局、前提/可行性争议、返工责任争议时给出基于证据的裁定建议；仲裁不替代评审，无真实冲突不派，终裁权仍在派出方。
 
 ## 什么时候用
 
@@ -65,9 +67,9 @@
 - **机械验收门**：下级报告首段固定 `SUMMARY:` + `INSTANCE:` 行；`P0 > 0` 必返工；`gaps > 0` 需处置；`verifier` 返回 `FAIL` 或 `NO_COMMANDS` 有明确分支；缺 `SUMMARY`/`INSTANCE` 判不通过；义务台账为 `Obligation | Evidence type | Evidence path | Checked by | Verdict`。验收看产物与证据，不看转述。
 - **方向判断与证据校准**：证据分层——只有真实输出回放（真实输入/模型输出/数据跑真实 pipeline，含误杀/漏放阈值）或用户 ground truth 能支撑真实世界主张；合成样本、静态检查、单测、设计自洽、同模型/同上下文 review（尤其模式二，只是程序独立非认识论独立）只证明内部一致性。真实数据/模型输出类交付物必须在宪章写真实输出回放义务，验收标准须含真实运行可测结果；拿不到则标 `unverified`。约束（fail-closed、不擅自改产品等）不是前提成立的证据。
 - **结构性产品取舍升级**：改变用户可见行为、输出/数据格式、失败语义（fail-closed/open、误杀/漏放取舍）、兼容性或接受限制的选项必须 `BLOCKED (category: needs user decision)` 交回用户，带选项/影响/代价/推荐；不默认选程序上最省事的 no-approval 选项。
-- **实例花名**：每个被派单实例自取 `<注册角色>-<昵称>`（昵称取自用户输入语言的名著/影视特色角色，不取普通人名或演员名）；报告头写 `INSTANCE: <handle>`，账本 instance registry 登记唯一性；返工/续跑沿用同花名，轮换/接替起新花名；per-instance 表按花名一行归并（多任务同列），成功 agent 数按去重花名计数；`user-writer` 标 `user-writer#N`。
+- **实例花名**：每个逻辑 appointment 自取 `<注册角色>-<昵称>`（昵称取自用户输入语言的名著/影视特色角色，不取普通人名或演员名）；报告头写 `INSTANCE: <handle>`，账本 instance registry 登记唯一性；返工/续跑沿用同花名。因传输层丢 payload 而创建 fresh session 时，只要职责、作者身份和验收边界未变，就用同一 handle 记录为 transport continuation；因执行失败而 replacement 才起新花名。per-instance 表按逻辑 handle 一行归并，成功 agent 数按去重 handle 计数；`user-writer` 标 `user-writer#N`。
 - **熔断与失败处理**：同一子任务返工 ≤ 2 次、波次上限默认 8；单个领域/worker 失败不影响整体，过半领域失败终止并报告已完成部分；缺关键信息或需不可逆决策时返回 `BLOCKED`。
-- **双模式降级**：宿主派单工具不可用或不支持嵌套时，executive 返回计划书，主对话逐波代执行并回传结果；验收与下一步决策仍归 executive。各层同样不模拟调度、不编造下级结果。
+- **双模式降级**：宿主派单工具不可用或不支持嵌套时，executive 返回计划书，主对话逐波代执行并回传结果；验收与下一步决策仍归 executive。mode two 先以 nonce 验证任务送达，并在依赖同 session follow-up 时验证回显。payload 丢失只重试一次，随后用同一 registered role、逻辑 appointment 和 handle 的 transport continuation 续跑；不得继续盲发，也不得跳过 owning level。各层不模拟调度、不编造下级结果。
 - **上下文与流程优化**：任务单与回报以路径 + `SUMMARY` 引用为主，不重复贴宪章/计划书全文；同域小改动可合并派单（独立评审优先不硬并）；不重复查读前序产物（复核例外）；工具循环软预算只是收敛提醒，质量与验证完备优先；上下文膨胀且连续性要求不高时可凭产物接力。
 - **增值回报**：内部每条回报（worker → lead → director → executive）= `SUMMARY:` 行 + 产物路径 + 一句最有信息量的增量信号（关键发现/风险/偏差）；纯状态回报不展开成段、不为过程叙述耗 token；executive 主业是成果汇报（各节点）与管理下游，把有用信号攒进下一个节点汇报。
 - **用户出口呈现**：executive 在每个节点写「事实 brief」（结论、数字、表格、必填字段），派单 `user-writer` 成文，校验事实不变后签名；主对话仍原样呈现。可读性规范（`anti-doc-ddos`）只在用户可读输出上应用，过程文档不参与。
@@ -87,7 +89,7 @@
 
 ## 前提与边界
 
-- 需要部署三份 `swarm-*.md` 与 12 位专家 agent，并携带 `skills/swarm/references/`（report 模板、governance 模型与 portable deployment 清单）及 `skills/swarm/tools/`；缺失时入口明确报错并终止，不会模拟执行。`user-writer` 可选：未部署或派单失败时 executive 自行撰写用户报告，不阻塞交付。
+- 需要部署 `swarm-executive`、`swarm-lead` 与 12 位专家 agent；只有选择 `director-fanout` 时才需要 `swarm-director`。并携带 `skills/swarm/references/`（报告模板、agent-owned 编排契约、host capability 清单、governance 模型与 portable deployment 清单）及 `skills/swarm/tools/`；缺失必需 profile 时入口明确报错并终止，不会模拟执行。`user-writer` 可选：未部署或派单失败时 executive 自行撰写用户报告，不阻塞交付。
 - 便携部署清单 `skills/swarm/references/deployment.yaml` 默认 `signable: false`（fail-closed）；只有 required assets 齐全、selftest/validate 通过且上下文能力声明满足后才可声明可签发。
 - agents 的 `model: sonnet` 需宿主映射到实际模型；`vision` 要求映射模型支持图像输入。
 - 多层级组织比单模型直接回答更耗 token 与时间；简单/单任务请直接用主模型或 `/expert-team`。更重评审与更大规模用 `/xqc-swarm`。

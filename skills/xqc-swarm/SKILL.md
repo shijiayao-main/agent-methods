@@ -16,6 +16,7 @@ This skill is the **thin pressure-test tier** of `swarm`: the inner engine, the 
 ## 1. Relationship to swarm and boundaries
 
 - **Same inner engine**: main conversation thin shell relays → independent executive (`swarm-executive`) → directors (`swarm-director`) → leads (`swarm-lead`) → worker swarm (existing experts); level-by-level review reports, `SUMMARY` gate, management writes `.swarm/`, worker artifacts `.expert-team/artifacts/`, ledger `.swarm/state.md`, checkpoint/resume, and dual-mode fallback are identical to `/swarm`; role names and report naming also use English registered names/codes (executive/director/lead, `EXEC_REPORT.md`/`DIRECTOR_REPORT.md`/`LEAD_REPORT.md`).
+- **Agent-owned authority is unchanged**: the executive still owns the closed management loop and selects the minimum topology from `skills/swarm/references/agent-owned-orchestration.md`. `xqc` increases review pressure and scale; it never turns a fixed workflow or the main conversation into the manager.
 - Before executing, read the full process protocol in `skills/swarm/SKILL.md`, then merge this file's policy overrides into the task charter; **if swarm SKILL conflicts with this file, this file's policy-card defaults win; all other protocols follow swarm SKILL**.
 - **Explicit trigger only**: run only when the user runs `/xqc-swarm` or explicitly asks for "xqc-swarm / heavy tier / pressure tier"; the model must not call it automatically, only recommend it to the user.
 - **Not-for routing**: normal standard tasks use `/swarm`; read-only multi-perspective adversarial analysis uses `/council`; single engineering pipelines use `/expert-team`; purely creative tasks (no objective criteria) and single-point edits or chit-chat are handled by the main model.
@@ -31,7 +32,7 @@ When dispatching the executive, pass this default card directly (explicit user s
 | Field | xqc-swarm default | Notes |
 |---|---|---|
 | `Run intensity` | `xqc` | Pressure-test: the user may push back / nitpick / press; the AI is more careful and **does not blindly follow** literal wording |
-| `Scale` | `heavy` | Heavy organization by default (5–8 directors, can go higher); each level may increase agent count and waves within safe limits |
+| `Scale` | `heavy` | Heavy review and parallel capacity by default; create directors only for genuinely separable domains, never to satisfy a headcount. Each level may increase worker capacity and waves within safe limits. |
 | `Budget stance` | `Relaxed (avoid hard caps where possible)` | Allows large token consumption; safety breakers and cost disclosure remain |
 | `Review intensity` | `heavy` | Every-level gate + independent review/adversarial re-check + re-verification of key conclusions |
 | `Decision escalation threshold` | `Extreme blockers only` | Decisions resolved within levels, rarely bounced back to the user; only real blockers/irreversible requirements escalate |

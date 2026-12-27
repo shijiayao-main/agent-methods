@@ -26,8 +26,9 @@ except Exception as exc:  # pragma: no cover
 
 REQUIRED_MODEL_SECTIONS = [
     "schema_version", "managed_scope", "authority", "contexts", "roles",
-    "appointments", "edges", "artifacts", "obligations", "capabilities",
-    "tooling", "policy", "constraints", "gate_results", "ledger",
+    "orchestration", "host_capabilities", "appointments", "edges", "artifacts",
+    "obligations", "capabilities", "tooling", "policy", "constraints",
+    "gate_results", "ledger",
     "deployment", "report_output_contract", "migration", "rules",
 ]
 PARENT_ROLE_RE = re.compile(r"\b(orchestrator|swarm-executive|swarm-director|swarm-lead)\b")
@@ -538,6 +539,46 @@ def validate_model(root: Path, model: dict) -> tuple[list[str], list[str]]:
     if set(model["policy"].get("protected", [])) != protected:
         errors.append("policy.protected must match authority.protected_constants")
 
+    # Agent-owned orchestration: host primitives may execute and enforce, but
+    # they cannot take ownership of the management loop.
+    orch = model.get("orchestration", {})
+    if orch.get("owner_principle") != "agent_owned_closed_loop":
+        errors.append("orchestration.owner_principle must be agent_owned_closed_loop")
+    if orch.get("management_owner") != "swarm-executive":
+        errors.append("orchestration.management_owner must remain swarm-executive")
+    if orch.get("host_role") != "execution_and_enforcement_only":
+        errors.append("orchestration.host_role must remain execution_and_enforcement_only")
+    required_loop = {
+        "goal_interpretation", "charter_authoring", "topology_selection",
+        "scheduling", "acceptance", "rework_ruling", "escalation", "final_reporting",
+    }
+    if not required_loop.issubset(set(orch.get("protected_loop", []))):
+        errors.append("orchestration.protected_loop is missing management responsibilities")
+    contract = root / orch.get("contract", "")
+    if not contract.is_file():
+        errors.append(f"orchestration.contract missing: {orch.get('contract')}")
+    required_topologies = {
+        "lead-direct", "director-fanout", "mixed-portfolio",
+        "probe-then-build", "independent-acceptance",
+    }
+    if not required_topologies.issubset(set(orch.get("topologies", {}))):
+        errors.append("orchestration.topologies is missing a required topology")
+
+    host_cfg = model.get("host_capabilities", {})
+    host_path = root / host_cfg.get("manifest", "")
+    host_schema_path = root / host_cfg.get("schema", "")
+    if not host_path.is_file():
+        errors.append(f"host_capabilities.manifest missing: {host_cfg.get('manifest')}")
+    elif not host_schema_path.is_file():
+        errors.append(f"host_capabilities.schema missing: {host_cfg.get('schema')}")
+    else:
+        try:
+            host_schema = json.loads(host_schema_path.read_text(encoding="utf-8"))
+            host_manifest = json.loads(host_path.read_text(encoding="utf-8"))
+            validate_schema(host_manifest, host_schema, "host-capabilities", errors)
+        except Exception as exc:
+            errors.append(f"host_capabilities parse error: {exc}")
+
     # appointments
     for name, appt in model["appointments"].items():
         base_roles = appt.get("base_roles", [])
@@ -652,7 +693,7 @@ def validate_model(root: Path, model: dict) -> tuple[list[str], list[str]]:
     # tooling paths exist (meta tests live in the repo harness, not share packages)
     for name, t in model["tooling"].items():
         if not (root / t["path"]).exists():
-            if name in ("meta_tests", "stage2_tests") and not model.get("_repo_overlay"):
+            if name in ("meta_tests", "stage2_tests", "orchestration_tests") and not model.get("_repo_overlay"):
                 warnings.append(f"tooling.{name}: repo-only harness path absent in portable deployment")
             else:
                 errors.append(f"tooling.{name}: missing path {t['path']}")

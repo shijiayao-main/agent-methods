@@ -52,6 +52,32 @@ def run_selftest(root: Path) -> tuple[int, int, list[str]]:
         missing = [a for a in model.get("managed_scope", {}).get("required_assets", []) if not (root / a).exists()]
         # in repo the repo-local governance files exist; in a copied package some repo-specific required assets may be absent
         check("required_assets_exist", not missing, ", ".join(missing))
+        orchestration = model.get("orchestration", {})
+        contract_path = root / orchestration.get("contract", "")
+        contract_text = contract_path.read_text(encoding="utf-8") if contract_path.is_file() else ""
+        check(
+            "agent_owned_loop",
+            orchestration.get("owner_principle") == "agent_owned_closed_loop"
+            and orchestration.get("management_owner") == "swarm-executive"
+            and "## Reliable relay and transport continuation" in contract_text,
+            "agent-owned or transport-continuation contract missing",
+        )
+        host_path = root / model.get("host_capabilities", {}).get("manifest", "")
+        try:
+            host_manifest = json.loads(host_path.read_text(encoding="utf-8"))
+            leaked = [
+                name for name, host in host_manifest.get("hosts", {}).items()
+                if "runtime_probe" in host
+            ]
+            check(
+                "portable_capability_manifest",
+                host_manifest.get("runtime_probe_policy")
+                == "mode_two_requires_nonce_roundtrip_and_same_session_echo"
+                and not leaked,
+                f"runtime observations leaked for {leaked}",
+            )
+        except Exception as exc:
+            check("portable_capability_manifest", False, str(exc))
     # deployment is required fail-closed; migration is optional in portable packages
     errors: list[str] = []
     if model:

@@ -1,6 +1,6 @@
 signable: false
 managed_scope_version: '1.0'
-assets_digest: 38f4ec8b6d2f738f0ca3ca6d34198f42451b0a69dc752ce179cbfc81f4bd30c6
+assets_digest: 8e747f65d6ed381d289f203282a4589e48fab231cb33e454dededb3b0194db69
 contexts:
   swarm:
     signable: false

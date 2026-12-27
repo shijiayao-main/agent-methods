@@ -7,7 +7,7 @@ Claude Code / ZCode 向けのマルチエージェント協働およびドキュ
 | Skill | 役割 | トリガー | 詳細 |
 |---|---|---|---|
 | `expert-team` | 単一タスクのエキスパート流水線（調査／要件／設計／実装／レビュー／検証／ドキュメント／画像認識／セキュリティ／テスト設計） | `/expert-team` を明示的に実行 | [docs/expert-team.md](docs/expert-team.md) |
-| `swarm` | 階層蜂群：executive → director → lead → worker で実行を組織し、段階的に検収 | `/swarm` を明示的に実行 | [docs/swarm.md](docs/swarm.md) |
+| `swarm` | agent 自己管理型：executive が閉ループ全体を所有し、最小十分なトポロジー（`lead-direct` または条件付き `director-fanout`）を選択 | `/swarm` を明示的に実行 | [docs/swarm.md](docs/swarm.md) |
 | `xqc-swarm` | `swarm` の強化版：レビュー重視、大規模、予算を広めに解放 | `/xqc-swarm` を明示的に実行 | [docs/xqc-swarm.md](docs/xqc-swarm.md) |
 | `council` | 議会式対抗分析：N 視点を並行 → 高信頼主張の対抗チェック → 合意攻撃 → 最終仲裁（読み取り専用） | `/council` を明示的に実行 | [docs/council.md](docs/council.md) |
 | `combo` | 組み合わせ編成：議会が方向を確定 → エキスパート団が着地。段間は構造化 brief（`combo_brief.md`）で引き継ぎ | `/combo` を明示的に実行 | [docs/combo.md](docs/combo.md) |
@@ -28,24 +28,24 @@ Claude Code / ZCode 向けのマルチエージェント協働およびドキュ
         │
         ├─ /combo ─▶ 議会セグメント（方向を確定）─▶ combo_brief.md ─▶ エキスパート団セグメント（着地）
         │
-        └─ /swarm または /xqc-swarm ─▶ executive（統括、タスクごとに組織パターンを選択）
+        └─ /swarm または /xqc-swarm ─▶ executive（管理閉ループ + 最小十分なトポロジー）
                                      ├─▶ user-writer（executive の事実 brief からユーザー向けレポートを成文）
-                                     └─▶ director（領域ごとに分担、レビューゲート；任意の独立検収線）
-                                           └─▶ lead（方向ごとにタスク分解）
-                                                 └─▶ 同じ 12 名のエキスパート（worker として実行）
+                                     ├─▶ lead-direct：lead → 同じ 12 名のエキスパート
+                                     └─▶ director-fanout（2 つ以上の独立した作業単位の場合のみ）：
+                                           director → leads → 同じ 12 名のエキスパート
 
 ユーザー向け出力 ──▶ メインモデルがユーザー向けレポート／ドキュメント／回答を書くとき anti-doc-ddos を自動ロード
                    （AI の中間工程ドキュメントは対象外；swarm のユーザー向けレポートは user-writer が成文）
 ```
 
-協働入口は同じ agent ファイル群を共有し、違いは組織方法とガバナンスの強度だけです。`swarm` パッケージは `skills/swarm/references/` と `skills/swarm/tools/` にポータブルなガバナンスモデル/ツールを同梱し、既定のデプロイマニフェストは必須資産と実行時能力の検証が済むまで fail-closed（`signable: false`）です。`council` は終始読み取り専用で、agent ファイルではなく Workflow ツールを使います。`combo` は構造化 brief で 2 つのエンジンをつなぎ、新しい実行ルールを追加しません。swarm ファミリーの executive はタスクごとに組織パターン（standard / split acceptance / adversarial re-check / exploratory decomposition / mixed）を選択します——判定者と実行者の分離、特設構造は完了とともに解散。swarm の `user-writer` プレゼンテーションサービスは executive の事実 brief からユーザー向けのマイルストーン／最終レポートを成文します（事実不変、executive が署名、利用不可時は executive が自筆）。`anti-doc-ddos` はすべての入口にまたがって動作しますが、対象はユーザー向け出力に限ります。
+協働入口は同じ agent ファイル群を共有し、違いは組織方法とガバナンスの強度だけです。swarm は **agent 自己管理型の閉ループ**です。executive がチャーター、トポロジー、スケジュール、検収、再作業、エスカレーション、報告を所有し、ホストの派遣・ワークフロー機能はその決定を実行または強制するだけです。最小トポロジーは `lead-direct` で、director は本当に分離可能な 2 つ以上の作業単位がある場合にだけ存在します。`xqc-swarm` はレビュー強度と容量を変えますが、管理責任は変えません。携帯能力マニフェストは実行時に検証すべき宿主属性だけを宣言し、単回の nonce、payload 消失、continuation の観測は実行成果物に残します。mode two で到達不能になったセッションは、管理境界を越えず、同じ論理 appointment と handle で継続します。`council` は終始読み取り専用で、agent ファイルではなく Workflow ツールを使います。`combo` は構造化 brief で 2 つのエンジンをつなぎます。`anti-doc-ddos` はすべての入口にまたがりますが、対象はユーザー向け出力に限ります。
 
 ## 選び方
 
 | シナリオ | 使うもの |
 |---|---|
 | 1 つの開発タスクで「調査 → 設計 → コード変更 → 検証 → レビュー」が必要 | [`/expert-team`](docs/expert-team.md) |
-| 大規模・多方面・複数方向で、分担・スケジューリング・並行実施・段階的検収が必要 | [`/swarm`](docs/swarm.md) |
+| agent に閉ループ管理を任せ、本当に分離可能な作業単位がある場合だけ調整層を増やしたい大規模タスク | [`/swarm`](docs/swarm.md) |
 | 同じく複雑だが、レビュー／再検証をより重視し、規模を大きく、判断をユーザーに投げ返したくない | [`/xqc-swarm`](docs/xqc-swarm.md) |
 | 読み取り専用の多角度対抗分析／重要な結論の納品前クロスチェック | [`/council`](docs/council.md) |
 | 対抗分析で方向を確定したうえで工程着地まで一気に | [`/combo`](docs/combo.md) |
@@ -74,7 +74,7 @@ agent-methods/
 │   ├── expert-team/SKILL.md
 │   ├── swarm/
 │   │   ├── SKILL.md
-│   │   ├── references/{report-template.html, governance.model.yaml, deployment.yaml}
+│   │   ├── references/{agent-owned-orchestration.md, host-capabilities.json, report-template.html, governance.model.yaml, deployment.yaml}
 │   │   └── tools/            # ポータブルなガバナンス検証器とスキーマ
 │   ├── xqc-swarm/SKILL.md
 │   ├── council/SKILL.md
@@ -121,7 +121,7 @@ cd /path/to/agent-methods
 1. **モデルマッピング**：agent ファイル内の `model: sonnet` は別名であり、ホスト側で実際のモデルにマッピングする必要があります（Claude Code / ZCode のモデル設定で構成）。モデルを変えるときはデプロイ層のマッピングだけを変更すればよく、このリポジトリのファイルは触りません。
 2. **画像認識ロール**：`vision` はエキスパート団唯一の画像認識ロールです。マッピング先のモデルは画像入力に対応している必要があります。対応していない場合、画像を含むタスクは結果をでっち上げず、明示的にブロッカーを返します。
 
-ホストがネストされたディスパッチ（`Agent` または `Task` ツール）に対応していない場合、協働入口は「先に計画書を生成し、メイン会話がウェーブごとに代行実行する」モードに自動フォールバックします。検収と意思決定は依然としてオーケストレーターに属し、サブエージェントが実行中であるふりはしません。`anti-doc-ddos` はモデル別名やディスパッチツールに依存しません。
+ホストがネストされたディスパッチ（`Agent` または `Task` ツール）に対応していない場合、協働入口は「先に計画書を生成し、メイン会話がウェーブごとに代行実行する」モードに自動フォールバックします。検収と意思決定は依然としてオーケストレーターに属し、サブエージェントが実行中であるふりはしません。mode two では nonce で配達と follow-up の応答を先に検証し、セッションが継続メッセージを受け取れない場合は同じ論理 appointment と handle の transport continuation を記録します。所有階層を飛ばしてはいけません。`anti-doc-ddos` はモデル別名やディスパッチツールに依存しません。
 
 ## 実行時に書き込まれるファイル
 

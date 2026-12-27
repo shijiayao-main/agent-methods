@@ -4,7 +4,7 @@
 # Handwritten role prose is reference-only (non-normative) until migrated.
 schema_version: "1.0"
 model_id: swarm-governance
-model_version: "1.0.0"
+model_version: "1.1.0"
 
 managed_scope:
   contexts: [swarm, xqc-swarm, expert-team]
@@ -15,16 +15,18 @@ managed_scope:
     - skills/swarm/SKILL.md
     - skills/xqc-swarm/SKILL.md
     - skills/expert-team/SKILL.md
+    - skills/swarm/references/agent-owned-orchestration.md
+    - skills/swarm/references/host-capabilities.json
     - skills/swarm/references/report-template.html
     - skills/swarm/references/governance.model.yaml
     - skills/swarm/tools
     - skills/anti-doc-ddos/SKILL.md
   count_policy:
-    total_skills: 47
+    total_skills: 9
     managed_skills: 3
     referenced_skills: 1
-    outside_managed_skill_scope: 44
-    note: "47 = 3 portable managed skills + 44 outside managed_scope (1 referenced anti-doc-ddos + 43 unmanaged skills)."
+    outside_managed_skill_scope: 5
+    note: "9 = 3 portable managed skills + 5 outside managed_scope (1 referenced anti-doc-ddos + 4 unmanaged skills)."
 
 authority:
   ladder:
@@ -41,6 +43,59 @@ authority:
     - hard_failure_without_capability
   overlay_rule: "Policy overlays may only change tunable keys; protected constants are not part of the policy schema."
   handwritten_prose_status: non-normative
+
+orchestration:
+  contract: skills/swarm/references/agent-owned-orchestration.md
+  owner_principle: agent_owned_closed_loop
+  management_owner: swarm-executive
+  host_role: execution_and_enforcement_only
+  protected_loop:
+    - goal_interpretation
+    - charter_authoring
+    - topology_selection
+    - scheduling
+    - acceptance
+    - rework_ruling
+    - escalation
+    - final_reporting
+  planes:
+    - agent_profile
+    - appointment
+    - workflow
+    - run_policy
+    - host_adapter
+  topologies:
+    lead-direct:
+      when: "one producing workstream with one technical owner"
+      participants: [swarm-executive, swarm-lead, worker]
+      director_required: false
+    director-fanout:
+      when: "one domain contains two or more genuinely separable workstreams"
+      participants: [swarm-executive, swarm-director, swarm-lead, worker]
+      director_required: true
+    mixed-portfolio:
+      when: "domains differ in separability or risk"
+      participants: [swarm-executive, swarm-director, swarm-lead, worker]
+      director_required: false
+    probe-then-build:
+      when: "feasibility, coupling, or ownership is unknown"
+      participants: [swarm-executive, swarm-lead, researcher]
+      director_required: false
+    independent-acceptance:
+      when: "the charter requires structural judge-player separation"
+      participants: [swarm-executive, acceptance-line, gate-worker]
+      director_required: false
+  role_boundaries:
+    swarm-executive: "Owns the closed management loop and selects the minimum sufficient topology."
+    swarm-director: "Appointed only for a genuinely multi-workstream domain; owns decomposition, interfaces, and cross-workstream acceptance."
+    swarm-lead: "Owns technical design, worker selection, workstream execution, and technical acceptance."
+    user-writer: "One-shot presentation service; never owns facts, verdicts, or decisions."
+  new_profile_gate: "A standing profile requires a repeated distinct tool, permission, modality, evidence-contract, or output-schema need."
+
+host_capabilities:
+  manifest: skills/swarm/references/host-capabilities.json
+  schema: skills/swarm/tools/schema/host-capabilities.schema.json
+  rule: "Capabilities may change topology or transport, never transfer management authority away from the executive."
 
 contexts:
   swarm:
@@ -490,15 +545,9 @@ tooling:
   selftest:
     path: skills/swarm/tools/selftest.py
     executed_by: [governance-maintainer, report-validation-executor]
-  meta_tests:
-    path: evals/test_governance_gates.py
-    executed_by: [governance-maintainer]
   provenance_regression:
     path: skills/swarm/tools/provenance_regression.py
     executed_by: [off-chain-provenance, governance-maintainer]
-  stage2_tests:
-    path: evals/test_governance_stage2.py
-    executed_by: [governance-maintainer]
 
 policy:
   protected: [user_decision_ownership, final_acceptance_authority, judge_not_player, top_level_acceptance_criteria_anchor, hard_failure_without_capability]
@@ -663,6 +712,22 @@ migration:
     - "Legacy body references require active allowlist entries with owner/trigger/due_stage; retired entries require zero matches; all managed-scope files are complete with generated role or context governance blocks at stage 3."
 
 rules:
+  - id: R-ORCH-01
+    owner: swarm-executive
+    statement: "The executive owns the management closed loop; hosts, workflow templates, scripts, and the main conversation only execute, transport, or enforce agent decisions."
+    applies_to: [swarm, xqc-swarm]
+  - id: R-ORCH-02
+    owner: swarm-executive
+    statement: "Choose the minimum sufficient topology: director only for at least two genuinely separable workstreams; one workstream goes lead-direct; acceptance line only when structural separation is required."
+    applies_to: [swarm, xqc-swarm]
+  - id: R-ORCH-03
+    owner: governance
+    statement: "A host capability gap may change topology or transport, never transfer management authority away from the executive."
+    applies_to: [swarm, xqc-swarm]
+  - id: R-ORCH-04
+    owner: swarm-executive
+    statement: "Mode two proves payload delivery with nonces; after one failed probe, use a ledgered transport continuation of the same logical appointment instead of blind follow-up or skip-level acceptance."
+    applies_to: [swarm, xqc-swarm]
   - id: R-AUTH-01
     owner: governance-maintainer
     statement: "Protected constants are not part of the policy schema and cannot be overridden by overlays."

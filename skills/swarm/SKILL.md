@@ -1,6 +1,6 @@
 ---
 name: swarm
-description: "Hierarchical swarm: hands the request to an independent executive running directors → leads → worker swarm to judge, design, execute, review level by level; executive delivers. Use for large multi-domain, multi-workstream tasks needing multi-level planning and parallel execution where the AI runs the loop to completion. Invoke only via `/swarm`; the model must not call it automatically. Not for: read-only analysis (`/council`), single engineering pipelines (use `/expert-team`), single edits."
+description: "Agent-owned swarm: an independent executive manages the closed loop, selects the minimum sufficient topology (lead-direct or director-fanout), schedules workers, accepts or rejects results, routes rework, and reports. Use for large multi-domain or multi-workstream tasks where the agent runs management to completion. Invoke only via `/swarm`; the model must not call it automatically. Not for: read-only analysis (`/council`), single engineering pipelines (use `/expert-team`), or single edits."
 ---
 
 <!-- governance:begin context=swarm -->
@@ -9,17 +9,27 @@ entry: skills/swarm/SKILL.md
 managed_scope_version: 1.0
 <!-- governance:end -->
 
-# Hierarchical Swarm (swarm)
+# Agent-Owned Swarm (swarm)
 
-This skill is the entry point for "hierarchical swarm". The user's only interface is the **main conversation**; the main conversation is a **relay and UI**, while the real management subject is the independent **executive**, who organizes level by level:
+This skill is the entry point for the agent-owned swarm family. The swarm exists
+so an agent can manage a task to completion: the executive interprets the goal,
+writes the charter, chooses the smallest useful organization, schedules work,
+accepts or rejects results, orders rework, and reports completion. Harness
+primitives transport and enforce those decisions; a fixed workflow template
+never takes over the management loop. The binding contract is
+`references/agent-owned-orchestration.md`.
+
+The user's only interface is the **main conversation**; the main conversation is
+a relay and UI, while the independent **executive** owns the management closed
+loop. The executive selects a topology per run:
 
 ```
 User ⇄ Main conversation (thin shell: relays / presents the signed one-line conclusion + artifact link, no process narration)
-          └─ swarm-executive (executive: requirement translation, organization design, scheduling, managing directors, final review and reporting)
+          └─ swarm-executive (executive: chartered closed-loop owner)
               ├─ user-writer (presentation service: words the executive's user-facing reports from its factual brief; off-chain, see §1a)
-              └─ swarm-director (director: domain/technical decomposition and review gates)
-                  └─ swarm-lead (lead: technical design, dispatching the worker swarm, managing output)
-                      └─ worker swarm (existing expert agents)
+              ├─ lead-direct: swarm-lead -> worker swarm
+              ├─ director-fanout: swarm-director -> swarm-lead(s) -> worker swarm
+              └─ mixed-portfolio: executive chooses director-fanout or lead-direct per domain
 ```
 
 **User-facing wording (presentation service)**: the executive owns every user-facing report — facts, verdicts, mandatory fields, accountability — but the wording of milestone and final reports is composed by `user-writer` from the executive's factual report brief (or by the executive itself if `user-writer` is unavailable). `user-writer` is a one-shot presentation service, not a management level (§1a); the main conversation presents only the signed `one-line conclusion` + artifact link (§4), never the full body. **Internal process artifacts** (charter, state ledger, task orders, `DIRECTOR_REPORT.md` / `LEAD_REPORT.md`, worker reports, `SUMMARY:` lines, evidence/obligations tables) are agent-facing protocol documents: they follow their fixed structure and **never** go through `anti-doc-ddos` — the readability skill serves only user-facing output (the `user-writer` report text, deliverable docs addressed to the user, and the main conversation's own user-facing messages).
@@ -50,7 +60,11 @@ User ⇄ Main conversation (thin shell: relays / presents the signed one-line co
 
 ## 1a. Organizational patterns (executive-selected structures)
 
-The three-level chain above is the **standard backbone**; the executive shapes the organization per task by selecting from the pattern library below and writing the selection into the task charter (see `agents/swarm-executive.md` §5 Step 1). Three principles bind every pattern:
+The three-level director chain is one topology, not a mandatory backbone. The
+executive chooses the smallest organization that preserves technical ownership,
+file ownership, context load, and required independence, then records the
+choice in the task charter (see `references/agent-owned-orchestration.md` and
+`agents/swarm-executive.md` §5 Step 1). Five principles bind every topology:
 
 1. **Judge ≠ player**: the final acceptor of a deliverable must never be its producing manager; independent gates (reviewer / verifier / spec-reviewer) are never optional. This is **procedural** independence: when slots share the same model/context (especially mode two) it is not epistemic independence — pair gates with real-output evidence or user ground truth (§1b).
 2. **On-demand, disbanded on completion**: special-purpose structures (e.g. an acceptance line) exist only for the charter's scope and dissolve at wrap-up — no standing bureaucracy.
@@ -60,13 +74,29 @@ The three-level chain above is the **standard backbone**; the executive shapes t
 
 | Pattern | What the executive appoints | Use when |
 |---|---|---|
-| `standard` | Directors dispatch and gate their own domains (the backbone above) | Default; routine, low-risk runs |
+| `standard` | The minimum sufficient topology for each domain: lead-direct for one workstream, director-fanout only for at least two genuinely separable workstreams | Default; routine, low-risk runs |
+| `lead-direct` | Executive dispatches one `swarm-lead`; the lead owns design, workers, and workstream acceptance | One coupled deliverable or one file-ownership boundary |
+| `director-fanout` | A non-producing `swarm-director` owns at least two genuinely separable workstreams and their interfaces | One domain contains multiple independent deliverables or ownership boundaries |
 | `split acceptance` | An **acceptance director** — a `swarm-director` instance that produced nothing this run — takes over substantive acceptance after each producing domain's own gate passes; it splits acceptance into workstreams and dispatches **acceptance leads** (likewise non-producing `swarm-lead` instances), which dispatch `reviewer`/`verifier`/`spec-reviewer`/`security-reviewer` for substantive checks | High-stakes deliverables; many producing domains needing one acceptance yardstick; runs where judge-and-player separation must be structural |
 | `adversarial re-check` | An independent falsification-style re-check of key conclusions before final review | High-risk technical decisions |
 | `exploratory decomposition` | Small probe workstreams dispatched into high-uncertainty areas first; full decomposition follows what survives | Exploration-heavy goals |
 | `mixed` | Per-domain combination of the above | Large runs with heterogeneous risk |
 
-Gate: `standard` is the default; heavier patterns open only when the stakes justify them (critical deliverables, many producing domains, user pressure) — never open every structure on every run. Appoint an acceptance director only when acceptance decomposes into at least two workstreams; otherwise dispatch a non-producing acceptance lead directly (acceptance reports keep verdict + gap list; reviewer/verifier reports are the single evidence source — no duplicated matrices). Acceptance-line instances never overlap with producing-line instances; acceptance orders carry deliverable path + acceptance criteria, never producer self-assessment (anti-anchoring); the acceptance line rules but never patches — rework routes back through the producing line. Cross-line handoffs route through the executive (deliverable path + `SUMMARY:` line in; verdicts and rework gap lists out) — no lateral direct contact between producing and acceptance instances.
+Gate: `standard` means minimum sufficient organization, not mandatory
+management depth; heavier patterns open only when the stakes justify them
+(critical deliverables, many producing domains, user pressure) — never open
+every structure on every run. Appoint a director only for at least two genuinely
+separable workstreams; otherwise use `lead-direct`. Appoint an acceptance
+director only when acceptance decomposes into at least two workstreams;
+otherwise dispatch a non-producing acceptance lead directly (acceptance reports
+keep verdict + gap list; reviewer/verifier reports are the single evidence
+source — no duplicated matrices). Acceptance-line instances never overlap with
+producing-line instances; acceptance orders carry deliverable path + acceptance
+criteria, never producer self-assessment (anti-anchoring); the acceptance line
+rules but never patches — rework routes back through the producing line.
+Cross-line handoffs route through the executive (deliverable path + `SUMMARY:`
+line in; verdicts and rework gap lists out) — no lateral direct contact between
+producing and acceptance instances.
 
 **Structural components (appointed by the executive with any pattern; on-demand, dissolved at wrap-up)**:
 
@@ -85,10 +115,16 @@ These rules override "the report looks self-consistent": a coherent design built
 
 ## 2. Environment self-check (mandatory before starting)
 
-1. **Check agent registration**: confirm `swarm-executive` (executive), `swarm-director` (director), and `swarm-lead` (lead) are in the available agent list (if incomplete, tell the user "this entry requires deploying the three `agents/swarm-*.md` definitions and restarting the session" and stop; **never simulate scheduling, never let the main conversation play executive/director/lead and fabricate results**). `user-writer` is an optional presentation service: if it is not in the list, the executive writes user-facing reports itself (do not block).
+1. **Check the selected topology's profiles**: `swarm-executive` and `swarm-lead` are required for every run. `swarm-director` is required only when the selected topology uses a director; if it is unavailable, choose `lead-direct` or a mixed portfolio without director domains. If a required profile is absent, report the exact missing profile and stop; **never simulate scheduling or fabricate lower-level results**. `user-writer` is optional: if unavailable, the executive writes the report itself.
 2. **Check the dispatch tool**: confirm this conversation has an `Agent` or `Task` dispatch tool. If missing, this entry cannot run standalone — tell the user truthfully and stop (do not pretend multi-agent discussion).
 3. **Check resume state**: determine the task root (user-specified > project path the user mentioned > current working directory; ask the user only if truly indeterminable). If `<task root>/.swarm/state.md` exists → this is a resume: pass the ledger path with the task order to the executive and note "read the ledger first to rebuild state; do not re-dispatch or redo parts already completed and accepted"; resume continues with artifact paths recorded in the ledger. Record the actual tool availability for each role in the charter; where a read-only telemetry channel or dispatch tool is missing, declare the gap and degrade the structure/per §10 (use `N/A` with a reason only when telemetry is genuinely unavailable — never fabricate).
-4. **Announce only exceptions**: when the environment is healthy, do not narrate the self-check to the user; report only missing agents, missing dispatch tools, resume state, or other conditions that affect execution.
+4. **Read the host capability manifest**: use
+   `references/host-capabilities.json` to distinguish enforced permissions,
+   inherited permissions, prompt-only rules, and unsupported orchestration
+   primitives. A capability gap may change topology or transport; it never
+   transfers the executive's management authority to the main conversation or a
+   workflow engine.
+5. **Announce only exceptions**: when the environment is healthy, do not narrate the self-check to the user; report only missing agents, missing dispatch tools, resume state, or other conditions that affect execution.
 
 ## 3. Dispatch protocol (main conversation → executive)
 
@@ -96,6 +132,11 @@ Call the executive by name (registered name `swarm-executive`) via the dispatch 
 
 - **User's verbatim request**: the user's original request text (do not rewrite or technically translate — translation is the executive's first duty).
 - **Context**: necessary context already in this conversation (paths, conclusions, preferences, screenshots the user gave; only necessary information, no whole-conversation-history dump).
+- **Orchestration contract and host capabilities**: include the paths to
+  `references/agent-owned-orchestration.md` and
+  `references/host-capabilities.json`; state that host primitives execute and
+  enforce the executive's decisions but never take ownership of chartering,
+  topology, acceptance, rework, escalation, or final reporting.
 - **Context slimming**: include the user's verbatim request and necessary context only once; in later relay/re-dispatch rounds pass only the current task order and "path + SUMMARY/minimal summary"; never re-paste the charter, plan, or full historical reports.
 - **Governance policy card (if the user explicitly specified one)**: pass through the user's stated scale/budget/intensity verbatim (e.g. "heavy / run loose / pressure / xqc tier"); if the user didn't say, write "default: standard, executive judges by task scale". Policy card fields: `Run intensity` (standard/xqc), `Scale` (light/standard/heavy), `Budget stance`, `Review intensity`, `Decision escalation threshold`, `Risk disclosure level`, `Structure pattern` (standard / split acceptance / adversarial re-check / exploratory decomposition / mixed; §1a) — set by the executive and written into the task charter (see `agents/swarm-executive.md` §4).
 - **Task root and artifact directories**:
@@ -119,13 +160,35 @@ Call the executive by name (registered name `swarm-executive`) via the dispatch 
 
 **Mode selection**: prefer **mode one** when `Agent`/`Task` is available — all internal dispatch/returns stay inside the management chain; use **mode two** only when dispatch tools are missing or nested dispatch is unsupported.
 
+Mode two changes transport only. The executive still owns the closed loop, the
+lead still owns technical design, and acceptance appointments still own their
+independent verdicts. The main conversation never turns relay activity into
+management decisions.
+
+**Relay readiness handshake (mandatory in mode two)**: before dispatching a
+production wave, use a nonce-bearing probe to prove that the newly spawned
+logical instance receives its order. If the selected transport relies on
+same-instance follow-up, send a second nonce and require the same logical
+instance to echo it while preserving its artifacts. An empty payload, missing
+echo, or ambiguous response is a transport failure: retry once, then stop
+addressing that session.
+
+If the session is unreachable, the dispatcher records a `transport
+continuation` in `.swarm/state.md` and instantiates the same registered role
+with the **same logical appointment handle**. The fresh transport session
+receives only the ledger/artifact paths, the exact pending order or decision,
+and the failed-session reason. This keeps the original owner and acceptance
+boundary without blind follow-up loops. Replacement for work-quality failure
+still receives a fresh handle and a work handover record. Never use transport
+continuation to skip an owning level or let the main conversation decide.
+
 If the executive returns a "plan" (its environment lacks dispatch tools or nested dispatch is unsupported), the main conversation enters the **delegated-execution relay loop** — iron rule: **the main conversation is only a dispatch-and-relay executor — it dispatches each task order to the registered role the order names (fresh `swarm-lead`/worker instances via the Agent tool) and relays results; acceptance and next-step decisions always belong to the executive. Mode two degrades the dispatch tool, never the layering: the main conversation never does an order's work itself (no authoring content, code, or analysis) — the only direct executions are mechanical steps dictated verbatim by the planner (writing ledger/charter files, running one exact command and relaying its output). An order that names no registered role bounces back for re-planning**:
 
 1. The plan header notes the scheduling ledger path (default `<task root>/.swarm/state.md`); **the executive supplies ledger content, the main conversation writes the file** and echoes the path back to the executive without narrating to the user; if writing fails, fall back to text.
 2. Execute only the **current wave** of the plan; pass each task order **verbatim, no rewriting or merging, to its named registered role** via the dispatch tool, without re-attaching duplicate context; fresh instances pick their own handle and declare `INSTANCE: <handle>` in their report, while existing instances are addressed by the handle already in the order; do not narrate dispatch and relay to the user.
-3. **Wave-batched relay**: group each wave's orders and returns into one `relay round`; dispatch all orders of the current wave in one turn (parallel `Agent` calls for independent orders; dependent waves wait), and after the wave returns send **one** `wave-batched` message to `swarm-executive` containing one line per returning instance (`INSTANCE: <handle> | SUMMARY: <line> | <artifact path>`) — never one SendMessage per report, no cc copies to directors, no per-report round trip. **Organization confirmation/compression receipts are a pre-wave relay and do not count as a wave relay**: a director who decomposes to one workstream returns its compression receipt first; the executive re-plans and dispatches the lead order (lead-direct). Relay round counts are reported, not hard-capped. The main conversation never reads report bodies, runs business commands, or forwards artifacts one by one; if SendMessage fails, re-dispatch only the current wave (user request + ledger path + current wave orders; never re-paste full history). Handles are `globally unique` across the run; a duplicate handle in an order/relay is invalid and disambiguated in the registry.
+3. **Wave-batched relay**: group each wave's orders and returns into one `relay round`; dispatch all orders of the current wave in one turn (parallel dispatch calls — `Agent`/`Task` — for independent orders; dependent waves wait), and after the wave returns send **one** `wave-batched` message to `swarm-executive` containing one line per returning instance (`INSTANCE: <handle> | SUMMARY: <line> | <artifact path>`) — never one SendMessage per report, no cc copies to directors, no per-report round trip. **Organization confirmation/compression receipts are a pre-wave relay and do not count as a wave relay**: a director who decomposes to one workstream returns its compression receipt first; the executive re-plans and dispatches the lead order (lead-direct). Relay round counts are reported, not hard-capped. The main conversation never reads report bodies, runs business commands, or forwards artifacts one by one; if SendMessage fails, use the transport-continuation fallback without re-pasting full history. Handles stay stable for the logical appointment; a duplicate handle in an order/relay is invalid and disambiguated in the registry.
 4. Incoming instructions can only be: next order / rework / BLOCKED / milestone report / final report. If the response includes an executive-owned milestone report, present its signed one-line conclusion + artifact link to the user per §4/§6 (never paste the body).
-5. If SendMessage delivery fails → incremental re-dispatch fallback: call `swarm-executive` again with only three things — the user's verbatim request + scheduling ledger file path + the current wave's task orders verbatim (prefer letting the new instance read the file to rebuild state); never re-paste full history.
+5. If SendMessage delivery fails → use the transport-continuation fallback: record the failed session, instantiate the same registered role and logical appointment handle, and pass only the ledger/artifact paths, exact pending order, and failure reason. Never re-paste full history or skip the owning level.
 
 Telemetry follows §10 data priority: if a read-only telemetry channel exists, use only read-only queries; if unavailable, follow §10 N/A rule with a reason; never fabricate.
 
@@ -150,6 +213,11 @@ Every milestone below is persisted as an HTML artifact under `.swarm/artifacts/e
 - **Report template (by kind)**: use `references/report-template.html` as the structural floor only for the sections applicable to the report kind (kickoff/outcome-forecast = minimal expected page; wave-acceptance = minimal subset; final = full). Fill every used `{{...}}` slot; omit inapplicable sections entirely (no empty sections); keep inline CSS/JS and no external network; never leave placeholder text. If a mandatory brief field is missing, user-writer returns BLOCKED; it never computes or aggregates numbers.
 - **Naming guard**: the three management roles' registered names are fixed as `swarm-executive` (executive), `swarm-director` (director), `swarm-lead` (lead); `user-writer` is the fixed registered name of the presentation service (not a management role and not a worker expert); user-visible text and reports use English registered names/codes, not generic job titles. Do not collide with the expert roster or other agent names; workers always use existing expert agents — do not invent duplicate roles.
 - **Instance handles (`花名`)**: every dispatched role instance — executive, directors, leads, worker experts, acceptance-line and corpus-builder instances, `arbiter` included — picks its own handle at first dispatch as `<registered-role>-<nickname>`. The nickname comes from a famous novel, film, or TV work in the user's input language — a distinctive character, alias, or mascot name (e.g. `coder-悟空` or `swarm-lead-哪吒` for a Chinese request), never an ordinary real-person name or a real actor's name. Declare it as `INSTANCE: <handle>` in the report header (first paragraph, alongside `SUMMARY:`) and use it in messages and returns; keep the same handle through rework and resume (same instance = same handle), while a rotated or replacement instance picks a new handle. The dispatcher records handles in the ledger's instance registry (`Handle | Role | Owner | Assigned work | Status | Span (direct reports)`) and keeps them unique within the run — globally unique across the whole run: a handle registered to one domain/owner is never reused by another domain; duplicate handles in an order/relay are invalid and disambiguated in the registry (on collision the dispatcher disambiguates in the registry and tells the instance; the registry is authoritative). Off-chain `user-writer` calls keep their fixed registered name and are labeled `user-writer#N` in tables — its output is the persisted HTML report + `.md` mirror (it returns only paths, report title, signed one-line conclusion, verdict) and carries no handle. Handles are instance identities, not roles — never substitute a handle where the registered role name is required. The per-instance table and successful-agent count group by handle, so one handle with several assignments is visibly one agent that did several jobs.
+- A transport continuation is not a replacement: the handle names the logical
+  appointment and may span transport sessions when the ledger records each
+  session. Rework/resume of the same logical appointment keeps the handle; a
+  work-failure replacement or a changed ownership/independence boundary gets a
+  fresh handle.
 - **User-facing vs process documents (`anti-doc-ddos` audience boundary)**: user-facing outputs — the milestone/final report text (composed by `user-writer`) and deliverable docs addressed to the user — follow `anti-doc-ddos` (conclusion first, layering, concise prose). **Internal process artifacts** — `.swarm/charter.md`, `.swarm/state.md`, task orders, `DIRECTOR_REPORT.md`, `LEAD_REPORT.md`, worker reports under `.expert-team/artifacts/`, `SUMMARY:` lines, and evidence/obligations tables — are agent-facing protocol documents: fixed structure only, **not** `anti-doc-ddos` targets, no readability rewrites (saves tokens and keeps tables parseable).
 - **Resume and checkpoints**: `state.md` is the only durable state source; when `/swarm` is triggered again after interruption, probe the ledger first, continue from the checkpoint, and reuse artifact paths recorded in the ledger.
 - **No simulation**: a missing Workflow tool or lack of nested dispatch is not a reason to stall — use dual-mode fallback; but a missing tool never justifies pretending to run a fake swarm — never pretend multi-agent discussion or fabricate lower-level results.
@@ -198,7 +266,7 @@ After the work completes, both the executive's final report and the main convers
    - **`tool_usage`**: over the same session set, count tool calls by `session_id` (main conversation vs subagents separately), `sum(duration_ms)` = cumulative tool duration, and `count(*) filter (where status='error')` = failed tool calls.
    - **Window**: define it from task start to final-report write (`started_at`/`time_created` are epoch milliseconds); label start/end in `+08:00`; exclude out-of-window rows (e.g. earlier runs in a resumed session) and state the definition.
 2. **Cross-check**: subagent metadata `~/.zcode/cli/agents/<main-session-id>/agent_*/metadata.json` (`totalTokens`/`usage`/`totalToolUseCount`/`totalDurationMs`); a resumed agent's file is overwritten by its last run and cannot simply be summed — **the DB aggregation is authoritative**.
-3. If the host exposes no usage API and the telemetry above is genuinely unavailable, record each field as `N/A` with a reason; never fabricate or present an estimate as measured data.
+4. If the host exposes no usage API and the telemetry above is genuinely unavailable, record each field as `N/A` with a reason; never fabricate or present an estimate as measured data.
 
 **Mandatory fields (none may be omitted)**:
 - **Successful agent count**: by role registration name + total; state scope (whether executive is included; list the main conversation separately; list failed/BLOCKED agents separately); count each completed instance handle once even if resumed or given several jobs — one agent doing many different jobs counts once, with all its jobs listed in its per-instance row; define success as returning a valid result, not merely a session existing in the DB.
