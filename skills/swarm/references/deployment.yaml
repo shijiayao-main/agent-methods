@@ -1,0 +1,26 @@
+signable: false
+managed_scope_version: '1.0'
+assets_digest: 38f4ec8b6d2f738f0ca3ca6d34198f42451b0a69dc752ce179cbfc81f4bd30c6
+contexts:
+  swarm:
+    signable: false
+  xqc-swarm:
+    signable: false
+  expert-team:
+    signable: false
+context_capabilities:
+  swarm:
+    mode_one: false
+    mode_two: false
+    manager_dispatch_write: false
+    relay_transport_write: false
+  xqc-swarm:
+    mode_one: false
+    mode_two: false
+    manager_dispatch_write: false
+    relay_transport_write: false
+  expert-team:
+    mode_one: false
+    mode_two: false
+    orchestrator_write: true
+    relay_transport_write: false

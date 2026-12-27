@@ -1,0 +1,55 @@
+{
+  "type": "object",
+  "required": [
+    "run_id",
+    "target_report_path",
+    "verdict",
+    "checks",
+    "generated_at"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_report_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "BLOCKED"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "provenance_result_path": {
+      "type": "string"
+    },
+    "report_data_path": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "output_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "executor_handle": {
+      "type": "string",
+      "minLength": 1
+    },
+    "executive_handle": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": true
+}

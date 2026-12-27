@@ -1,6 +1,6 @@
 ---
 name: council
-description: "Adversarial council analysis: fans a read-only analysis/review/verification question out to multiple agents for independent multi-perspective analysis, blind mutual critique, adversarial cross-checking, and a merged verdict. Invoke only via `/council`; the model must not call it automatically and may only recommend it. Recommend when the user explicitly asks for multi-agent discussion, multi-angle verification, council/adversarial analysis, or when an important conclusion needs cross-verification before delivery. Not for: purely creative tasks with no objective criteria (architecture design, drafting copy — handled directly by the main model), engineering change pipelines (use `/expert-team`). (触发词：议会、议会对抗、多 agent 讨论、多角度核对、多视角质询、/council)"
+description: "Adversarial council analysis: fans a read-only analysis/review/verification question to multiple agents for independent views, blind critique, cross-check, merged verdict. Recommend for multi-agent discussion, multi-angle verification, or cross-verification. Invoke only via `/council`; the model must not call it automatically. Not for: purely creative tasks with no objective criteria, or engineering change pipelines (use `/expert-team`). (触发词：议会、议会对抗、多角度核对、多视角质询、/council)"
 ---
 
 # Adversarial Council Analysis (council)

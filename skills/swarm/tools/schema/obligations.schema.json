@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "required": ["run_id", "scope", "rows"],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1},
+    "scope": {"type": "string", "minLength": 1},
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["obligation_id", "evidence_type", "evidence_path", "checked_by", "verdict"],
+        "properties": {
+          "obligation_id": {"type": "string", "minLength": 1},
+          "evidence_type": {
+            "type": "string",
+            "enum": ["real-output replay", "user ground truth", "synthetic corpus", "static check", "same-source review"]
+          },
+          "evidence_path": {"type": "string", "minLength": 1},
+          "evidence_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "checked_by": {"type": "string", "minLength": 1},
+          "verdict": {"type": "string", "enum": ["PASS", "REWORK", "BLOCKED", "unverified"]},
+          "unmet": {"type": "boolean"}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

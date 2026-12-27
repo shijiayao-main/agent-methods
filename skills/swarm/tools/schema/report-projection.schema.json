@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "required": ["run_id", "generated_at", "source_facts_sha256", "evidence_points", "obligations_summary"],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1},
+    "generated_at": {"type": "string"},
+    "source_facts_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "evidence_points": {"type": "array", "items": {"type": "string"}},
+    "obligations_summary": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": true
+}

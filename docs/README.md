@@ -10,3 +10,4 @@
 | [council.md](council.md) | `skills/council/` | 议会对抗分析（只读多视角对抗核对）：`/council` |
 | [combo.md](combo.md) | `skills/combo/` | 组合编排（议会钉方向 → 专家团落地）：`/combo` |
 | [anti-doc-ddos.md](anti-doc-ddos.md) | `skills/anti-doc-ddos/` | 面向用户的输出规范（结构优先 + 简洁措辞；不处理 AI 过程文档） |
+| [expert-team-cleanup/SKILL.md](../skills/expert-team-cleanup/SKILL.md) | `skills/expert-team-cleanup/` | expert-team 过期产物归档（只归档不删除）：`/expert-team-cleanup` |

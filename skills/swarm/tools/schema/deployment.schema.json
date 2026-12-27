@@ -1,0 +1,60 @@
+{
+  "type": "object",
+  "required": ["signable", "managed_scope_version", "assets_digest", "contexts", "context_capabilities"],
+  "properties": {
+    "signable": {"type": "boolean"},
+    "managed_scope_version": {"type": "string"},
+    "assets_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "contexts": {
+      "type": "object",
+      "required": ["swarm", "xqc-swarm", "expert-team"],
+      "additionalProperties": false,
+      "properties": {
+        "swarm": {"$ref": "#/definitions/contextSignable"},
+        "xqc-swarm": {"$ref": "#/definitions/contextSignable"},
+        "expert-team": {"$ref": "#/definitions/contextSignable"}
+      }
+    },
+    "context_capabilities": {
+      "type": "object",
+      "required": ["swarm", "xqc-swarm", "expert-team"],
+      "additionalProperties": false,
+      "properties": {
+        "swarm": {"$ref": "#/definitions/swarmCaps"},
+        "xqc-swarm": {"$ref": "#/definitions/swarmCaps"},
+        "expert-team": {"$ref": "#/definitions/expertTeamCaps"}
+      }
+    }
+  },
+  "definitions": {
+    "contextSignable": {
+      "type": "object",
+      "required": ["signable"],
+      "additionalProperties": false,
+      "properties": {"signable": {"type": "boolean"}}
+    },
+    "swarmCaps": {
+      "type": "object",
+      "required": ["mode_one", "mode_two", "manager_dispatch_write", "relay_transport_write"],
+      "additionalProperties": false,
+      "properties": {
+        "mode_one": {"type": "boolean"},
+        "mode_two": {"type": "boolean"},
+        "manager_dispatch_write": {"type": "boolean"},
+        "relay_transport_write": {"type": "boolean"}
+      }
+    },
+    "expertTeamCaps": {
+      "type": "object",
+      "required": ["mode_one", "mode_two", "orchestrator_write", "relay_transport_write"],
+      "additionalProperties": false,
+      "properties": {
+        "mode_one": {"type": "boolean"},
+        "mode_two": {"type": "boolean"},
+        "orchestrator_write": {"type": "boolean"},
+        "relay_transport_write": {"type": "boolean"}
+      }
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,6 +1,6 @@
 ---
 name: combo
-description: "Combined orchestration: one trigger runs 'council pins the direction → optional custom analysis segment → expert team lands the work' as one continuous job; the council and expert-team engines and their governance are unchanged — this skill is only a thin-shell connector. Invoke only via `/combo`; the model must not call it automatically and may only recommend it. Use for combined tasks needing both multi-perspective adversarial analysis and engineering landing, or when the user explicitly asks for 'council + expert team together / analyze first, then land in one go'. Not for: tasks needing only one segment (read-only multi-angle analysis → `/council`; pure engineering landing → `/expert-team`), or purely creative tasks (handled directly by the main model)."
+description: "Combined orchestration: one trigger runs council pins direction → optional custom analysis → expert team lands the work; thin-shell connector, governance unchanged. Use for tasks needing both multi-perspective analysis and engineering landing, or 'council + expert team together / analyze first, then land'. Invoke only via `/combo`; the model must not call it automatically. Not for: read-only multi-angle analysis → `/council`, pure engineering landing → `/expert-team`, or purely creative tasks."
 ---
 
 # Combined Orchestration Entry (combo)

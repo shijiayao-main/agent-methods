@@ -1,6 +1,7 @@
 # Runtime artifacts produced by the skills
 .swarm/
 .expert-team/
+.governance/
 
 # Backup files created by install.sh
 *.bak-*

@@ -54,7 +54,7 @@
 
 - 仅显式触发，模型不得自动调用；标准档普通任务用 `/swarm`，只读多视角对抗分析用 `/council`，单一工程改造流水用 `/expert-team`，单点小改动/闲聊直接用主模型；先后衔接合法（如先 `/council` 钉方向，再 `/xqc-swarm` 加压落地）。
 - 主对话仍是薄壳传令/界面：过程静默，原样呈现 executive 大节点汇报与最终报告。
-- 产物路径与命名沿用 swarm：`.swarm/charter.md`、`.swarm/state.md`、`.swarm/artifacts/executive/EXEC_REPORT.md`、`DIRECTOR_REPORT.md`、`LEAD_REPORT.md`；worker 报告在 `.expert-team/artifacts/`。
+- 产物路径与命名沿用 swarm：`.swarm/charter.md`、`.swarm/state.md`、`.swarm/artifacts/executive/` 下自包含 HTML 报告与 `.md` 镜像（`KICKOFF_REPORT.html`、`OUTCOME_FORECAST.html`、`WAVE_ACCEPTANCE-<n>.html`、`EXEC_REPORT.html`，HTML 权威）、`DIRECTOR_REPORT.md`、`LEAD_REPORT.md`；worker 报告在 `.expert-team/artifacts/`，治理运行时在 `.governance/`。
 - 双模式降级、断点续跑、写边界、禁中文职位称呼、`SUMMARY:` 门禁全部与 swarm 一致。
 
 ## 边界

@@ -1,0 +1,773 @@
+# Portable governance model for the swarm family.
+# This file is the single structured source for role authority, appointments,
+# contexts, edges, artifact classes, capabilities, and gate contracts.
+# Handwritten role prose is reference-only (non-normative) until migrated.
+schema_version: "1.0"
+model_id: swarm-governance
+model_version: "1.0.0"
+
+managed_scope:
+  contexts: [swarm, xqc-swarm, expert-team]
+  agents_glob: "agents/*.md"
+  portable_skills: [swarm, xqc-swarm, expert-team]
+  referenced_skills: [anti-doc-ddos]
+  required_assets:
+    - skills/swarm/SKILL.md
+    - skills/xqc-swarm/SKILL.md
+    - skills/expert-team/SKILL.md
+    - skills/swarm/references/report-template.html
+    - skills/swarm/references/governance.model.yaml
+    - skills/swarm/tools
+    - skills/anti-doc-ddos/SKILL.md
+  count_policy:
+    total_skills: 47
+    managed_skills: 3
+    referenced_skills: 1
+    outside_managed_skill_scope: 44
+    note: "47 = 3 portable managed skills + 44 outside managed_scope (1 referenced anti-doc-ddos + 43 unmanaged skills)."
+
+authority:
+  ladder:
+    - user_ownership_protected
+    - governance_invariants_and_rules
+    - charter_user_authorization_with_provenance
+    - context_policy_overlay_tunable
+    - handwritten_reference_non_normative
+  protected_constants:
+    - user_decision_ownership
+    - final_acceptance_authority
+    - judge_not_player
+    - top_level_acceptance_criteria_anchor
+    - hard_failure_without_capability
+  overlay_rule: "Policy overlays may only change tunable keys; protected constants are not part of the policy schema."
+  handwritten_prose_status: non-normative
+
+contexts:
+  swarm:
+    entry_skill: skills/swarm/SKILL.md
+    default_mode: one
+    design_owner: swarm-lead
+    manager_chain: [swarm-executive, swarm-director, swarm-lead]
+    acceptance_patterns: [standard, split-acceptance, adversarial-recheck, mixed]
+  xqc-swarm:
+    entry_skill: skills/xqc-swarm/SKILL.md
+    default_mode: one
+    design_owner: swarm-lead
+    manager_chain: [swarm-executive, swarm-director, swarm-lead]
+    overlay_only: true
+  expert-team:
+    entry_skill: skills/expert-team/SKILL.md
+    default_mode: one
+    design_owner: orchestrator
+    manager_chain: [orchestrator]
+    notes: "Design/selection owner is orchestrator; architect/analyst produce proposals only."
+
+roles:
+  swarm-executive: {kind: manager, context: swarm}
+  swarm-director: {kind: manager, context: swarm}
+  swarm-lead: {kind: manager, context: swarm}
+  orchestrator: {kind: manager, context: expert-team}
+  user-writer: {kind: presentation_service, context: swarm}
+  researcher: {kind: worker}
+  analyst: {kind: worker}
+  architect: {kind: worker}
+  coder: {kind: worker}
+  reviewer: {kind: worker}
+  spec-reviewer: {kind: worker}
+  security-reviewer: {kind: worker}
+  verifier: {kind: worker}
+  test-designer: {kind: worker}
+  tech-writer: {kind: worker}
+  vision: {kind: worker}
+  arbiter: {kind: off_chain_service}
+
+# Appointments bind a base role (or base role set) to context, class, and write roots.
+appointments:
+  swarm-executive:
+    base_roles: [swarm-executive]
+    class: producing-manager
+    contexts: [swarm, xqc-swarm]
+    write_roots:
+      - .swarm/
+      - .governance/reports/<run_id>/facts.json
+      - .governance/obligations/<run_id>/charter.json
+      - .governance/capabilities/<run_id>/
+    span: true
+  swarm-director:
+    base_roles: [swarm-director]
+    class: producing-manager
+    contexts: [swarm, xqc-swarm]
+    write_roots:
+      - .swarm/
+      - .governance/obligations/<run_id>/<scope>.json
+      - .governance/capabilities/<run_id>/
+    span: true
+  swarm-lead:
+    base_roles: [swarm-lead]
+    class: producing-manager
+    contexts: [swarm, xqc-swarm]
+    write_roots:
+      - .swarm/
+      - .governance/obligations/<run_id>/<scope>.json
+      - .governance/capabilities/<run_id>/
+    span: true
+  acceptance-director:
+    base_roles: [swarm-director]
+    class: acceptance-line
+    contexts: [swarm, xqc-swarm]
+    write_roots:
+      - .swarm/
+      - .governance/report-audit/<run_id>/
+      - .governance/capabilities/<run_id>/
+    span: true
+    non_producing: true
+  acceptance-lead:
+    base_roles: [swarm-lead]
+    class: acceptance-line
+    contexts: [swarm, xqc-swarm]
+    write_roots:
+      - .swarm/
+      - .governance/report-audit/<run_id>/
+      - .governance/capabilities/<run_id>/
+    span: true
+    non_producing: true
+  orchestrator:
+    base_roles: [orchestrator]
+    class: producing-manager
+    contexts: [expert-team]
+    write_roots:
+      - .governance/capabilities/<run_id>/
+    span: true
+    required_governance_write: true
+    notes: "Stage-3 migration grants restricted Write for mode-one capabilities only; mode two never writes capabilities."
+  producing-worker:
+    base_roles: [researcher, analyst, architect, coder, test-designer, tech-writer, vision]
+    class: worker
+    write_roots:
+      - .expert-team/artifacts/
+    span: false
+  gate-worker:
+    base_roles: [verifier, reviewer, spec-reviewer, security-reviewer]
+    class: gate-worker
+    write_roots:
+      - .expert-team/artifacts/
+      - .governance/gates/<run_id>/
+    span: false
+    independent_gate: true
+  arbiter:
+    base_roles: [arbiter]
+    class: off-chain-service
+    write_roots:
+      - .expert-team/artifacts/
+    off_chain: true
+    span: false
+  user-writer:
+    base_roles: [user-writer]
+    class: off-chain-service
+    write_roots:
+      - .swarm/artifacts/executive/
+    off_chain: true
+    span: false
+    presentation_service: true
+  relay-transport:
+    base_roles: [main-conversation]
+    class: relay
+    write_roots:
+      - .governance/user-decisions/<run_id>/
+      - .governance/capabilities/<run_id>/
+    off_chain: true
+    span: false
+  off-chain-provenance:
+    base_roles: [verifier, reviewer, researcher]
+    class: off-chain-service
+    write_roots:
+      - .governance/provenance/<run_id>/
+    off_chain: true
+    span: false
+    required_capabilities: [bash_readonly, db_readonly]
+  report-validation-executor:
+    base_roles: [verifier, researcher]
+    class: off-chain-service
+    write_roots:
+      - .governance/report-validation/<run_id>/
+      - .governance/report-projection/<run_id>/
+    off_chain: true
+    span: false
+    required_capabilities: [bash_readonly, db_readonly]
+  report-audit:
+    base_roles: [reviewer, swarm-director, swarm-lead]
+    class: off-chain-service
+    write_roots:
+      - .governance/report-audit/<run_id>/
+    off_chain: true
+    span: false
+    independent_of: [report-validation-executor, swarm-executive]
+  corpus-builder:
+    base_roles: [researcher, test-designer]
+    class: structure-component
+    write_roots:
+      - .swarm/corpus/
+    span: false
+    non_producing: true
+  tech-writer-applier:
+    base_roles: [tech-writer]
+    class: doc-applier
+    write_roots:
+      - "<doc-apply-order-paths>"
+    span: false
+  governance-maintainer:
+    base_roles: []
+    class: maintainer
+    write_roots:
+      - governance/
+    span: false
+
+# Edges enumerate dispatch / report routes; mode_one and mode_two name the unique capabilities recorder.
+edges:
+  - id: relay-to-executive
+    dispatcher: relay-transport
+    dispatched: swarm-executive
+    appointment: swarm-executive
+    contexts: [swarm, xqc-swarm]
+    capabilities_writer: {mode_one: relay-transport, mode_two: relay-transport}
+    report_target: relay-transport
+  - id: relay-to-orchestrator
+    dispatcher: relay-transport
+    dispatched: orchestrator
+    appointment: orchestrator
+    contexts: [expert-team]
+    capabilities_writer: {mode_one: relay-transport, mode_two: relay-transport}
+    report_target: relay-transport
+  - id: executive-to-director
+    dispatcher: swarm-executive
+    dispatched: swarm-director
+    appointment: swarm-director
+    contexts: [swarm, xqc-swarm]
+    capabilities_writer: {mode_one: swarm-executive, mode_two: relay-transport}
+    report_target: swarm-executive
+  - id: executive-to-lead
+    dispatcher: swarm-executive
+    dispatched: swarm-lead
+    appointment: swarm-lead
+    contexts: [swarm, xqc-swarm]
+    capabilities_writer: {mode_one: swarm-executive, mode_two: relay-transport}
+    report_target: swarm-executive
+    notes: "Lead-direct compression path for single-workstream domains."
+  - id: director-to-lead
+    dispatcher: swarm-director
+    dispatched: swarm-lead
+    appointment: swarm-lead
+    contexts: [swarm, xqc-swarm]
+    capabilities_writer: {mode_one: swarm-director, mode_two: relay-transport}
+    report_target: swarm-director
+  - id: lead-to-worker
+    dispatcher: swarm-lead
+    dispatched: worker
+    appointment: producing-worker
+    contexts: [swarm, xqc-swarm]
+    capabilities_writer: {mode_one: swarm-lead, mode_two: relay-transport}
+    report_target: swarm-lead
+  - id: lead-to-gate-worker
+    dispatcher: swarm-lead
+    dispatched: gate-worker
+    appointment: gate-worker
+    contexts: [swarm, xqc-swarm]
+    capabilities_writer: {mode_one: swarm-lead, mode_two: relay-transport}
+    report_target: swarm-lead
+  - id: executive-to-corpus-builder
+    dispatcher: swarm-executive
+    dispatched: corpus-builder
+    appointment: corpus-builder
+    contexts: [swarm, xqc-swarm]
+    capabilities_writer: {mode_one: swarm-executive, mode_two: relay-transport}
+    report_target: swarm-executive
+  - id: acceptance-director-to-lead
+    dispatcher: acceptance-director
+    dispatched: acceptance-lead
+    appointment: acceptance-lead
+    contexts: [swarm, xqc-swarm]
+    capabilities_writer: {mode_one: acceptance-director, mode_two: relay-transport}
+    report_target: acceptance-director
+  - id: acceptance-lead-to-worker
+    dispatcher: acceptance-lead
+    dispatched: gate-worker
+    appointment: gate-worker
+    contexts: [swarm, xqc-swarm]
+    capabilities_writer: {mode_one: acceptance-lead, mode_two: relay-transport}
+    report_target: acceptance-lead
+  - id: orchestrator-to-expert
+    dispatcher: orchestrator
+    dispatched: worker
+    appointment: producing-worker
+    contexts: [expert-team]
+    capabilities_writer: {mode_one: orchestrator, mode_two: relay-transport}
+    report_target: orchestrator
+  - id: summon-off-chain-service
+    dispatcher: manager-or-relay
+    dispatched: off-chain-service
+    appointment: off-chain-service
+    contexts: [swarm, xqc-swarm, expert-team]
+    capabilities_writer: {mode_one: summoner, mode_two: relay-transport}
+    report_target: summoner
+
+# Every artifact class has one primary writer (plus registered deterministic fallback where applicable).
+artifacts:
+  charter:
+    path: .swarm/charter.md
+    audience: process
+    writers: [swarm-executive]
+  state-ledger:
+    path: .swarm/state.md
+    audience: process
+    writers: [swarm-executive, swarm-director, swarm-lead]
+  director-report:
+    path: .swarm/artifacts/<domain>/DIRECTOR_REPORT.md
+    audience: process
+    writers: [swarm-director]
+  lead-report:
+    path: .swarm/artifacts/<domain>/<workstream>/LEAD_REPORT.md
+    audience: process
+    writers: [swarm-lead]
+  worker-report:
+    path: .expert-team/artifacts/<stage>-<expert>-<subtask>.md
+    audience: process
+    writers: [producing-worker, gate-worker, arbiter]
+  kickoff-report:
+    path: .swarm/artifacts/executive/KICKOFF_REPORT.html
+    audience: user
+    primary_writer: user-writer
+    fallback_writer: swarm-executive
+    signer: swarm-executive
+    template: skills/swarm/references/report-template.html
+  outcome-forecast-report:
+    path: .swarm/artifacts/executive/OUTCOME_FORECAST.html
+    audience: user
+    primary_writer: user-writer
+    fallback_writer: swarm-executive
+    signer: swarm-executive
+    template: skills/swarm/references/report-template.html
+  wave-acceptance-report:
+    path: .swarm/artifacts/executive/WAVE_ACCEPTANCE-<n>.html
+    audience: user
+    primary_writer: user-writer
+    fallback_writer: swarm-executive
+    signer: swarm-executive
+    template: skills/swarm/references/report-template.html
+  exec-report-html:
+    path: .swarm/artifacts/executive/EXEC_REPORT.html
+    audience: user
+    primary_writer: user-writer
+    fallback_writer: swarm-executive
+    signer: swarm-executive
+    template: skills/swarm/references/report-template.html
+  exec-report-md:
+    path: .swarm/artifacts/executive/EXEC_REPORT.md
+    audience: user
+    primary_writer: user-writer
+    fallback_writer: swarm-executive
+    signer: swarm-executive
+  user-decisions:
+    path: .governance/user-decisions/<run_id>/<decision>.json
+    audience: process
+    writers: [relay-transport]
+    exclusive_writer: relay-transport
+    schema: skills/swarm/tools/schema/user-decision.schema.json
+  provenance-result:
+    path: .governance/provenance/<run_id>/provenance-result.json
+    audience: process
+    writers: [off-chain-provenance]
+    exclusive_writer: off-chain-provenance
+    schema: skills/swarm/tools/schema/provenance-result.schema.json
+  report-validation-result:
+    path: .governance/report-validation/<run_id>/report-validate-result.json
+    audience: process
+    writers: [report-validation-executor]
+    exclusive_writer: report-validation-executor
+    schema: skills/swarm/tools/schema/report-validation.schema.json
+  report-projection:
+    path: .governance/report-projection/<run_id>/user-projection.json
+    audience: process
+    writers: [report-validation-executor]
+    exclusive_writer: report-validation-executor
+    schema: skills/swarm/tools/schema/report-projection.schema.json
+  report-audit:
+    path: .governance/report-audit/<run_id>/report-audit.json
+    audience: process
+    writers: [report-audit]
+    exclusive_writer: report-audit
+    schema: skills/swarm/tools/schema/report-audit.schema.json
+  obligations:
+    path: .governance/obligations/<run_id>/<scope>.json
+    audience: process
+    writer_by_scope: {workstream: swarm-lead, domain: swarm-director, charter: swarm-executive}
+    schema: skills/swarm/tools/schema/obligations.schema.json
+  report-facts:
+    path: .governance/reports/<run_id>/facts.json
+    audience: process
+    writers: [swarm-executive]
+    exclusive_writer: swarm-executive
+    schema: skills/swarm/tools/schema/report-data.schema.json
+  capabilities:
+    path: .governance/capabilities/<run_id>/<handle>.json
+    audience: process
+    writers: [relay-transport, swarm-executive, swarm-director, swarm-lead, orchestrator, acceptance-director, acceptance-lead]
+    writer_resolution: edge_dispatch_recorder
+    schema: skills/swarm/tools/schema/capabilities.schema.json
+  gate-result:
+    path: .governance/gates/<run_id>/<gate_id>.json
+    audience: process
+    writers: [gate-worker]
+    exclusive_writer: gate-worker
+    schema: skills/swarm/tools/schema/gate-result.schema.json
+  acceptance-corpus:
+    path: .swarm/corpus/
+    audience: process
+    writers: [corpus-builder]
+    exclusive_writer: corpus-builder
+  change-record:
+    path: governance/changes/<id>.yaml
+    audience: process
+    writers: [governance-maintainer]
+    schema: skills/swarm/tools/schema/change-record.schema.json
+  deployment-manifest:
+    path: governance/deployment.yaml
+    audience: process
+    writers: [governance-maintainer]
+    schema: skills/swarm/tools/schema/deployment.schema.json
+
+obligations:
+  definitions:
+    - id: OBS-REAL-WORLD-EVIDENCE
+      statement: "Real-world behavior claims require real-output replay or user ground truth; synthetic/static/same-source evidence is supporting only."
+      required_capability: bash_readonly
+      independence_class: acceptance-gate
+    - id: OBS-USER-DECISION-PROVENANCE
+      statement: "Structural product decisions require user-decision provenance verified from host DB; management cannot fabricate."
+      required_capability: db_readonly
+      independence_class: report-audit
+    - id: OBS-INDEPENDENT-GATE
+      statement: "Final acceptance and substantive gates are independent of the producer (judge != player)."
+      required_capability: dispatch
+      independence_class: design-gate
+    - id: OBS-VERIFY-AND-REVIEW
+      statement: "Engineering changes require verifier evidence and reviewer diff review."
+      required_capability: bash_readonly
+      independence_class: acceptance-gate
+  resolutions: [direct, delegated_to, unavailable]
+  additional_resolutions_allowed: false
+
+capabilities:
+  protocol:
+    control_header_prefix: "TOOLS:"
+    effective_tools: "observed_tools INTERSECT role_frontmatter_tools"
+    hard_failure_conditions:
+      - missing_tools_control_header
+      - capabilities_missing_invalid_or_contradictory
+      - capable_executor_not_dispatched
+      - pending_probe_unresolved
+      - required_governance_write_not_granted
+    unavailable_requires: [probe_or_dispatch_failure_artifact, user_waiver_provenance]
+  names:
+    bash_readonly: "Bash read-only commands/fingerprints/telemetry"
+    db_readonly: "Read-only access to host session DB"
+    dispatch: "Agent or Task dispatch tool"
+    write_governance_capabilities: "Write restricted to .governance/capabilities/<run_id>/"
+  notes: "Unavailable is never a substitute for hard failure; pending_probe is not a signable terminal state."
+
+tooling:
+  governance_check:
+    path: skills/swarm/tools/governance_check.py
+    executed_by: [relay-transport, governance-maintainer]
+  governance_derive:
+    path: skills/swarm/tools/governance_derive.py
+    executed_by: [governance-maintainer, relay-transport]
+  report_validate:
+    path: skills/swarm/tools/report_validate.py
+    executed_by: [report-validation-executor]
+  verify_provenance:
+    path: skills/swarm/tools/verify_provenance.py
+    executed_by: [off-chain-provenance]
+  selftest:
+    path: skills/swarm/tools/selftest.py
+    executed_by: [governance-maintainer, report-validation-executor]
+  meta_tests:
+    path: evals/test_governance_gates.py
+    executed_by: [governance-maintainer]
+  provenance_regression:
+    path: skills/swarm/tools/provenance_regression.py
+    executed_by: [off-chain-provenance, governance-maintainer]
+  stage2_tests:
+    path: evals/test_governance_stage2.py
+    executed_by: [governance-maintainer]
+
+policy:
+  protected: [user_decision_ownership, final_acceptance_authority, judge_not_player, top_level_acceptance_criteria_anchor, hard_failure_without_capability]
+  tunable: [review_intensity, scale, concurrency, budget_soft_limits]
+  numeric_breakers_allowed: false
+  structure_gate: single
+  overlay_defaults_win: false
+
+constraints:
+  inventory:
+    - id: TH-01
+      file: skills/swarm/SKILL.md
+      line_hint: 153
+      current: "more than half of domains fail -> stop"
+      classification: invariant
+      decision: keep as failure-isolation invariant; no numeric breaker
+      replacement_signal: "truthful BLOCKED/report of completed parts"
+      retires: ""
+    - id: TH-02
+      file: skills/swarm/SKILL.md
+      line_hint: 154
+      current: "round 3 forbidden; default wave limit 8"
+      classification: operational
+      decision: remove numeric limits in migration; replace with failure signals and manager/ledger escalation
+      replacement_signal: "rework/stall pattern -> rotate/redesign/BLOCKED with ledger ruling"
+      retires: "stage-5 lean cleanup"
+    - id: TH-03
+      file: skills/swarm/SKILL.md
+      line_hint: 156
+      current: "two dismissals / half span / two order-defect debits"
+      classification: operational
+      decision: keep procedural semantics (dismissal/handover/decision-fault replacement) while replacing automatic numeric thresholds with evidence-triggered rulings
+      replacement_signal: "evidence-backed manager ruling in ledger"
+      retires: "stage-5 lean cleanup"
+    - id: TH-04
+      file: skills/swarm/SKILL.md
+      line_hint: 159
+      current: "same subtask retry <= 1"
+      classification: operational
+      decision: remove hard retry cap; use failure signal and escalation
+      replacement_signal: "repeated failure -> BLOCKED/escalation"
+      retires: "stage-5 lean cleanup"
+    - id: TH-05
+      file: agents/swarm-lead.md
+      line_hint: 127
+      current: "default at most 4 active workers"
+      classification: operational
+      decision: move to tunable capacity config; not a breaker
+      replacement_signal: "capacity setting"
+      retires: ""
+    - id: TH-06
+      file: agents/swarm-lead.md
+      line_hint: 136
+      current: "two worker dismissals / dismissal cycle"
+      classification: operational
+      decision: replace automatic trigger with evidence-backed ruling; retain handover semantics
+      replacement_signal: "span record + manager ruling"
+      retires: "stage-5 lean cleanup"
+    - id: TH-07
+      file: agents/swarm-executive.md
+      line_hint: 66
+      current: "waves <= 8; rework <= 2"
+      classification: operational
+      decision: replace numeric breakers with failure signals and explicit BLOCKED/ledger decision
+      replacement_signal: "not-converging pattern -> BLOCKED"
+      retires: "stage-5 lean cleanup"
+    - id: TH-08
+      file: agents/swarm-executive.md
+      line_hint: 170
+      current: "rework-based dismissal thresholds"
+      classification: operational
+      decision: keep correction-before-dismissal semantics; remove fixed counts as mechanical trigger
+      replacement_signal: "evidence-backed ruling"
+      retires: "stage-5 lean cleanup"
+    - id: TH-09
+      file: agents/swarm-executive.md
+      line_hint: 173
+      current: "same-domain rework <= 2"
+      classification: operational
+      decision: replace with failure-signal escalation
+      replacement_signal: "BLOCKED after repeated non-convergence"
+      retires: "stage-5 lean cleanup"
+    - id: TH-10
+      file: skills/xqc-swarm/SKILL.md
+      line_hint: 37
+      current: "rework <= 2; wave limit 16; retry <= 1"
+      classification: operational
+      decision: overlay must not introduce numeric breakers; replace with failure signals
+      replacement_signal: "xqc policy overlay uses review intensity only"
+      retires: "stage-5 lean cleanup"
+  rules: "Only typed quantity/limit fields bind to rule/inventory; non-threshold numbers are explicitly non_threshold."
+
+gate_results:
+  schema: skills/swarm/tools/schema/gate-result.schema.json
+  verdicts: [PASS, REWORK, BLOCKED]
+  condition_statuses: [open, closed]
+  closed_requires: [independent_closer, closure_evidence_path, closure_verdict]
+  independent_closer_must_not_be: [design_author, implementer]
+
+ledger:
+  dispatch_telemetry:
+    includes: [all dispatched instances, off-chain services, user-writer#N]
+    fields: [instance, assigned_work, status, requests, tokens, tool_calls, reworks, saturation, span]
+    statuses: [success, reworked, failed, BLOCKED, dismissed, aborted]
+  span_accountability:
+    includes: [producing, acceptance]
+    off_chain_exempt: true
+    notes: "Off-chain services are logged in dispatch/telemetry ledger but exempt from span and rework/dismissal records."
+
+deployment:
+  manifest_path: governance/deployment.yaml
+  schema: skills/swarm/tools/schema/deployment.schema.json
+  contexts:
+    swarm:
+      capability_fields: [mode_one, mode_two, manager_dispatch_write, relay_transport_write]
+      requirements:
+        mode_one: [manager_dispatch_write, relay_transport_write]
+        mode_two: [relay_transport_write]
+    xqc-swarm:
+      capability_fields: [mode_one, mode_two, manager_dispatch_write, relay_transport_write]
+      requirements:
+        mode_one: [manager_dispatch_write, relay_transport_write]
+        mode_two: [relay_transport_write]
+    expert-team:
+      capability_fields: [mode_one, mode_two, orchestrator_write, relay_transport_write]
+      requirements:
+        mode_one: [orchestrator_write, relay_transport_write]
+        mode_two: [relay_transport_write]
+  signability_rules:
+    - "missing_invalid_or_conflicting_signable_fields -> ERROR and all contexts non-signable (fail-closed)"
+    - "top_level_signable_true requires all three contexts signable true and capability requirements satisfied"
+    - "top_level_signable_true with any context false or capability unmet -> declaration conflict ERROR, all contexts non-signable"
+    - "top_level_signable_false with all three contexts signable true -> declaration conflict ERROR"
+    - "top_level_signable_false with mixed contexts allowed; per-context signability governs; decisions spanning contexts require all involved contexts signable"
+    - "a context with mode_one false and mode_two false -> non-signable/ERROR"
+
+report_output_contract:
+  applies_to: [swarm, xqc-swarm]
+  artifacts: [KICKOFF_REPORT.html, OUTCOME_FORECAST.html, "WAVE_ACCEPTANCE-<n>.html", EXEC_REPORT.html]
+  mirrors: [KICKOFF_REPORT.md, OUTCOME_FORECAST.md, "WAVE_ACCEPTANCE-<n>.md", EXEC_REPORT.md]
+  delivery: "signed one-line conclusion + artifact link; no 报告文件: marker line; no report body pasted"
+  signer: swarm-executive
+  template: skills/swarm/references/report-template.html
+  html_self_contained: true
+  excludes_process_tables_from_user_writer: true
+
+migration:
+  manifest_path: governance/migration.yaml
+  schema: skills/swarm/tools/schema/migration.schema.json
+  current_stage: 3
+  parent_role_scope:
+    orchestrator: []
+    swarm-executive: []
+    swarm-director: [swarm-executive]
+    swarm-lead: [swarm-executive, swarm-director]
+    user-writer: [swarm-executive]
+    workers: [orchestrator, swarm-executive, swarm-director, swarm-lead]
+    context_skills_body_exempt: true
+  rules:
+    - "Generated normative block requires file status=complete and conflict checklist zero; unmigrated files do not receive generated blocks."
+    - "G3 parent-role hardcoding in frontmatter/description/identity is zero-tolerance at stage 3; body references are checked only against each role file's ancestor management roles (context skills define dispatch vocabulary and are exempt from body parent-role checks; worker roles inherit all four management role names as potential ancestors)."
+    - "Legacy body references require active allowlist entries with owner/trigger/due_stage; retired entries require zero matches; all managed-scope files are complete with generated role or context governance blocks at stage 3."
+
+rules:
+  - id: R-AUTH-01
+    owner: governance-maintainer
+    statement: "Protected constants are not part of the policy schema and cannot be overridden by overlays."
+    applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-DEC-01
+    owner: context
+    statement: "Design/selection owner is swarm-lead in swarm/xqc-swarm and orchestrator in expert-team; workers produce proposals only."
+    applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-DEC-02
+    owner: swarm-lead
+    statement: "No design outsourcing: worker orders may not require investigate-and-recommend; workers report design facts in design_discrepancy."
+    applies_to: [swarm, xqc-swarm]
+  - id: R-AC-01
+    owner: executive-or-delegated
+    statement: "Acceptance criteria authority: charter AC from executive, task AC from lead/director decomposition; analyst/verifier produce inputs/default proposals only."
+    applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-VER-01
+    owner: governance
+    statement: "Judge != player: final acceptor is not producer; independent gates are mandatory by delivery type."
+    applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-VER-02
+    owner: lead
+    statement: "Run-once-cite-everywhere: deterministic full-scope gate runs once by an independent instance; repeats without new hypothesis are duplicate cost, not evidence."
+    applies_to: [swarm, xqc-swarm]
+  - id: R-GATE-01
+    owner: gate-worker
+    statement: "P0>0 requires rework; structured conditions are closed only by an independent closer; open conditions block next stage and signing."
+    applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-CAP-01
+    owner: all
+    statement: "Missing TOOLS header, missing/invalid/contradictory capabilities, undispatched capable executor, pending_probe, or missing required write grant is a hard failure (BLOCKED/non-signable)."
+    applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-CAP-02
+    owner: all
+    statement: "effective_tools = observed_tools INTERSECT role_frontmatter_tools; unavailable requires probe/dispatch failure evidence plus user waiver provenance."
+    applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-TOP-01
+    owner: governance
+    statement: "Strict chain adjacency with enumerated edges; accept the two compression/direct exceptions (lead-direct, acceptance-lead direct) only via declared edges."
+    applies_to: [swarm, xqc-swarm]
+  - id: R-TOP-02
+    owner: executive-or-director
+    statement: "A producing director requires at least two genuinely separable workstreams; single workstream returns compression receipt and executive dispatches lead directly."
+    applies_to: [swarm, xqc-swarm]
+  - id: R-TOP-03
+    owner: governance
+    statement: "The lead layer is never compressed; a lead may have one worker."
+    applies_to: [swarm, xqc-swarm]
+  - id: R-OFF-01
+    owner: governance
+    statement: "Off-chain services are logged in dispatch/telemetry ledger but have no span and do not enter rework/dismissal records."
+    applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-ART-01
+    owner: governance
+    statement: "Every artifact class has a unique owner/primary writer (registered deterministic fallback allowed); tools are not writers; writers must hold the allowed write root."
+    applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-ART-02
+    owner: governance
+    statement: "User-facing output and agent-facing process artifacts are distinct classes; process tables must not be rendered as raw user-writer obligations."
+    applies_to: [swarm, xqc-swarm]
+  - id: R-ART-03
+    owner: user-writer
+    statement: "User-facing report HTML is self-contained (inline CSS/JS, no external network references, no unresolved placeholders)."
+    applies_to: [swarm, xqc-swarm]
+  - id: R-PROV-01
+    owner: relay-transport
+    statement: "user-decisions are archived verbatim only by relay-transport under .governance/user-decisions/<run_id>/; management cannot write them."
+    applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-PROV-02
+    owner: report-validation-executor
+    statement: "report_validate unconditionally recomputes provenance from read-only host DB (no hash-only branch); DB unreadable/mismatch/missing result -> BLOCKED."
+    applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-EVID-01
+    owner: gate-worker
+    statement: "Real-world behavior claims require real-output replay or user ground truth; synthetic/static/same-source evidence is supporting only."
+    applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-LEAN-01
+    owner: governance
+    statement: "Only typed quantity/limit fields bind to rule/inventory; non-threshold numbers are explicitly non_threshold; no global numeric-text scan."
+    applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-LEAN-02
+    owner: governance
+    statement: "Policy schema forbids numeric breakers; threshold inventory records invariant/operational classification, decision, replacement signal and retires."
+    applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-MIG-01
+    owner: governance
+    statement: "Generated blocks require migration complete and conflict checklist zero; unmigrated files stay reference-only."
+    applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-MIG-02
+    owner: governance
+    statement: "No parent-role hardcoding in frontmatter/description/identity after stage 3; legacy body refs require active allowlist with schema, owner, trigger, due_stage."
+    applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-WRITE-01
+    owner: governance
+    statement: "Write roots are resolved per appointment/edge; unique capabilities writer per dispatching edge; mode two managers never write capabilities."
+    applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-DEPLOY-01
+    owner: governance
+    statement: "Deployment signability is fail-closed: missing/invalid/conflicting manifest -> ERROR and non-signable; top-level true requires all contexts true and capabilities met."
+    applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-CAP-03
+    owner: governance
+    statement: "capabilities.json is written only by the edge dispatch recorder (relay-transport for top-level and mode two; manager/orchestrator for their direct subordinates in mode one); instances never write their own capabilities."
+    applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-PROV-03
+    owner: off-chain-provenance
+    statement: "Provenance DB extraction uses anchor.origin=realUser plus message_id+sequence (turnId auxiliary), part.sequence text concatenation, session_input crosscheck, and slash-command prefix normalization."
+    applies_to: [swarm, xqc-swarm, expert-team]

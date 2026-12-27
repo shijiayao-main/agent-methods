@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "required": ["decision_id", "run_id", "source", "quote", "captured_by", "captured_at", "session_id", "message_id", "sequence"],
+  "properties": {
+    "decision_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "minLength": 1},
+    "source": {"type": "string", "enum": ["user_message", "user_file"]},
+    "quote": {"type": "string", "minLength": 1},
+    "captured_by": {"type": "string", "const": "relay-transport"},
+    "captured_at": {"type": "string", "minLength": 1},
+    "session_id": {"type": "string", "minLength": 1},
+    "message_id": {"type": "string", "minLength": 1},
+    "sequence": {"type": "integer", "minimum": 0},
+    "turn_id": {"type": ["string", "null"]},
+    "file_path": {"type": "string"},
+    "file_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "additionalProperties": true
+}

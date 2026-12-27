@@ -14,13 +14,13 @@
                           → spec-reviewer（方案门）→ 可选 test-designer / security-reviewer / tech-writer
 ```
 
-`expert-team` 入口只负责环境检查、任务适配、委派和结果转述；协议细节在 `agents/orchestrator.md` 与 12 位专家定义中。
+`expert-team` 入口只负责环境检查、任务适配、委派和结果转述；协议细节在 `agents/orchestrator.md` 与 12 位专家定义中。orchestrator 无通用文件写入权限，仅在 expert-team mode one 持有 `.governance/capabilities/<run_id>/` 的受限治理 Write；mode two 由主对话（relay-transport）记录 capabilities，调度台账仍由主对话落盘。
 
 ## 专家名册
 
 | 角色 | 职责 |
 |---|---|
-| `orchestrator` | 总指挥：任务分解、路由、派单、验收、最终汇总 |
+| `orchestrator` | 总指挥：任务分解、路由、派单、验收、最终汇总；mode one 仅可写 `.governance/capabilities/<run_id>/` 受限治理记录 |
 | `researcher` | 只读调查：代码定位、依赖梳理、环境与版本取证、技术调研 |
 | `analyst` | 需求定义：把模糊诉求收敛成可评审规格与可判定验收标准 |
 | `architect` | 方案设计：候选对比、权衡矩阵、接口/数据流、兼容迁移与风险；列出核心前提与反证条件 |
@@ -66,6 +66,6 @@
 
 ## 产物与依赖
 
-- 运行产物：`<任务根目录>/.expert-team/artifacts/`（建议业务仓库 `.gitignore` 忽略）。
+- 运行产物：`<任务根目录>/.expert-team/artifacts/` 与治理运行时 `.governance/`（建议业务仓库 `.gitignore` 忽略）；便携部署携带 `skills/swarm/tools/` 与 `skills/swarm/references/governance.model.yaml`，默认 deployment `signable: false`，缺失必需资产或 selftest 失败时不得宣称可签发。
 - 模型前提：agents 的 `model: sonnet` 是宿主别名，需映射到实际模型；`vision` 依赖的模型必须支持图像输入。
 - 无派单工具环境：入口仍可用（计划书降级），但需主对话按计划逐波代执行。

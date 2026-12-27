@@ -1,6 +1,6 @@
 ---
 name: anti-doc-ddos
-description: "Use before writing or rewriting any user-facing output — report, design doc, review, retrospective, summary, guide, plan, analysis, or substantive answer to the user. Conclusion first, layered progressive disclosure, clear headings, tables/diagrams for relationships, flows and data, details pushed to appendices, concise filler-free prose; never drops facts or evidence, only reorganizes, adds navigation, and tightens wording. Not for internal AI-generated process artifacts (agent-to-agent reports, task orders, ledgers, SUMMARY lines), code files, machine-parsed output, or raw logs. (触发词：文档可读性、去 DDoS、去 AI 腔、/anti-doc-ddos)"
+description: "Use before writing or rewriting any user-facing output — report, design doc, review, retrospective, summary, guide, plan, analysis, substantive answer. Conclusion first, layered progressive disclosure, clear headings, tables/diagrams, details in appendices, filler-free prose; never drops facts, only reorganizes, adds navigation, tightens wording. Not for internal artifacts (agent-to-agent reports, task orders, ledgers, SUMMARY), code, machine-parsed output, raw logs. (触发词：文档可读性、去 DDoS、去 AI 腔)"
 when_to_use: "Load whenever about to produce or rewrite content the user reads (files or chat) — reports, analyses, designs, reviews, summaries, guides, plans, or substantive answers. Never wait to be asked. Skip for internal agent/process artifacts (not user-facing), trivial replies, code files, machine output, raw logs."
 ---
 

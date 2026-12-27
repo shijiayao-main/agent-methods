@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "required": ["schema_version", "run_id", "generated_at", "tool_commands", "source_db_identity", "session_id", "message_id", "sequence", "quote_sha256", "query_digest", "output_sha256", "verified", "failure_code"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "run_id": {"type": "string", "minLength": 1},
+    "generated_at": {"type": "string"},
+    "tool_commands": {"type": "array", "items": {"type": "string"}},
+    "source_db_identity": {
+      "type": "object",
+      "required": ["adapter_id", "db_path_sha256", "schema_fingerprint_sha256"],
+      "properties": {
+        "adapter_id": {"type": "string"},
+        "db_path_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "schema_fingerprint_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "session_id": {"type": "string", "minLength": 1},
+    "message_id": {"type": "string", "minLength": 1},
+    "sequence": {"type": "integer", "minimum": 0},
+    "turn_id": {"type": ["string", "null"]},
+    "quote_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "query_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "output_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "verified": {"type": "boolean"},
+    "failure_code": {
+      "type": ["string", "null"],
+      "enum": [null, "DB_UNREADABLE", "MESSAGE_NOT_FOUND", "NOT_REAL_USER", "TURN_AMBIGUOUS", "PART_MISSING", "HASH_MISMATCH", "CROSSCHECK_MISMATCH", "PROTOCOL_ERROR"]
+    },
+    "extracted_quote": {"type": "string"}
+  },
+  "additionalProperties": true
+}

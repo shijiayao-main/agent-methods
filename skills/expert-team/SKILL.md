@@ -1,7 +1,13 @@
 ---
 name: expert-team
-description: "Single entry point for the multi-agent expert team. Invoke only via `/expert-team`; the model must not call it automatically and may only recommend it (when recommending, list each matched criterion). Recommend when any criterion holds: multi-file or multi-module engineering changes; a multi-stage investigate → design → implement → verify workflow; collaboration across coding, review, and verification; multi-specialty work spanning requirements analysis, design, spec review, test design, or documentation; or tasks with images that need the vision role. Not for: single-point edits, questions answerable by one lookup, or pure discussion (handled directly by the main model)."
+description: "Multi-agent expert team entry point. Recommend when any holds: multi-file/multi-module engineering change; investigate → design → implement → verify workflow; coding + review + verification collaboration; multi-specialty work (requirements, design, spec review, test design, docs); image tasks needing the vision role. Invoke only via `/expert-team`; the model must not call it automatically; recommend only with matched criteria. Not for: single-point edits, one-lookup questions, pure discussion."
 ---
+
+<!-- governance:begin context=expert-team -->
+context: expert-team
+entry: skills/expert-team/SKILL.md
+managed_scope_version: 1.0
+<!-- governance:end -->
 
 # Multi-Agent Expert Team Entry (expert-team)
 
@@ -68,7 +74,7 @@ During multi-agent runs, the user interface may show nothing for long stretches 
 ## 6. Three result-handling branches
 
 - **Final summary report** → present the key points (what was done / why / verification evidence / remaining risks / suggested next steps); don't paste long text verbatim; point the user to the artifact directory path to inspect original expert reports.
-- **"Scheduling plan"** → enter the **delegated-execution relay loop**. Iron rule: **you are only an executor; acceptance and next-step decisions always belong to orchestrator**. The plan header notes the scheduling ledger path (default `<task root>/expert_team_state.md`) — **orchestrator supplies ledger content, this conversation writes the file** and echoes the path in narration (orchestrator has no file-writing tool); on write failure follow the header's fallback protocol via text. Include the path in progress narration so the user can inspect authoritative state anytime.
+- **"Scheduling plan"** → enter the **delegated-execution relay loop**. Iron rule: **you are only an executor; acceptance and next-step decisions always belong to orchestrator**. The plan header notes the scheduling ledger path (default `<task root>/expert_team_state.md`) — **orchestrator supplies ledger content, this conversation writes the file** and echoes the path in narration (orchestrator has no general file-writing tool and only holds restricted governance Write for `.governance/capabilities/<run_id>/` in mode one); on write failure follow the header's fallback protocol via text. Include the path in progress narration so the user can inspect authoritative state anytime.
   1. Execute only the **current wave**: dispatch named experts one by one (parallel only when mutually independent) using the dispatch tool; pass the task order's five elements **verbatim, no rewriting, no merging**; narrate per §5 before dispatch/relay. When orchestrator has no execution tools, its wave acceptance is marked "relayed acceptance" (based on relayed material, not an independent rerun) — reserve a **verifier independent rerun** at wrap-up (with exit codes and full output), codifying what has emerged organically in practice.
   2. After each expert (or small batch) returns, send the result to `orchestrator` by name via SendMessage per the plan header's [relay protocol], then stop and wait for the next scheduling instruction — **never skip the relay and execute later items directly** (the only guarantee of a live "brain").
   3. Incoming instructions can only be: next order (continue loop) / rework (forward to the original expert) / BLOCKED (forward to the user) / final report (present to the user, loop ends).

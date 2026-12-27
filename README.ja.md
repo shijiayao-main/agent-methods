@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | **日本語**
 
-Claude Code / ZCode 向けのマルチエージェント協働およびドキュメント出力メソッド集です。8 つの skill と 17 の agent を含みます。
+Claude Code / ZCode 向けのマルチエージェント協働およびドキュメント出力メソッド集です。9 つの skill と 17 の agent を含みます。
 
 | Skill | 役割 | トリガー | 詳細 |
 |---|---|---|---|
@@ -14,8 +14,9 @@ Claude Code / ZCode 向けのマルチエージェント協働およびドキュ
 | `anti-doc-ddos` | ユーザー向け出力の規範：構造の階層化 + 簡潔で無駄のない表現（AI の中間工程ドキュメントは対象外） | ユーザー向けドキュメント／回答の起稿時に自動ロード（明示実行も可） | [docs/anti-doc-ddos.md](docs/anti-doc-ddos.md) |
 | `skill-creator` | skill の作成・改善・ベンチマーク（英語優先の執筆規約と出力言語ルールを内蔵） | skill の作成／編集／最適化時 | `skills/skill-creator/SKILL.md` |
 | `commit-fusion` | 時間減衰型 git 履歴融合：古いコミットほど日／週／月／四半期／年単位で粗く統合、内容はバイト検証、タイムスタンプはバケット期間の起点に正規化 | `/commit-fusion` を明示的に実行 | `skills/commit-fusion/SKILL.md` |
+| `expert-team-cleanup` | expert-team の期限切れ成果物をアーカイブ：各タスクルートの `.expert-team/artifacts/` を走査し、非アクティブなタスクの 7 日超レポートを `.expert-team/archive/` へ移動、二次整理可能な旧バッチを報告 | `/expert-team-cleanup` を明示的に実行 | `skills/expert-team-cleanup/SKILL.md` |
 
-最初の 5 つはマルチエージェント協働の入口で、明示的に起動したときだけ動作します。`anti-doc-ddos` は横断的な執筆規範で、ユーザー向けの出力——レポート・設計書・レビュー・振り返り・まとめ・ガイド・実質的な回答——を生成する際に自動的に有効になり、**AI が生成する中間工程ドキュメント**（agent 間レポート、task order、台帳、`SUMMARY:` 行、証跡テーブル）は対象外です。どの入口も置き換えません。`skill-creator` と `commit-fusion` は独立ツールで、同じく明示実行のみです。
+最初の 5 つはマルチエージェント協働の入口で、明示的に起動したときだけ動作します。`anti-doc-ddos` は横断的な執筆規範で、ユーザー向けの出力——レポート・設計書・レビュー・振り返り・まとめ・ガイド・実質的な回答——を生成する際に自動的に有効になり、**AI が生成する中間工程ドキュメント**（agent 間レポート、task order、台帳、`SUMMARY:` 行、証跡テーブル）は対象外です。どの入口も置き換えません。`skill-creator`、`commit-fusion` と `expert-team-cleanup` は独立ツールで、同じく明示実行のみです。
 
 ## 構造の全体像
 
@@ -37,7 +38,7 @@ Claude Code / ZCode 向けのマルチエージェント協働およびドキュ
                    （AI の中間工程ドキュメントは対象外；swarm のユーザー向けレポートは user-writer が成文）
 ```
 
-協働入口は同じ agent ファイル群を共有し、違いは組織方法とガバナンスの強度だけです。`council` は終始読み取り専用で、agent ファイルではなく Workflow ツールを使います。`combo` は構造化 brief で 2 つのエンジンをつなぎ、新しい実行ルールを追加しません。swarm ファミリーの executive はタスクごとに組織パターン（standard / split acceptance / adversarial re-check / exploratory decomposition / mixed）を選択します——判定者と実行者の分離、特設構造は完了とともに解散。swarm の `user-writer` プレゼンテーションサービスは executive の事実 brief からユーザー向けのマイルストーン／最終レポートを成文します（事実不変、executive が署名、利用不可時は executive が自筆）。`anti-doc-ddos` はすべての入口にまたがって動作しますが、対象はユーザー向け出力に限ります。
+協働入口は同じ agent ファイル群を共有し、違いは組織方法とガバナンスの強度だけです。`swarm` パッケージは `skills/swarm/references/` と `skills/swarm/tools/` にポータブルなガバナンスモデル/ツールを同梱し、既定のデプロイマニフェストは必須資産と実行時能力の検証が済むまで fail-closed（`signable: false`）です。`council` は終始読み取り専用で、agent ファイルではなく Workflow ツールを使います。`combo` は構造化 brief で 2 つのエンジンをつなぎ、新しい実行ルールを追加しません。swarm ファミリーの executive はタスクごとに組織パターン（standard / split acceptance / adversarial re-check / exploratory decomposition / mixed）を選択します——判定者と実行者の分離、特設構造は完了とともに解散。swarm の `user-writer` プレゼンテーションサービスは executive の事実 brief からユーザー向けのマイルストーン／最終レポートを成文します（事実不変、executive が署名、利用不可時は executive が自筆）。`anti-doc-ddos` はすべての入口にまたがって動作しますが、対象はユーザー向け出力に限ります。
 
 ## 選び方
 
@@ -50,6 +51,7 @@ Claude Code / ZCode 向けのマルチエージェント協働およびドキュ
 | 対抗分析で方向を確定したうえで工程着地まで一気に | [`/combo`](docs/combo.md) |
 | レポート・設計書・レビュー・振り返り・まとめ・長文回答を書く／直す | [`anti-doc-ddos`](docs/anti-doc-ddos.md) を自動ロード、または `/anti-doc-ddos` を明示実行 |
 | 個人用シングルブランチリポジトリの commit 履歴が積み重なっており、統合・減衰圧縮したい | [`/commit-fusion`](skills/commit-fusion/SKILL.md) |
+| 完了済みタスクの `.expert-team/` 成果物が積み重なり、アーカイブ整理したい | [`/expert-team-cleanup`](skills/expert-team-cleanup/SKILL.md) |
 | 単発の小さな修正、一度の検索で答えられる質問、雑談 | メインモデルが直接処理 |
 
 ## リポジトリ構成
@@ -70,7 +72,10 @@ agent-methods/
 │   └── anti-doc-ddos.md
 ├── skills/
 │   ├── expert-team/SKILL.md
-│   ├── swarm/SKILL.md
+│   ├── swarm/
+│   │   ├── SKILL.md
+│   │   ├── references/{report-template.html, governance.model.yaml, deployment.yaml}
+│   │   └── tools/            # ポータブルなガバナンス検証器とスキーマ
 │   ├── xqc-swarm/SKILL.md
 │   ├── council/SKILL.md
 │   ├── combo/SKILL.md
@@ -78,7 +83,8 @@ agent-methods/
 │   │   ├── SKILL.md
 │   │   └── references/{TEMPLATES.md, WRITING_STYLE.md}
 │   ├── skill-creator/        # skill 執筆と評価ツールキット
-│   └── commit-fusion/        # 時間減衰 git 履歴融合（手動実行のみ）
+│   ├── commit-fusion/        # 時間減衰 git 履歴融合（手動実行のみ）
+│   └── expert-team-cleanup/  # expert-team 期限切れ成果物アーカイブ（手動実行のみ）
 └── agents/                   # 17 個：orchestrator + 12 名のエキスパート + 3 つの swarm 管理ロール + user-writer
 ```
 
@@ -91,7 +97,7 @@ cd /path/to/agent-methods
 ./install.sh
 ```
 
-既定では既存の `~/.claude`、`~/.zcode`、`~/.agents` を検出し、8 つの skill と 17 の agent をシンボリックリンクします（いずれもなければ `~/.claude` を使用）。同名の項目が既にあれば `*.bak-<timestamp>` としてバックアップします。該当セッションを再起動すると有効になります。
+既定では既存の `~/.claude`、`~/.zcode`、`~/.agents` を検出し、9 つの skill と 17 の agent をシンボリックリンクします（いずれもなければ `~/.claude` を使用）。同名の項目が既にあれば `*.bak-<timestamp>` としてバックアップします。該当セッションを再起動すると有効になります。
 
 よく使うオプション：
 
@@ -105,7 +111,7 @@ cd /path/to/agent-methods
 デプロイ先：
 
 ```text
-~/.claude/skills/{swarm,xqc-swarm,expert-team,council,combo,anti-doc-ddos,skill-creator,commit-fusion}/SKILL.md
+~/.claude/skills/{swarm,xqc-swarm,expert-team,council,combo,anti-doc-ddos,skill-creator,commit-fusion,expert-team-cleanup}/SKILL.md
 ~/.claude/agents/{orchestrator,researcher,...,arbiter,swarm-lead,user-writer}.md
 （~/.zcode、~/.agents も同じ構造）
 ```
@@ -124,17 +130,18 @@ cd /path/to/agent-methods
 ```gitignore
 .expert-team/
 .swarm/
+.governance/
 ```
 
 | 入口 | 成果物の場所 |
 |---|---|
 | `expert-team` | `.expert-team/artifacts/<stage>-<expert>-<subtask>.md` |
-| `swarm` / `xqc-swarm` | `.swarm/charter.md`、`.swarm/state.md`、`.swarm/artifacts/...`（`EXEC_REPORT.md`、`DIRECTOR_REPORT.md`、`LEAD_REPORT.md` を含む） |
+| `swarm` / `xqc-swarm` | `.swarm/charter.md`、`.swarm/state.md`、`.swarm/artifacts/...`（自己完結 HTML レポート + `.md` ミラー、例：`EXEC_REPORT.html`/`.md`、`DIRECTOR_REPORT.md`、`LEAD_REPORT.md`）、ガバナンス実行時 `.governance/` |
 | `council` | ファイル書き込みなし（読み取り専用）。成果物は会話で提示する分析裁定 |
 | `combo` | タスクルートの `combo_brief.md`（議会セグメントの裁定）+ 着地セグメントの `.expert-team/artifacts/...` |
 | `anti-doc-ddos` | 管理成果物なし。明示的なレビュー／改写時のみ新規ファイルを生成（既定 `<name>_clean.<ext>`、元ファイルは上書きしない） |
 
-すべてのエキスパートレポートは再開と検収のため先頭に統一のサマリー行を持ちます。管理ロールは管理成果物だけを書き、実際のコード変更は `coder` などの実行ロールがタスク票に従って行います。`anti-doc-ddos` の自動ロードはホストが description で skill をトリガーする仕組みに依存します。自動ロードされない場合は `/anti-doc-ddos` を明示実行してください。対象はユーザー向け出力に限り、AI の中間工程ドキュメント（agent 間レポート、task order、台帳、`SUMMARY:` 行、証跡テーブル）はプロトコル形式を保ち、対象外です。
+すべてのエキスパートレポートは再開と検収のため先頭に統一のサマリー行を持ちます。管理ロールは管理成果物だけを書き、`orchestrator` は expert-team mode one に限り `.governance/capabilities/<run_id>/` への制限付きガバナンス Write を持ち（mode two は relay-transport が記録）、`user-writer` は `.swarm/artifacts/executive/` 配下のユーザー向けレポート HTML/MD だけを書きます。実際のコード変更は `coder` などの実行ロールがタスク票に従って行います。`anti-doc-ddos` の自動ロードはホストが description で skill をトリガーする仕組みに依存します。自動ロードされない場合は `/anti-doc-ddos` を明示実行してください。対象はユーザー向け出力に限り、AI の中間工程ドキュメント（agent 間レポート、task order、台帳、`SUMMARY:` 行、証跡テーブル）はプロトコル形式を保ち、対象外です。
 
 ## さらに詳しく
 

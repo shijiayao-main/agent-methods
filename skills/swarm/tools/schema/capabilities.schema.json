@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "required": ["run_id", "handle", "role", "host", "mode", "declared_tools", "observed_tools", "source", "timestamp"],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1},
+    "handle": {"type": "string", "minLength": 1},
+    "role": {"type": "string", "minLength": 1},
+    "host": {"type": "string"},
+    "mode": {"type": "string", "enum": ["one", "two"]},
+    "declared_tools": {"type": "array", "items": {"type": "string"}},
+    "observed_tools": {"type": "array", "items": {"type": "string"}},
+    "source": {"type": "string", "enum": ["tools_header", "hook", "metadata", "relay"]},
+    "timestamp": {"type": "string"},
+    "notes": {"type": "string"}
+  },
+  "additionalProperties": true
+}

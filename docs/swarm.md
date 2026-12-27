@@ -15,7 +15,7 @@
                       └─ worker 蜂群（12 位专家 agent）
 ```
 
-三个管理角色只写 `.swarm/` 管理产物；实际业务代码只由 worker 层的 `coder` 等按任务单修改。`user-writer` 是呈现服务（不是管理层）：executive 在节点处一次性派单，不占 span、不进返工/除名记录；它只读、不决策、不写文件，产出只是用户可读的报告文本。
+三个管理角色只写 `.swarm/` 管理产物（orchestrator 在 expert-team mode one 另有 `.governance/capabilities/<run_id>/` 受限治理 Write）；实际业务代码只由 worker 层的 `coder` 等按任务单修改。`user-writer` 是呈现服务（不是管理层）：executive 在节点处一次性派单，不占 span、不进返工/除名记录；它不决策，只把事实 brief 写成 `.swarm/artifacts/executive/` 下的自包含 HTML dashboard 与 `.md` 镜像（事实不变，越界不写其他文件）。
 
 **文档受众边界**：`anti-doc-ddos` 只作用于用户可读输出（`user-writer` 成文的节点/最终报告、交付给用户的文档、主对话自己的用户可见消息）；内部过程文档（`.swarm/charter.md`、`.swarm/state.md`、task order、`DIRECTOR_REPORT.md`/`LEAD_REPORT.md`、worker 报告、`SUMMARY:` 行、证据/义务表格）是 agent-facing 协议件，保持固定结构、不做可读性重排。
 
@@ -54,7 +54,7 @@
 - 仅显式触发；模型认为适合时只会建议，不会自动启动。
 - 任务根目录默认取用户指定路径 > 项目路径 > 当前工作目录；有 `.swarm/state.md` 时自动按续跑处理，已完成验收的部分不重派。
 - **过程静默**：中间派单/回传不向用户播报；只在开工、初步调研后的效果汇报（outcome forecast）、波次验收、终审等大节点原样呈现 executive 汇报。随时说 **停止蜂群** 可中止派发。
-- **效果汇报（outcome forecast）**：kickoff 后先做轻量 preliminary research/feasibility；executive 按「能做到什么效果 / 调研发现（含证据类型）/ 做不到或部分能做到 / 选项与代价（预估值标注）/ 风险假设与反证 / 投资人 ask」成稿，`user-writer` 成文、executive 签名、主对话原样呈现，落盘 `.swarm/artifacts/executive/OUTCOME_FORECAST.md`。报告返回前不派主执行波次；改变可达效果/范围/成本或给出选项时等用户决策；仅确认宪章方案则注明「无需决策，继续」。
+- **效果汇报（outcome forecast）**：kickoff 后先做轻量 preliminary research/feasibility；executive 按「能做到什么效果 / 调研发现（含证据类型）/ 做不到或部分能做到 / 选项与代价（预估值标注）/ 风险假设与反证 / 投资人 ask」成稿，`user-writer` 成文、executive 签名、主对话原样呈现，落盘 `.swarm/artifacts/executive/OUTCOME_FORECAST.html`（`.md` 镜像；HTML 权威）。报告返回前不派主执行波次；改变可达效果/范围/成本或给出选项时等用户决策；仅确认宪章方案则注明「无需决策，继续」。
 - **最终报告**必须包含：结论、交付物、各领域结果、验证与评审证据、被驳回与返工记录、剩余风险与未验证项、下一步，以及**成功 agent 数**与**运行统计**（模型请求数、输入/输出 token、reasoning token、缓存命中及占比、未缓存输入、总 token、工具调用次数、时间跨度、按角色分表；不可得记 `N/A`）。缺任一项时主对话会要求 executive 补报。
 
 ## 治理机制
@@ -77,16 +77,17 @@
 | 产物 | 路径 |
 |---|---|
 | 任务宪章 / 调度台账 | `.swarm/charter.md`、`.swarm/state.md` |
-| 初步调研效果汇报 | `.swarm/artifacts/executive/OUTCOME_FORECAST.md` |
-| executive 最终报告 | `.swarm/artifacts/executive/EXEC_REPORT.md` |
+| 初步调研效果汇报 | `.swarm/artifacts/executive/OUTCOME_FORECAST.html`（`.md` 镜像） |
+| executive 最终报告 | `.swarm/artifacts/executive/EXEC_REPORT.html`（`.md` 镜像） |
 | director 报告 | `.swarm/artifacts/<领域>/DIRECTOR_REPORT.md` |
 | lead 报告 | `.swarm/artifacts/<领域>/<方向>/LEAD_REPORT.md` |
 | worker 报告 | `.expert-team/artifacts/<阶段号>-<专家>-<子任务号>.md` |
 
-面向用户汇报与产物路径使用英文注册名/代号（executive / director / lead / user-writer / worker）；领域和方向目录可用中文技术名。实例花名（`<注册角色>-<昵称>`）是实例身份、不是角色名，报告/表格按花名归并。建议业务仓库 `.gitignore` 忽略 `.swarm/` 与 `.expert-team/`。
+面向用户汇报与产物路径使用英文注册名/代号（executive / director / lead / user-writer / worker）；领域和方向目录可用中文技术名。实例花名（`<注册角色>-<昵称>`）是实例身份、不是角色名，报告/表格按花名归并。面向用户报告默认使用自包含 HTML dashboard（inline CSS/JS，无外链）与 `.md` 镜像；模板见 `skills/swarm/references/report-template.html`。建议业务仓库 `.gitignore` 忽略 `.swarm/`、`.expert-team/` 与 `.governance/`。
 
 ## 前提与边界
 
-- 需要部署三份 `swarm-*.md` 与 12 位专家 agent；缺失时入口明确报错并终止，不会模拟执行。`user-writer` 可选：未部署或派单失败时 executive 自行撰写用户报告，不阻塞交付。
+- 需要部署三份 `swarm-*.md` 与 12 位专家 agent，并携带 `skills/swarm/references/`（report 模板、governance 模型与 portable deployment 清单）及 `skills/swarm/tools/`；缺失时入口明确报错并终止，不会模拟执行。`user-writer` 可选：未部署或派单失败时 executive 自行撰写用户报告，不阻塞交付。
+- 便携部署清单 `skills/swarm/references/deployment.yaml` 默认 `signable: false`（fail-closed）；只有 required assets 齐全、selftest/validate 通过且上下文能力声明满足后才可声明可签发。
 - agents 的 `model: sonnet` 需宿主映射到实际模型；`vision` 要求映射模型支持图像输入。
 - 多层级组织比单模型直接回答更耗 token 与时间；简单/单任务请直接用主模型或 `/expert-team`。更重评审与更大规模用 `/xqc-swarm`。

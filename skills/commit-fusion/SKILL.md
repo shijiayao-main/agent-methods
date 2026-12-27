@@ -1,6 +1,6 @@
 ---
 name: commit-fusion
-description: "Time-decayed git history fusion for single-branch personal repositories: rewrites commit history so commits merge into progressively coarser time buckets as they age (per-day, per-week, per-month, per-quarter, per-year; newest commits untouched), shrinking the repository and keeping the log readable, with content guaranteed byte-identical by git tree-hash verification at every step; all rebuilt commits are re-timestamped to their bucket's start at 00:00 (period-aligned midnight — masks the user's commit-time habits while keeping the decay structure visible in dates). Invoke only via `/commit-fusion`; the model must not call it automatically and may only recommend it to the user. Use when the user explicitly asks to fuse, squash, decay-compress, or clean up accumulated commit history. Not for: multi-branch repositories (refuses to run), repositories with tags (refuses until retagged), or shared/team repositories where published history must not be rewritten."
+description: "Time-decayed git history fusion for single-branch personal repos: commits merge into coarser buckets as they age (day→week→month→quarter→year; newest untouched), tree-hash verified byte-identical, re-timestamped to bucket start 00:00. Invoke only via `/commit-fusion`; the model must not call it automatically. Use when the user asks to fuse, squash, decay-compress, or clean up commit history. Not for: multi-branch repos, repos with tags, or shared/team repos."
 ---
 
 # Commit Fusion (time-decayed history compression)

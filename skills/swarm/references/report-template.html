@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-report-kind="{{REPORT_KIND}}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{REPORT_TITLE}}</title>
+<!--
+  GUIDE: no external URLs — 自包含 HTML 模板：仅内联 CSS/JS；禁止外链、CDN、远程字体/图片。
+  - 所有 {{...}} 槽位必须全部替换，禁止残留占位文本。
+  - 所有数字/指标（KPI、汇总、management share、plan-vs-actual、成本表）必须来自 executive brief
+    或 brief 指定的引用 artifact；user-writer 不得自行计算/聚合/换算。
+  - 估计值保留 `estimate` 标注；缺必填字段 → 返回 BLOCKED。
+  - 按报告类型的最小强制区块（运行时只输出适用区块；不适用区块整段删除并同步删除导航链接，禁止空节）：
+      kickoff / outcome-forecast: #conclusion #expected #risks #next（精简预期页）
+      wave-acceptance: #conclusion #wave-acceptance #evidence #risks #next（最小子集）
+      final: #conclusion #organization #deliverables #obligations #evidence #risks #cost #corrections #next（全量）
+  - `{{PLAN_VS_ACTUAL}}` 在估计与实测不可比时写「不可比并说明原因」，不硬算百分比。
+-->
+<style>
+  :root{
+    color-scheme: dark light;
+    --bg:#080d1a; --panel:#101829; --panel-2:#0d1424; --line:#22314f;
+    --text:#e6edf7; --muted:#8ea3c4; --accent:#38bdf8;
+    --green:#34d399; --amber:#fbbf24; --red:#f87171; --radius:14px;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f5f7fb; --panel:#ffffff; --panel-2:#eef2f8; --line:#d8e0ec;
+      --text:#142033; --muted:#5a6b84; --accent:#0369a1;
+      --green:#047857; --amber:#b45309; --red:#b91c1c;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  }
+  a{color:var(--accent)}
+  .layout{display:flex; min-height:100vh}
+  aside{
+    width:210px; flex:0 0 210px; position:sticky; top:0; height:100vh; overflow:auto;
+    padding:20px 14px; border-right:1px solid var(--line); background:var(--panel-2);
+  }
+  .logo{margin-bottom:14px; font-size:13px; font-weight:700; line-height:1.4; word-break:break-word}
+  nav{display:flex; flex-direction:column; gap:2px}
+  nav a{display:block; padding:7px 10px; border:1px solid transparent; border-radius:8px; color:var(--muted); text-decoration:none; font-size:13px}
+  nav a:hover, nav a.active{color:var(--text); background:var(--panel); border-color:var(--line)}
+  main{flex:1; min-width:0; max-width:1480px; padding:24px 32px 48px}
+  .page-head{margin-bottom:18px}
+  .kind-badge{
+    display:inline-block; margin:0 0 8px; padding:2px 10px; border:1px solid var(--line);
+    border-radius:999px; background:var(--panel); color:var(--muted); font-size:12px;
+  }
+  h1{margin:0 0 8px; font-size:24px; line-height:1.3}
+  h2{margin:0 0 12px; font-size:17px}
+  h3{margin:0 0 6px; color:var(--muted); font-size:14px}
+  .one-line{margin:0 0 8px; font-size:16px; font-weight:600}
+  .run-meta{color:var(--muted); font-size:12px}
+  .card{
+    margin-bottom:16px; padding:16px 18px; background:var(--panel);
+    border:1px solid var(--line); border-radius:var(--radius);
+  }
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px}
+  .block{background:var(--panel-2); border:1px solid var(--line); border-radius:10px; padding:12px}
+  .kpi-row{display:flex; flex-wrap:wrap; gap:12px; margin:12px 0}
+  .kpi{flex:1 1 180px; background:var(--panel-2); border:1px solid var(--line); border-radius:10px; padding:12px}
+  .kpi .value{font-size:22px; font-weight:700}
+  .kpi .label{color:var(--muted); font-size:12px}
+  table{width:100%; border-collapse:collapse; font-size:13px}
+  th, td{padding:7px 9px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; word-break:break-word}
+  th{color:var(--muted); font-weight:600; background:var(--panel-2)}
+  .table-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  code, pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  code{background:var(--panel-2); border:1px solid var(--line); border-radius:4px; padding:1px 4px; font-size:12px}
+  pre{overflow-x:auto; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:12px}
+  ul, ol{padding-left:20px}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  @media (max-width: 860px){
+    .layout{display:block}
+    aside{
+      position:static; width:auto; height:auto; padding:12px;
+      border-right:0; border-bottom:1px solid var(--line);
+    }
+    nav{flex-direction:row; overflow-x:auto; gap:6px; padding-bottom:2px}
+    nav a{white-space:nowrap}
+    main{padding:16px 14px 32px}
+    h1{font-size:20px}
+    .card{padding:14px}
+  }
+  @media print{
+    :root{--bg:#fff; --panel:#fff; --panel-2:#fff; --line:#999; --text:#000; --muted:#444; --accent:#000}
+    aside, nav{display:none}
+    .layout{display:block}
+    body{background:#fff; color:#000}
+    main{padding:0; max-width:none}
+    .card, .block, .kpi{border-color:#999; break-inside:avoid}
+    a{color:#000; text-decoration:none}
+    .table-wrap{overflow:visible}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="logo">{{REPORT_TITLE}}</div>
+    <nav>
+      <a href="#conclusion">结论</a>
+      <a href="#expected" data-kind="kickoff outcome-forecast">执行预期</a>
+      <a href="#wave-acceptance" data-kind="wave-acceptance">波次验收</a>
+      <a href="#organization" data-kind="final">组织与 span</a>
+      <a href="#deliverables" data-kind="final">交付与验收</a>
+      <a href="#obligations" data-kind="final">验收义务台账</a>
+      <a href="#evidence" data-kind="wave-acceptance final">证据与门禁日志</a>
+      <a href="#cost" data-kind="final">成本与运行统计</a>
+      <a href="#corrections" data-kind="final">纠正与返工记录</a>
+      <a href="#risks">风险</a>
+      <a href="#next">下一步</a>
+    </nav>
+  </aside>
+  <main>
+    <header class="page-head">
+      <p class="kind-badge" data-kind="{{REPORT_KIND}}">{{REPORT_KIND}}</p>
+      <h1>{{REPORT_TITLE}}</h1>
+      <p class="one-line">{{ONE_LINE_CONCLUSION}}</p>
+      <div class="run-meta">{{RUN_META}}</div>
+    </header>
+
+    <section id="conclusion" class="card">
+      <h2>结论</h2>
+      {{CONCLUSION}}
+    </section>
+
+    <!-- data-kind="kickoff" / data-kind="outcome-forecast"：仅这两类输出本区块；其余类型整段删除（并删除导航链接） -->
+    <section id="expected" class="card" data-kind="kickoff outcome-forecast">
+      <h2>执行预期</h2>
+      <div class="grid">
+        <div class="block"><h3>目标</h3>{{GOAL}}</div>
+        <div class="block"><h3>组织与 span</h3>{{ORG_PLAN}}</div>
+        <div class="block"><h3>波次与接力</h3>{{WAVE_PLAN}}</div>
+        <div class="block"><h3>交付与验收</h3>{{DELIVERABLES_ACCEPTANCE}}</div>
+        <div class="block"><h3>预计规模与成本（estimate）</h3>{{ESTIMATED_SCALE_COST}}</div>
+        <div class="block"><h3>成功标准</h3>{{SUCCESS_CRITERIA}}</div>
+      </div>
+    </section>
+
+    <!-- data-kind="wave-acceptance"：仅波次验收输出本区块 -->
+    <section id="wave-acceptance" class="card" data-kind="wave-acceptance">
+      <h2>波次验收</h2>
+      {{WAVE_VERDICT}}
+    </section>
+    <section id="evidence" class="card" data-kind="wave-acceptance final">
+      <h2>证据与门禁日志</h2>
+      {{EVIDENCE_LIST}}
+    </section>
+
+    <!-- data-kind="final"：仅最终报告输出以下全量区块 -->
+    <section id="organization" class="card" data-kind="final">
+      <h2>组织与 span</h2>
+      {{ORG_TABLE}}
+    </section>
+    <section id="deliverables" class="card" data-kind="final">
+      <h2>交付与验收</h2>
+      {{DELIVERABLES_TABLE}}
+    </section>
+    <section id="obligations" class="card" data-kind="final">
+      <h2>验收义务台账</h2>
+      {{OBLIGATIONS_TABLE}}
+    </section>
+    <section id="cost" class="card" data-kind="final">
+      <h2>成本与运行统计</h2>
+      {{COST_SECTION}}
+      <div class="kpi-row">{{MANAGEMENT_SHARE}}</div>
+      <div class="block">{{PLAN_VS_ACTUAL}}</div>
+    </section>
+    <section id="corrections" class="card" data-kind="final">
+      <h2>纠正与返工记录</h2>
+      {{CORRECTIONS_TABLE}}
+    </section>
+
+    <section id="risks" class="card">
+      <h2>风险与未验证项</h2>
+      {{RISKS}}
+    </section>
+    <section id="next" class="card">
+      <h2>下一步</h2>
+      {{NEXT_STEPS}}
+    </section>
+  </main>
+</div>
+<script>
+/* 原生内联增强：仅做导航高亮；无网络请求、无外部依赖；JS 禁用时正文仍完整可读。 */
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav a[href^="#"]'));
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      links.forEach(function (a) { a.classList.remove('active'); });
+      var active = map[entry.target.id];
+      if (active) active.classList.add('active');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  Object.keys(map).forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) observer.observe(el);
+  });
+})();
+</script>
+</body>
+</html>

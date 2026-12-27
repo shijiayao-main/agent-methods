@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "required": ["run_id", "auditor_handle", "verdict", "findings", "generated_at"],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1},
+    "auditor_handle": {"type": "string", "minLength": 1},
+    "verdict": {"type": "string", "enum": ["PASS", "REWORK", "BLOCKED"]},
+    "findings": {"type": "array", "items": {"type": "object"}},
+    "validation_result_path": {"type": "string"},
+    "validation_result_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "generated_at": {"type": "string"}
+  },
+  "additionalProperties": true
+}

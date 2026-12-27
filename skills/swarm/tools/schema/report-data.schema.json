@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "required": ["run_id", "conclusions", "deliverables", "metrics"],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1},
+    "conclusions": {"type": "array", "items": {"type": "string"}},
+    "deliverables": {"type": "array", "items": {"type": "string"}},
+    "metrics": {"type": "object"},
+    "obligations_refs": {"type": "array", "items": {"type": "string"}},
+    "provenance_refs": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": true
+}

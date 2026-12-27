@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "required": ["id", "date", "summary", "behavior_evidence", "retires", "rule_diff"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "date": {"type": "string"},
+    "summary": {"type": "string", "minLength": 1},
+    "behavior_evidence": {"type": "string"},
+    "retires": {"type": "array", "items": {"type": "string"}},
+    "rule_diff": {"type": "array", "items": {"type": "string"}},
+    "known_limits": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": true
+}

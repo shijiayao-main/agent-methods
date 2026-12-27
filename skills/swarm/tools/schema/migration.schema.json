@@ -1,0 +1,41 @@
+{
+  "type": "object",
+  "required": ["current_stage", "files", "legacy_parent_refs"],
+  "properties": {
+    "current_stage": {"type": "integer", "minimum": 0},
+    "files": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": {"type": "string", "enum": ["pending", "in_progress", "complete"]},
+          "owner": {"type": "string"},
+          "notes": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "legacy_parent_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "anchor_text", "anchor_sha256", "owner_role", "migration_trigger", "due_stage", "classification", "status"],
+        "properties": {
+          "file": {"type": "string", "minLength": 1},
+          "anchor_text": {"type": "string", "minLength": 1},
+          "anchor_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "owner_role": {"type": "string", "minLength": 1},
+          "migration_trigger": {"type": "string", "minLength": 1},
+          "due_stage": {"type": "integer", "minimum": 0},
+          "classification": {"type": "string", "enum": ["informational", "normative"]},
+          "status": {"type": "string", "enum": ["active", "retired"]},
+          "retired_stage": {"type": "integer", "minimum": 0},
+          "source_line_hint": {"type": "integer", "minimum": 1}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": true
+}

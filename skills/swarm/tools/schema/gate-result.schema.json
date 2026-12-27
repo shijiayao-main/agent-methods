@@ -1,0 +1,44 @@
+{
+  "type": "object",
+  "required": ["gate_id", "run_id", "gate_type", "subject_path", "verdict", "findings", "conditions"],
+  "properties": {
+    "gate_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "minLength": 1},
+    "gate_type": {"type": "string", "enum": ["requirements", "design", "code", "security", "verify", "review", "acceptance"]},
+    "subject_path": {"type": "string", "minLength": 1},
+    "verdict": {"type": "string", "enum": ["PASS", "REWORK", "BLOCKED"]},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "issue"],
+        "properties": {
+          "id": {"type": "string"},
+          "severity": {"type": "string", "enum": ["P0", "P1", "P2"]},
+          "issue": {"type": "string"}
+        }
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["condition_id", "source_gate", "requirement", "required_evidence_type", "responsible_party", "independent_closer", "status"],
+        "properties": {
+          "condition_id": {"type": "string", "minLength": 1},
+          "source_gate": {"type": "string", "minLength": 1},
+          "requirement": {"type": "string", "minLength": 1},
+          "required_evidence_type": {"type": "string", "minLength": 1},
+          "responsible_party": {"type": "string", "minLength": 1},
+          "independent_closer": {"type": "string", "minLength": 1},
+          "status": {"type": "string", "enum": ["open", "closed"]},
+          "closure_evidence_path": {"type": "string"},
+          "closure_verdict": {"type": "string", "enum": ["PASS", "REWORK", "BLOCKED"]}
+        },
+        "additionalProperties": true
+      }
+    },
+    "evidence_paths": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": true
+}
