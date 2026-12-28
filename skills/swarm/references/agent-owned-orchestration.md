@@ -18,40 +18,67 @@ Workflow templates are reusable starting points. The executive may select,
 combine, or replace them when task evidence calls for it. A fixed workflow must
 not take over routing, acceptance, rework, or escalation authority.
 
-Mode-two relay changes only how dispatches are transported. Executive judgment,
-lead ownership, independent acceptance, and final accountability remain with
-the same agent roles.
+## Manager-owned dispatch is mandatory
 
-## Reliable relay and transport continuation
+There is no main-conversation relay fallback. A manager that cannot call its
+own spawn/follow-up/message tools is not a manager for this run, except under
+the explicit single-level host transport relay protocol in
+`host-relay-transport.md`, where the root conversation is a mechanical carrier
+for manager-authored `RELAY_DISPATCH` / `RELAY_FOLLOWUP` directives and holds
+no management authority. Without an explicit `transport_mode: host_relay`
+declaration for a single-level host, the run must return
+`BLOCKED (category: manager_dispatch_unavailable)` before the first production
+wave; the main conversation may dispatch only the initial executive, never
+directors, leads, workers, or their reports.
 
-Mode two is runnable only when dispatch and return both work. Before the first
-production wave, the relay transport proves a round trip with an unpredictable
-nonce: the spawned logical instance must acknowledge the nonce, and when
-same-instance follow-up is the chosen transport, one follow-up round must echo a
-second nonce while preserving the logical instance's state.
+Before delegating, the executive and each appointed manager prove the current
+session's callable tool schemas and complete a nonce round trip. Prompt text
+that says "you can spawn sub-agents", a portable capability claim, or a call
+that returns `unsupported call` is not capability evidence. A missing schema is
+an unsupported host configuration, not permission to flatten the organization.
+The `host_relay` transport adapter is a narrow, declared exception: decisions,
+order authorship, acceptance, and rework remain with the manager; the root
+conversation only transports paths and `SUMMARY:` lines verbatim.
 
-A dropped, empty, or ambiguous payload is a transport failure, not a work
-quality failure. Retry the transport probe once, then stop addressing that
-session. Do not keep sending blind follow-ups and do not let the main
-conversation accept or re-route the work itself.
+Same-appointment transport continuation remains valid only when the owning
+manager performs it through its own native dispatch tools after a nonce or
+follow-up failure. The continuation keeps the same logical handle and records
+the ledger handover. It never moves dispatch authority or acceptance into the
+main conversation.
 
-If a fresh continuation is needed, the dispatcher records a `transport
-continuation` handover in the ledger and instantiates the same registered role
-with the same logical appointment handle. The continuation order carries only:
+## Stable appointments and reuse-first dispatch
 
-1. the ledger and artifact paths;
-2. the exact pending decision or task order;
-3. the previous transport-session outcome and the reason the prior session is
-   unreachable.
+A host launch primitive creates a transport session. It does not, by itself,
+create a new logical agent. A logical appointment is identified by one instance
+handle and keeps its management parent, responsibility boundary, and work
+history across transport sessions.
 
-The logical handle stays stable because responsibility, authorship boundary,
-and appointment have not changed. The ledger records a new transport session
-under that handle. A replacement caused by execution failure keeps the normal
-replacement rule: fresh handle plus a work handover record.
+The default way to send the next order, rework, review follow-up, or resume to
+an existing appointment is the host's callable follow-up/message facility on its
+current transport session. Finishing a turn is not retirement. A manager group
+is not expanded merely because a wave ended, a new artifact appeared, the
+context grew, a report needs small corrections, or another acceptance pass is
+required.
 
-This continuation path is a fallback for transport failure only. It does not
-authorize skip-level acceptance, merge producer and judge identities, or move
-the management decision into the main conversation.
+A new transport session may be created only for one of these recorded causes:
+
+1. `initial_appointment`: the logical handle does not exist yet;
+2. `transport_continuation`: the required nonce/follow-up probe proved the
+   current session unreachable; the same logical handle and ownership continue;
+3. `rotation`: the quality-replacement rule explicitly dismisses the old
+   instance; a fresh handle receives the handover;
+4. `new_capacity`: a genuinely new ownership boundary, independent judge
+   context, or parallel capacity cannot be served by an existing appointment.
+
+If managers cannot dispatch at all, the run stays blocked and produces no
+production worker sessions. A physical star centred on the main conversation
+is a failed capability preflight, not a valid management topology.
+
+Every ledger registry row records: logical handle, registered role,
+`reporting_parent`, current transport-session reference, all transport-session
+references, spawn reason, follow-up/order count, and status. Final reports
+separate unique logical appointments from transport sessions and show the
+reuse/continuation counts.
 
 ## Separate five concepts
 
@@ -129,9 +156,9 @@ worktree, or approval boundary, reduce the topology, or return BLOCKED with the
 missing capability. It must not present prompt-level compliance as structural
 enforcement.
 
-Capability gaps may change topology or transport. They never transfer the
-closed-loop decisions from the executive to the main conversation, a script, or
-an external workflow engine.
+Capability gaps may choose a smaller topology before production or return
+BLOCKED. They never transfer closed-loop decisions from the executive to the
+main conversation, a relay layer, a script, or an external workflow engine.
 
 The portable capability manifest declares which properties require a runtime
 probe; it does not store one machine's probe result. Record nonce, payload-loss,

@@ -35,6 +35,6 @@ council 的对抗价值建立在视角相互不可见（盲评防锚定）之上
 
 ## 边界
 
-- 需要已部署 council（依赖 Workflow 工具）与专家团（orchestrator + 12 位专家）；缺件时对应段按各自降级路径执行并明确告知，不模拟。
+- 需要已部署 council（依赖 Workflow 工具）与专家团（orchestrator + 12 位专家）；council 缺 Workflow 时按自身边界处理，expert-team 缺管理者嵌套派单能力时在 production 前返回 `manager_dispatch_unavailable`，两段都不模拟执行。
 - 议会段只读纪律只约束议会内 agent，不约束主对话存档 brief。
 - 任一段失败不影响另一段已完成产物（brief 与台账各自保留）；先评估任务是否真的需要两段，简单组合任务用单入口更省。

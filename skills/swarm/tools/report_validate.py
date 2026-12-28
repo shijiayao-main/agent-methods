@@ -44,6 +44,62 @@ def _resolve_path(root: Path, p: str) -> Path:
     return q if q.is_absolute() else (root / q)
 
 
+def validate_final_activity_views(html_text: str, facts: dict[str, Any] | None) -> list[str]:
+    issues: list[str] = []
+    if 'id="agent-topology"' not in html_text:
+        issues.append("missing #agent-topology section")
+    if 'id="agent-launch-order"' not in html_text:
+        issues.append("missing #agent-launch-order section")
+    node_count = len(re.findall(r"\bdata-agent-node(?:\s|=|>)", html_text))
+    edge_count = len(re.findall(r"\bdata-agent-edge(?:\s|=|>)", html_text))
+    launch_tags = re.findall(r"<[^>]*\bdata-agent-launch=\"[^\"]+\"[^>]*>", html_text)
+    if node_count < 2:
+        issues.append(f"agent topology needs at least 2 nodes, found {node_count}")
+    if edge_count < 1:
+        issues.append(f"agent topology needs at least 1 edge, found {edge_count}")
+    if len(launch_tags) < 1:
+        issues.append("agent launch timeline is empty")
+    launch_times: list[datetime] = []
+    for tag in launch_tags:
+        match = re.search(r'\bdata-launched-at="([^"]+)"', tag)
+        if match:
+            try:
+                launch_times.append(
+                    datetime.fromisoformat(match.group(1).replace("Z", "+00:00"))
+                )
+            except ValueError:
+                issues.append(f"invalid data-launched-at timestamp: {match.group(1)}")
+    if len(launch_times) != len(launch_tags):
+        issues.append("every launch row must expose data-launched-at")
+    elif launch_times != sorted(launch_times):
+        issues.append("agent launch rows are not in nondecreasing timestamp order")
+    if facts and facts.get("report_kind") == "final":
+        graph = facts.get("agent_graph") or {}
+        launches = facts.get("agent_launch_order") or []
+        expected_nodes = len(graph.get("nodes") or [])
+        expected_edges = len(graph.get("edges") or [])
+        if node_count != expected_nodes:
+            issues.append(f"HTML agent node count {node_count} != report data {expected_nodes}")
+        if edge_count != expected_edges:
+            issues.append(f"HTML agent edge count {edge_count} != report data {expected_edges}")
+        if len(launch_tags) != len(launches):
+            issues.append(f"HTML launch count {len(launch_tags)} != report data {len(launches)}")
+        reporting_edges = [
+            edge for edge in graph.get("edges") or [] if edge.get("kind") == "reporting"
+        ]
+        topology_status = graph.get("logical_topology_status")
+        if not reporting_edges and topology_status != "incomplete":
+            issues.append(
+                "logical reporting graph is absent; mark logical_topology_status "
+                "as incomplete and disclose the gap"
+            )
+        if topology_status == "incomplete" and not str(
+            graph.get("logical_topology_gap") or ""
+        ).strip():
+            issues.append("incomplete logical topology must include logical_topology_gap")
+    return issues
+
+
 def validate_report(root: Path, run_id: str, report_path: str, md_path: str | None = None,
                     facts_path: str | None = None, obligations_paths: list[str] | None = None,
                     gate_paths: list[str] | None = None, provenance_path: str | None = None,
@@ -56,11 +112,12 @@ def validate_report(root: Path, run_id: str, report_path: str, md_path: str | No
 
     # HTML
     rp = _resolve_path(root, report_path)
+    html_text: str | None = None
     if not rp.exists():
         add("report_html_exists", False, str(rp))
     else:
-        html = rp.read_text(encoding="utf-8", errors="replace")
-        issues = check_html_self_contained(html)
+        html_text = rp.read_text(encoding="utf-8", errors="replace")
+        issues = check_html_self_contained(html_text)
         add("report_html_self_contained", not issues, "; ".join(issues) if issues else "ok")
 
     # MD mirror
@@ -89,6 +146,21 @@ def validate_report(root: Path, run_id: str, report_path: str, md_path: str | No
                 add("report_facts_schema", not errs, "; ".join(errs) if errs else "ok")
             except Exception as exc:
                 add("report_facts_schema", False, f"parse error: {exc}")
+
+    # Final user-facing reports must visualize the measured agent activity.
+    is_final_report = rp.name.startswith("EXEC_REPORT") or (
+        isinstance(facts, dict) and facts.get("report_kind") == "final"
+    )
+    if is_final_report:
+        if html_text is None:
+            add("final_agent_activity_views", False, "report HTML missing")
+        else:
+            activity_issues = validate_final_activity_views(html_text, facts if isinstance(facts, dict) else None)
+            add(
+                "final_agent_activity_views",
+                not activity_issues,
+                "; ".join(activity_issues) if activity_issues else "ok",
+            )
 
     # obligations
     ob_paths = obligations_paths or []

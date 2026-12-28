@@ -38,7 +38,7 @@ Claude Code / ZCode 向けのマルチエージェント協働およびドキュ
                    （AI の中間工程ドキュメントは対象外；swarm のユーザー向けレポートは user-writer が成文）
 ```
 
-協働入口は同じ agent ファイル群を共有し、違いは組織方法とガバナンスの強度だけです。swarm は **agent 自己管理型の閉ループ**です。executive がチャーター、トポロジー、スケジュール、検収、再作業、エスカレーション、報告を所有し、ホストの派遣・ワークフロー機能はその決定を実行または強制するだけです。最小トポロジーは `lead-direct` で、director は本当に分離可能な 2 つ以上の作業単位がある場合にだけ存在します。`xqc-swarm` はレビュー強度と容量を変えますが、管理責任は変えません。携帯能力マニフェストは実行時に検証すべき宿主属性だけを宣言し、単回の nonce、payload 消失、continuation の観測は実行成果物に残します。mode two で到達不能になったセッションは、管理境界を越えず、同じ論理 appointment と handle で継続します。`council` は終始読み取り専用で、agent ファイルではなく Workflow ツールを使います。`combo` は構造化 brief で 2 つのエンジンをつなぎます。`anti-doc-ddos` はすべての入口にまたがりますが、対象はユーザー向け出力に限ります。
+協働入口は同じ agent ファイル群を共有し、違いは組織方法とガバナンスの強度だけです。swarm は **agent 自己管理型の閉ループ**です。executive がチャーター、トポロジー、スケジュール、検収、再作業、エスカレーション、報告を所有し、ホストの派遣・ワークフロー機能はその決定を実行または強制するだけです。最小トポロジーは `lead-direct` で、director は本当に分離可能な 2 つ以上の作業単位がある場合にだけ存在します。`xqc-swarm` はレビュー強度と容量を変えますが、管理責任は変えません。委譲する各 manager は本番開始前に、自身の呼び出し可能な spawn/follow-up/message ツールを確認し nonce 往復を証明する必要があります。できない場合は `BLOCKED (manager_dispatch_unavailable)` で停止します。論理 appointment は follow-up で再利用し、同じ handle の transport continuation は別に記録します。最終レポートは論理管理グラフを、実測した宿主 transport グラフと起動タイムラインから分けて表示します。`council` は終始読み取り専用で、agent ファイルではなく Workflow ツールを使います。`combo` は構造化 brief で 2 つのエンジンをつなぎます。`anti-doc-ddos` はすべての入口にまたがりますが、対象はユーザー向け出力に限ります。
 
 ## 選び方
 
@@ -74,7 +74,7 @@ agent-methods/
 │   ├── expert-team/SKILL.md
 │   ├── swarm/
 │   │   ├── SKILL.md
-│   │   ├── references/{agent-owned-orchestration.md, host-capabilities.json, report-template.html, governance.model.yaml, deployment.yaml}
+│   │   ├── references/{agent-owned-orchestration.md, agent-visualization.md, host-capabilities.json, host-relay-transport.md, report-template.html, governance.model.yaml, deployment.yaml}
 │   │   └── tools/            # ポータブルなガバナンス検証器とスキーマ
 │   ├── xqc-swarm/SKILL.md
 │   ├── council/SKILL.md
@@ -121,7 +121,7 @@ cd /path/to/agent-methods
 1. **モデルマッピング**：agent ファイル内の `model: sonnet` は別名であり、ホスト側で実際のモデルにマッピングする必要があります（Claude Code / ZCode のモデル設定で構成）。モデルを変えるときはデプロイ層のマッピングだけを変更すればよく、このリポジトリのファイルは触りません。
 2. **画像認識ロール**：`vision` はエキスパート団唯一の画像認識ロールです。マッピング先のモデルは画像入力に対応している必要があります。対応していない場合、画像を含むタスクは結果をでっち上げず、明示的にブロッカーを返します。
 
-ホストがネストされたディスパッチ（`Agent` または `Task` ツール）に対応していない場合、協働入口は「先に計画書を生成し、メイン会話がウェーブごとに代行実行する」モードに自動フォールバックします。検収と意思決定は依然としてオーケストレーターに属し、サブエージェントが実行中であるふりはしません。mode two では nonce で配達と follow-up の応答を先に検証し、セッションが継続メッセージを受け取れない場合は同じ論理 appointment と handle の transport continuation を記録します。所有階層を飛ばしてはいけません。`anti-doc-ddos` はモデル別名やディスパッチツールに依存しません。
+ホストが所有 manager に呼び出し可能なネスト派遣と follow-up を公開しない場合、協働入口は本番開始前に `BLOCKED (category: manager_dispatch_unavailable)` で停止します。メイン会話が派遣できるのは最初の orchestrator または executive だけで、階層を代行したり expert レポートを中継したりしません。manager は nonce で配達と同一 appointment の follow-up を先に証明します。transport session が後続メッセージを受け取れない場合、その manager が同じ論理 appointment と handle の continuation を記録します。メイン会話を中心とする平坦な transport star は能力ゲートの失敗であり、組織設計ではありません。ルート会話だけが `Agent`/`SendMessage` を持つシングルレベルホスト（例：ZCode）では、`skills/swarm/references/host-relay-transport.md` で定義された明示的な `transport_mode: host_relay` アダプターを使えます。manager は引き続き注文と受入を自ら書き、`RELAY_DISPATCH` / `RELAY_FOLLOWUP` 指令を出し、ルート会話は指令と成果物パス + `SUMMARY:` を機械的に中継するだけで管理権を持ちません。`anti-doc-ddos` はモデル別名やディスパッチツールに依存しません。
 
 ## 実行時に書き込まれるファイル
 
@@ -141,7 +141,7 @@ cd /path/to/agent-methods
 | `combo` | タスクルートの `combo_brief.md`（議会セグメントの裁定）+ 着地セグメントの `.expert-team/artifacts/...` |
 | `anti-doc-ddos` | 管理成果物なし。明示的なレビュー／改写時のみ新規ファイルを生成（既定 `<name>_clean.<ext>`、元ファイルは上書きしない） |
 
-すべてのエキスパートレポートは再開と検収のため先頭に統一のサマリー行を持ちます。管理ロールは管理成果物だけを書き、`orchestrator` は expert-team mode one に限り `.governance/capabilities/<run_id>/` への制限付きガバナンス Write を持ち（mode two は relay-transport が記録）、`user-writer` は `.swarm/artifacts/executive/` 配下のユーザー向けレポート HTML/MD だけを書きます。実際のコード変更は `coder` などの実行ロールがタスク票に従って行います。`anti-doc-ddos` の自動ロードはホストが description で skill をトリガーする仕組みに依存します。自動ロードされない場合は `/anti-doc-ddos` を明示実行してください。対象はユーザー向け出力に限り、AI の中間工程ドキュメント（agent 間レポート、task order、台帳、`SUMMARY:` 行、証跡テーブル）はプロトコル形式を保ち、対象外です。
+すべてのエキスパートレポートは再開と検収のため先頭に統一のサマリー行を持ちます。管理ロールは管理成果物だけを書き、`orchestrator` は `.expert-team/state/expert_team_state.md` と `.governance/capabilities/<run_id>/` の制限付きガバナンス記録を所有し、`user-writer` は `.swarm/artifacts/executive/` 配下のユーザー向けレポート HTML/MD だけを書きます。実際のコード変更は `coder` などの実行ロールがタスク票に従って行います。swarm と `xqc-swarm` の最終レポートには、台帳に基づく論理管理グラフ、別個の transport session 診断、起動時刻順のタイムラインも含まれます。`anti-doc-ddos` の自動ロードはホストが description で skill をトリガーする仕組みに依存します。自動ロードされない場合は `/anti-doc-ddos` を明示実行してください。対象はユーザー向け出力に限り、AI の中間工程ドキュメント（agent 間レポート、task order、台帳、`SUMMARY:` 行、証跡テーブル）はプロトコル形式を保ち、対象外です。
 
 ## さらに詳しく
 

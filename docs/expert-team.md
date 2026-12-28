@@ -14,7 +14,7 @@
                           → spec-reviewer（方案门）→ 可选 test-designer / security-reviewer / tech-writer
 ```
 
-`expert-team` 入口只负责环境检查、任务适配、委派和结果转述；协议细节在 `agents/orchestrator.md` 与 12 位专家定义中。orchestrator 无通用文件写入权限，仅在 expert-team mode one 持有 `.governance/capabilities/<run_id>/` 的受限治理 Write；mode two 由主对话（relay-transport）记录 capabilities，调度台账仍由主对话落盘。
+`expert-team` 入口只负责环境检查、任务适配、初始委派和结果呈现；协议细节在 `agents/orchestrator.md` 与 12 位专家定义中。主对话只派发 `orchestrator`，不派发单个专家、不代写台账、不转述专家结果。orchestrator 必须证明自己持有可调用的 spawn/follow-up/message 工具并完成 nonce 往返，否则在生产前返回 `BLOCKED (category: manager_dispatch_unavailable)`。它拥有 `.expert-team/state/expert_team_state.md` 调度台账和 `.governance/capabilities/<run_id>/` 受限治理记录。
 
 ## 专家名册
 
@@ -51,21 +51,20 @@
 
 - 仅显式触发，模型不会自动调用；命中适配判据时会先给出带规模和波次预估的建议行，等用户确认。
 - 任务描述可附路径、约束与验收期望；不明确时入口会先澄清再委派。
-- 运行期间主对话按阶段播报（派单/验收/累计计数）；随时可说 **停止专家团** 中止。
-- 想看完整过程面板时，可在终端运行 `claude` CLI（`/tasks`）。
+- 启动时主对话只提示已交给 orchestrator；随时可说 **停止专家团** 中止。专家级进度由 orchestrator 管理，主对话只呈现它实际返回的 milestone、最终结果或 BLOCKED，不编造不可观察的进度。
 
 ## 质量与协作机制
 
 - **强制门禁**：需求规格过 `spec-reviewer` 需求门、方案过方案门（含强制 premise audit：核心前提、证据状态、反证条件、逻辑矛盾检查；自相矛盾是 P0 而非边界说明；`P0 > 0` 返工）；代码改动后必接 `verifier` 取证与 `reviewer` 评审；涉及认证/权限/密钥/外部接口/依赖升级触发 `security-reviewer`；含图任务只派 `vision`；评审结论真冲突时派 `arbiter` 仲裁并按其建议裁决。
 - **证据校准与产品取舍升级**：只有真实输出回放（真实输入/模型输出/数据跑真实 pipeline）或用户 ground truth 才能支撑真实世界主张；合成样本、静态检查、单测、设计自洽、同模型/同上下文 review 只证明内部一致性（同源不是认识论独立）。改变用户可见行为/输出格式/失败语义/兼容性或接受限制的选项属结构性产品取舍，必须返回 `BLOCKED (category: needs user decision)` 交回用户，不默认选无需请示的选项。
 - **任务单自包含**：每张任务单含目标、范围边界、上下文、硬约束、可判定验收标准与产物路径六项，并带实例身份规则（自取花名 `<注册角色>-<昵称>`，报告头 `INSTANCE: <handle>`）；专家看不到主对话历史。
-- **产物落盘**：专家报告写到 `<任务根目录>/.expert-team/artifacts/<阶段号>-<专家>-<子任务号>.md`，首段 `SUMMARY:` + `INSTANCE:` 固定行，主对话以产物文件而非回传正文验收。
-- **熔断与阻断**：同一子任务返工不超过 2 次；模式二波次不超过 8；缺信息/需决策/环境不支持时返回结构化 `BLOCKED`，不猜测、不编造。
-- **双模式调度**：宿主支持嵌套派单时直接调度；不支持时退回「orchestrator 出计划书 + 主对话逐波代执行回传」，验收与裁决仍归 orchestrator，不会假装调度成功。
+- **产物落盘**：专家报告写到 `<任务根目录>/.expert-team/artifacts/<阶段号>-<专家>-<子任务号>.md`，首段 `SUMMARY:` + `INSTANCE:` 固定行；orchestrator 读取落盘产物验收并维护调度台账。
+- **熔断与阻断**：同一子任务返工不超过 2 次；累计派单上限 12、波次上限 8；缺信息、需用户决策或管理者缺少可调用派单能力时返回结构化 `BLOCKED`，不猜测、不编造。
+- **管理者自持派单**：主对话只派发 orchestrator；orchestrator 用自身可调用工具派发、follow-up、验收和返工。会话传输失联时保留同一逻辑 appointment 与 handle 续接，不把层级交给主对话代执行。
 - **上下文优化**：路径优先引用、独立小改动可合并派单、前序结论不重复调查；工具调用软预算只是收敛提醒，质量与验证完备优先。
 
 ## 产物与依赖
 
 - 运行产物：`<任务根目录>/.expert-team/artifacts/` 与治理运行时 `.governance/`（建议业务仓库 `.gitignore` 忽略）；便携部署携带 `skills/swarm/tools/` 与 `skills/swarm/references/governance.model.yaml`，默认 deployment `signable: false`，缺失必需资产或 selftest 失败时不得宣称可签发。
 - 模型前提：agents 的 `model: sonnet` 是宿主别名，需映射到实际模型；`vision` 依赖的模型必须支持图像输入。
-- 无派单工具环境：入口仍可用（计划书降级），但需主对话按计划逐波代执行。
+- 无管理者派单能力的环境：入口在创建生产工作前 fail closed，返回 `manager_dispatch_unavailable`；不会生成由主对话代执行的计划书。

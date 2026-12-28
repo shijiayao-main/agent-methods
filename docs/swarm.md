@@ -57,7 +57,7 @@
 - 任务根目录默认取用户指定路径 > 项目路径 > 当前工作目录；有 `.swarm/state.md` 时自动按续跑处理，已完成验收的部分不重派。
 - **过程静默**：中间派单/回传不向用户播报；只在开工、初步调研后的效果汇报（outcome forecast）、波次验收、终审等大节点原样呈现 executive 汇报。随时说 **停止蜂群** 可中止派发。
 - **效果汇报（outcome forecast）**：kickoff 后先做轻量 preliminary research/feasibility；executive 按「能做到什么效果 / 调研发现（含证据类型）/ 做不到或部分能做到 / 选项与代价（预估值标注）/ 风险假设与反证 / 投资人 ask」成稿，`user-writer` 成文、executive 签名、主对话原样呈现，落盘 `.swarm/artifacts/executive/OUTCOME_FORECAST.html`（`.md` 镜像；HTML 权威）。报告返回前不派主执行波次；改变可达效果/范围/成本或给出选项时等用户决策；仅确认宪章方案则注明「无需决策，继续」。
-- **最终报告**必须包含：结论、交付物、各领域结果、验证与评审证据、被驳回与返工记录、剩余风险与未验证项、下一步，以及**成功 agent 数**与**运行统计**（模型请求数、输入/输出 token、reasoning token、缓存命中及占比、未缓存输入、总 token、工具调用次数、时间跨度、按角色分表；不可得记 `N/A`）。缺任一项时主对话会要求 executive 补报。
+- **最终报告**必须包含：结论、交付物、各领域结果、验证与评审证据、被驳回与返工记录、**逻辑管理图与独立传输时间线**、剩余风险与未验证项、下一步，以及按唯一逻辑 handle 统计的**成功 agent 数**、传输会话复用/续接计数和**运行统计**（模型请求数、输入/输出 token、reasoning token、缓存命中及占比、未缓存输入、总 token、工具调用次数、时间跨度、按角色分表；不可得记 `N/A`）。缺任一项时主对话会要求 executive 补报。
 
 ## 治理机制
 
@@ -65,12 +65,12 @@
 - **治理策略卡**：开工时确定 `运行强度`、`规模档`、`预算口径`、`评审强度`、`决策升级阈值`、`风险披露程度`、`组织模式`，写入任务宪章 `<任务根目录>/.swarm/charter.md`；未指定时默认 `standard` 档，由 executive 按任务规模自判。决策升级阈值默认包含**结构性产品取舍**（改变用户可见行为/输出格式/失败语义/兼容性/接受限制的选项）。
 - **强制评审门禁**：需求规格过 `spec-reviewer` 需求门、技术方案过方案门（含强制 **Premise audit**：核心前提、证据状态、反证条件、逻辑矛盾检查；自相矛盾是 P0 而非边界说明）；代码改动后必接 `verifier` + `reviewer`；涉及认证/权限/密钥/外部接口/依赖升级由 `security-reviewer` 评审；含图任务由 `vision` 看图（唯一看图角色）。
 - **机械验收门**：下级报告首段固定 `SUMMARY:` + `INSTANCE:` 行；`P0 > 0` 必返工；`gaps > 0` 需处置；`verifier` 返回 `FAIL` 或 `NO_COMMANDS` 有明确分支；缺 `SUMMARY`/`INSTANCE` 判不通过；义务台账为 `Obligation | Evidence type | Evidence path | Checked by | Verdict`。验收看产物与证据，不看转述。
-- **方向判断与证据校准**：证据分层——只有真实输出回放（真实输入/模型输出/数据跑真实 pipeline，含误杀/漏放阈值）或用户 ground truth 能支撑真实世界主张；合成样本、静态检查、单测、设计自洽、同模型/同上下文 review（尤其模式二，只是程序独立非认识论独立）只证明内部一致性。真实数据/模型输出类交付物必须在宪章写真实输出回放义务，验收标准须含真实运行可测结果；拿不到则标 `unverified`。约束（fail-closed、不擅自改产品等）不是前提成立的证据。
+- **方向判断与证据校准**：证据分层——只有真实输出回放（真实输入/模型输出/数据跑真实 pipeline，含误杀/漏放阈值）或用户 ground truth 能支撑真实世界主张；合成样本、静态检查、单测、设计自洽、同模型/同上下文 review（只是程序独立，不是认识论独立）只证明内部一致性。真实数据/模型输出类交付物必须在宪章写真实输出回放义务，验收标准须含真实运行可测结果；拿不到则标 `unverified`。约束（fail-closed、不擅自改产品等）不是前提成立的证据。
 - **结构性产品取舍升级**：改变用户可见行为、输出/数据格式、失败语义（fail-closed/open、误杀/漏放取舍）、兼容性或接受限制的选项必须 `BLOCKED (category: needs user decision)` 交回用户，带选项/影响/代价/推荐；不默认选程序上最省事的 no-approval 选项。
 - **实例花名**：每个逻辑 appointment 自取 `<注册角色>-<昵称>`（昵称取自用户输入语言的名著/影视特色角色，不取普通人名或演员名）；报告头写 `INSTANCE: <handle>`，账本 instance registry 登记唯一性；返工/续跑沿用同花名。因传输层丢 payload 而创建 fresh session 时，只要职责、作者身份和验收边界未变，就用同一 handle 记录为 transport continuation；因执行失败而 replacement 才起新花名。per-instance 表按逻辑 handle 一行归并，成功 agent 数按去重 handle 计数；`user-writer` 标 `user-writer#N`。
 - **熔断与失败处理**：同一子任务返工 ≤ 2 次、波次上限默认 8；单个领域/worker 失败不影响整体，过半领域失败终止并报告已完成部分；缺关键信息或需不可逆决策时返回 `BLOCKED`。
-- **双模式降级**：宿主派单工具不可用或不支持嵌套时，executive 返回计划书，主对话逐波代执行并回传结果；验收与下一步决策仍归 executive。mode two 先以 nonce 验证任务送达，并在依赖同 session follow-up 时验证回显。payload 丢失只重试一次，随后用同一 registered role、逻辑 appointment 和 handle 的 transport continuation 续跑；不得继续盲发，也不得跳过 owning level。各层不模拟调度、不编造下级结果。
-- **上下文与流程优化**：任务单与回报以路径 + `SUMMARY` 引用为主，不重复贴宪章/计划书全文；同域小改动可合并派单（独立评审优先不硬并）；不重复查读前序产物（复核例外）；工具循环软预算只是收敛提醒，质量与验证完备优先；上下文膨胀且连续性要求不高时可凭产物接力。
+- **管理者自持派单（fail closed）**：主对话只派发初始 executive；executive、director、lead 都必须证明自己持有可调用的 spawn/follow-up/message 工具，并在生产前完成 nonce 往返。缺失能力时返回 `BLOCKED (category: manager_dispatch_unavailable)`，主对话不代执行层级或转述专家结果。已建立的逻辑 appointment 优先通过同会话 follow-up 续接；只有 nonce/follow-up 证明传输会话失联时，才由所属管理者用同一 handle 记录 transport continuation。逻辑 appointment 与传输会话分别统计，最终报告必须展示账本驱动的逻辑管理图、独立传输诊断和启动时间线。单层宿主（如 ZCode，仅根对话持有 `Agent`/`SendMessage`）下唯一例外是显式 `transport_mode: host_relay` 传输适配器（`skills/swarm/references/host-relay-transport.md`）：管理者仍自写任务单与验收并输出 `RELAY_DISPATCH`/`RELAY_FOLLOWUP`/`RELAY_DONE` 指令，主对话只机械代传指令与产物路径 + `SUMMARY:`，不承担管理、设计或验收。
+- **上下文与流程优化**：任务单与回报以路径 + `SUMMARY` 引用为主，不重复贴宪章/计划书全文；同域小改动可合并派单（独立评审优先不硬并）；不重复查读前序产物（复核例外）；工具循环软预算只是收敛提醒，质量与验证完备优先；上下文膨胀时在同一逻辑 appointment 内做紧凑的产物路径接力，不能仅因上下文大就新建逻辑 agent。
 - **增值回报**：内部每条回报（worker → lead → director → executive）= `SUMMARY:` 行 + 产物路径 + 一句最有信息量的增量信号（关键发现/风险/偏差）；纯状态回报不展开成段、不为过程叙述耗 token；executive 主业是成果汇报（各节点）与管理下游，把有用信号攒进下一个节点汇报。
 - **用户出口呈现**：executive 在每个节点写「事实 brief」（结论、数字、表格、必填字段），派单 `user-writer` 成文，校验事实不变后签名；主对话仍原样呈现。可读性规范（`anti-doc-ddos`）只在用户可读输出上应用，过程文档不参与。
 

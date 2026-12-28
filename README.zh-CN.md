@@ -38,7 +38,7 @@
                    （AI 过程文档不是它的目标；swarm 用户报告由 user-writer 成文）
 ```
 
-协作入口共享同一批 agent 文件；区别只在组织方式和治理强度。swarm 是 **agent 自管理闭环**：executive 拥有宪章、拓扑、排期、验收、返工、升级和汇报权，宿主派单与工作流原语只负责执行或强制这些决定。最小拓扑是 `lead-direct`，只有至少两个真正可分离的 workstream 才创建 director；`xqc-swarm` 改变评审压力和容量，不改变管理归属。便携能力清单只声明哪些宿主属性必须在运行期验证，单次 nonce、payload 丢失和 continuation 观测留在验证产物中。mode two 的失联会话通过同一逻辑 appointment 和 handle 继续，不跨管理边界。`council` 全程只读，走 Workflow 工具而非派发 agent 文件。`combo` 用结构化 brief 衔接两个引擎、不新增运行规则。`anti-doc-ddos` 只管用户可读输出。
+协作入口共享同一批 agent 文件；区别只在组织方式和治理强度。swarm 是 **agent 自管理闭环**：executive 拥有宪章、拓扑、排期、验收、返工、升级和汇报权，宿主派单与工作流原语只负责执行或强制这些决定。最小拓扑是 `lead-direct`，只有至少两个真正可分离的 workstream 才创建 director；`xqc-swarm` 改变评审压力和容量，不改变管理归属。每个委派管理者都必须先证明自己持有可调用的 spawn/follow-up/message 工具并完成 nonce 往返，否则生产开始前返回 `BLOCKED (manager_dispatch_unavailable)`。逻辑 appointment 通过 follow-up 复用，同 handle 的 transport continuation 单独记账；最终报告把逻辑管理图与实测宿主传输图、启动时间线分开呈现。`council` 全程只读，走 Workflow 工具而非派发 agent 文件。`combo` 用结构化 brief 衔接两个引擎、不新增运行规则。`anti-doc-ddos` 只管用户可读输出。
 
 ## 怎么选
 
@@ -74,7 +74,7 @@ agent-methods/
 │   ├── expert-team/SKILL.md
 │   ├── swarm/
 │   │   ├── SKILL.md
-│   │   ├── references/{agent-owned-orchestration.md, host-capabilities.json, report-template.html, governance.model.yaml, deployment.yaml}
+│   │   ├── references/{agent-owned-orchestration.md, agent-visualization.md, host-capabilities.json, host-relay-transport.md, report-template.html, governance.model.yaml, deployment.yaml}
 │   │   └── tools/            # 便携治理校验器与 schema
 │   ├── xqc-swarm/SKILL.md
 │   ├── council/SKILL.md
@@ -121,7 +121,7 @@ cd /path/to/agent-methods
 1. **模型映射**：agent 文件里的 `model: sonnet` 是别名，需要宿主把它映射到实际模型（在 Claude Code / ZCode 的模型设置里配置）。换模型只改部署层映射，不用改本仓库文件。
 2. **看图角色**：`vision` 是专家团唯一看图角色，映射到的模型必须支持图像输入；否则含图任务会明确返回阻塞，不会编造结果。
 
-宿主若不支持嵌套派单（没有 `Agent` 或 `Task` 工具），协作入口会自动退回"先生成计划书、主对话逐波代执行"的模式，验收与决策仍归编排者；不会假装有子 agent 在执行。mode two 先用 nonce 验证任务送达和 follow-up 回显；若会话无法接收后续消息，dispatcher 为同一逻辑 appointment 和 handle 记录 transport continuation，不能跳过所属层级。`anti-doc-ddos` 不依赖模型别名或派单工具。
+宿主若不向 owning manager 暴露可调用的嵌套派单和 follow-up 能力，协作入口会在生产开始前以 `BLOCKED (category: manager_dispatch_unavailable)` 停止。主对话只能派发初始 orchestrator 或 executive，绝不代执行层级或转述专家报告。管理者先用 nonce 证明任务送达和同 appointment follow-up；若某个传输会话无法接收后续消息，该管理者在同一逻辑 appointment 和 handle 下记录 continuation。以主对话为中心的扁平传输星图属于能力门禁失败，不是组织设计。在只有主对话持有 `Agent`/`SendMessage` 的单层宿主（如 ZCode）上，可走 `skills/swarm/references/host-relay-transport.md` 定义的显式 `transport_mode: host_relay` 适配器：管理者仍自写任务单与验收并发出 `RELAY_DISPATCH` / `RELAY_FOLLOWUP` 指令，主对话只机械代传指令并回传产物路径 + `SUMMARY:`，不拥有管理权。`anti-doc-ddos` 不依赖模型别名或派单工具。
 
 ## 运行时会写哪些文件
 
@@ -141,7 +141,7 @@ cd /path/to/agent-methods
 | `combo` | 任务根目录的 `combo_brief.md`（议会段裁定）+ 落地段的 `.expert-team/artifacts/...` |
 | `anti-doc-ddos` | 无管理产物；仅显式审阅/改写文本时生成新文件（默认 `<原名>_clean.<扩展名>`，不覆盖原文件） |
 
-所有专家报告有统一的摘要首行，便于续跑和验收；管理层只写管理产物，`orchestrator` 另仅在 expert-team mode one 持有 `.governance/capabilities/<run_id>/` 受限治理 Write（mode two 由 relay-transport 记录），`user-writer` 只写 `.swarm/artifacts/executive/` 下的用户报告 HTML/MD；实际业务代码只由 `coder` 等执行角色按任务单修改。`anti-doc-ddos` 的自动加载依赖宿主按 description 触发 skill，不自动加载时可显式 `/anti-doc-ddos`；它只管面向用户的输出，AI 过程文档（agent 间报告、task order、台账、`SUMMARY:` 行、证据表格）保持协议格式，不是它的处理对象。
+所有专家报告有统一的摘要首行，便于续跑和验收；管理层只写管理产物，`orchestrator` 拥有 `.expert-team/state/expert_team_state.md` 与 `.governance/capabilities/<run_id>/` 受限治理记录，`user-writer` 只写 `.swarm/artifacts/executive/` 下的用户报告 HTML/MD；实际业务代码只由 `coder` 等执行角色按任务单修改。swarm 与 `xqc-swarm` 最终报告还包含账本驱动的逻辑管理图、独立传输会话诊断和按启动时间排列的时间线。`anti-doc-ddos` 的自动加载依赖宿主按 description 触发 skill，不自动加载时可显式 `/anti-doc-ddos`；它只管面向用户的输出，AI 过程文档（agent 间报告、task order、台账、`SUMMARY:` 行、证据表格）保持协议格式，不是它的处理对象。
 
 ## 更多说明
 

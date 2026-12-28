@@ -59,8 +59,9 @@ def run_selftest(root: Path) -> tuple[int, int, list[str]]:
             "agent_owned_loop",
             orchestration.get("owner_principle") == "agent_owned_closed_loop"
             and orchestration.get("management_owner") == "swarm-executive"
-            and "## Reliable relay and transport continuation" in contract_text,
-            "agent-owned or transport-continuation contract missing",
+            and "## Manager-owned dispatch is mandatory" in contract_text
+            and "## Stable appointments and reuse-first dispatch" in contract_text,
+            "manager-owned fail-closed or stable-appointment contract missing",
         )
         host_path = root / model.get("host_capabilities", {}).get("manifest", "")
         try:
@@ -72,7 +73,7 @@ def run_selftest(root: Path) -> tuple[int, int, list[str]]:
             check(
                 "portable_capability_manifest",
                 host_manifest.get("runtime_probe_policy")
-                == "mode_two_requires_nonce_roundtrip_and_same_session_echo"
+                == "manager_dispatch_required_no_main_relay"
                 and not leaked,
                 f"runtime observations leaked for {leaked}",
             )

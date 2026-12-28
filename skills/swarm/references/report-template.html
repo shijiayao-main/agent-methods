@@ -13,7 +13,7 @@
   - 按报告类型的最小强制区块（运行时只输出适用区块；不适用区块整段删除并同步删除导航链接，禁止空节）：
       kickoff / outcome-forecast: #conclusion #expected #risks #next（精简预期页）
       wave-acceptance: #conclusion #wave-acceptance #evidence #risks #next（最小子集）
-      final: #conclusion #organization #deliverables #obligations #evidence #risks #cost #corrections #next（全量）
+      final: #conclusion #organization #agent-topology #agent-launch-order #deliverables #obligations #evidence #risks #cost #corrections #next（全量）
   - `{{PLAN_VS_ACTUAL}}` 在估计与实测不可比时写「不可比并说明原因」，不硬算百分比。
 -->
 <style>
@@ -75,6 +75,35 @@
   code{background:var(--panel-2); border:1px solid var(--line); border-radius:4px; padding:1px 4px; font-size:12px}
   pre{overflow-x:auto; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:12px}
   ul, ol{padding-left:20px}
+  .swarm-viz{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+  .swarm-viz h2{margin:0 0 8px}
+  .swarm-viz .meta{color:var(--muted);font-size:12px}
+  .swarm-kpis{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+  .swarm-kpi{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-width:135px}
+  .swarm-kpi b{display:block;font-size:18px}
+  .swarm-kpi span{color:var(--muted);font-size:11px}
+  .swarm-filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+  .swarm-filter{border:1px solid var(--line);background:var(--panel-2);color:var(--text);border-radius:999px;padding:4px 9px;cursor:pointer;font:inherit;font-size:12px}
+  .swarm-filter span{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+  .swarm-filter.is-active{outline:2px solid var(--accent)}
+  .swarm-viz-scroll{overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel-2)}
+  .swarm-topology-svg{display:block;width:100%;min-width:760px;height:auto}
+  .swarm-timeline-scroll{max-height:720px}
+  .swarm-timeline-svg{display:block;min-width:1100px;height:auto}
+  .swarm-edge{stroke:var(--muted);stroke-width:.8;stroke-opacity:.16}
+  .swarm-edge[data-kind="transport"]{stroke-dasharray:4 5}
+  .swarm-edge[data-kind="reporting"]{stroke:var(--accent);stroke-opacity:.42}
+  .swarm-alert{margin:10px 0 12px;padding:10px 12px;border:1px solid var(--amber);border-radius:8px;background:rgba(245,158,11,.08)}
+  .swarm-node{cursor:pointer}
+  .swarm-node text{fill:#07111f;font-size:9px;font-weight:700;pointer-events:none}
+  .swarm-node:hover circle{stroke:var(--text);stroke-width:2}
+  .swarm-dim{opacity:.1}
+  .swarm-seq,.swarm-label,.swarm-role,.swarm-time,.swarm-axis{fill:var(--muted);font-size:11px}
+  .swarm-seq{font-weight:700}
+  .swarm-label{fill:var(--text)}
+  .swarm-grid{stroke:var(--line);stroke-dasharray:3 4}
+  .swarm-launch-fallback{margin-top:12px}
+  .swarm-launch-fallback summary{cursor:pointer;color:var(--accent)}
   :focus-visible{outline:2px solid var(--accent); outline-offset:2px}
   @media (max-width: 860px){
     .layout{display:block}
@@ -109,6 +138,8 @@
       <a href="#expected" data-kind="kickoff outcome-forecast">执行预期</a>
       <a href="#wave-acceptance" data-kind="wave-acceptance">波次验收</a>
       <a href="#organization" data-kind="final">组织与 span</a>
+      <a href="#agent-topology" data-kind="final">Agent 调度审计</a>
+      <a href="#agent-launch-order" data-kind="final">会话启动顺序</a>
       <a href="#deliverables" data-kind="final">交付与验收</a>
       <a href="#obligations" data-kind="final">验收义务台账</a>
       <a href="#evidence" data-kind="wave-acceptance final">证据与门禁日志</a>
@@ -159,6 +190,14 @@
       <h2>组织与 span</h2>
       {{ORG_TABLE}}
     </section>
+    <section id="agent-topology" class="swarm-viz" data-kind="final">
+      <h2>Agent 调度审计：管理层级与宿主传输</h2>
+      {{AGENT_TOPOLOGY}}
+    </section>
+    <section id="agent-launch-order" class="swarm-viz" data-kind="final">
+      <h2>Agent 传输会话启动顺序与并行时间线</h2>
+      {{AGENT_LAUNCH_ORDER}}
+    </section>
     <section id="deliverables" class="card" data-kind="final">
       <h2>交付与验收</h2>
       {{DELIVERABLES_TABLE}}
@@ -192,20 +231,35 @@
 /* 原生内联增强：仅做导航高亮；无网络请求、无外部依赖；JS 禁用时正文仍完整可读。 */
 (function () {
   var links = Array.prototype.slice.call(document.querySelectorAll('nav a[href^="#"]'));
-  if (!links.length || !('IntersectionObserver' in window)) return;
-  var map = {};
-  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (!entry.isIntersecting) return;
-      links.forEach(function (a) { a.classList.remove('active'); });
-      var active = map[entry.target.id];
-      if (active) active.classList.add('active');
+  if (links.length && 'IntersectionObserver' in window) {
+    var map = {};
+    links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (a) { a.classList.remove('active'); });
+        var active = map[entry.target.id];
+        if (active) active.classList.add('active');
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    Object.keys(map).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) observer.observe(el);
     });
-  }, { rootMargin: '-20% 0px -70% 0px' });
-  Object.keys(map).forEach(function (id) {
-    var el = document.getElementById(id);
-    if (el) observer.observe(el);
+  }
+
+  var filters = Array.prototype.slice.call(document.querySelectorAll('[data-swarm-filter]'));
+  var activityItems = Array.prototype.slice.call(
+    document.querySelectorAll('#agent-topology [data-role], #agent-launch-order [data-role]')
+  );
+  filters.forEach(function (button) {
+    button.addEventListener('click', function () {
+      var role = button.getAttribute('data-swarm-filter');
+      filters.forEach(function (item) { item.classList.toggle('is-active', item === button); });
+      activityItems.forEach(function (item) {
+        item.classList.toggle('swarm-dim', role !== 'all' && item.getAttribute('data-role') !== role);
+      });
+    });
   });
 })();
 </script>

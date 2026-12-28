@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "authority": "runtime_capability_manifest",
   "evaluation_date": "2026-12-28",
-  "runtime_probe_policy": "mode_two_requires_nonce_roundtrip_and_same_session_echo",
+  "runtime_probe_policy": "manager_dispatch_required_no_main_relay",
   "hosts": {
     "claude-code": {
       "display_name": "Claude Code",
@@ -10,17 +10,20 @@
       "evidence_status": "official_docs_checked",
       "primitives": {
         "spawn": "native",
-        "follow_up": "runtime_verify",
+        "follow_up": "native",
         "interrupt": "native",
-        "message": "runtime_verify",
-        "resume": "runtime_verify",
+        "message": "native",
+        "resume": "native",
         "workflow_script": "supported",
         "structured_output": "supported_by_workflow",
         "per_agent_model": "supported",
         "per_agent_reasoning": "supported",
         "per_agent_tools": "supported",
         "per_agent_permissions": "supported",
-        "worktree_isolation": "supported"
+        "worktree_isolation": "supported",
+        "child_manager_dispatch": "runtime_verify",
+        "child_manager_followup": "runtime_verify",
+        "transport_session_reuse": "runtime_verify"
       },
       "enforcement": {
         "sandbox": "parent_and_agent_configuration",
@@ -29,7 +32,8 @@
         "read_only": "tool_policy_when_configured",
         "write_roots": "prompt_only_unless_hook_or_permission_rules_enforce",
         "current_adapter_model_default": "role_frontmatter_alias"
-      }
+      },
+      "adapter_notice": "Capability declarations are not runtime evidence. A delegating manager must probe its own callable spawn/follow-up/message schema and complete a nonce round trip before production; if the schema is absent or a call returns unsupported, return BLOCKED (category: manager_dispatch_unavailable). The main conversation never instantiates or relays the management hierarchy except as the explicit host_relay mechanical carrier."
     },
     "zcode": {
       "display_name": "ZCode",
@@ -47,7 +51,11 @@
         "per_agent_reasoning": "deployment_dependent",
         "per_agent_tools": "runtime_verify",
         "per_agent_permissions": "runtime_verify",
-        "worktree_isolation": "runtime_verify"
+        "worktree_isolation": "runtime_verify",
+        "child_manager_dispatch": "unsupported",
+        "child_manager_followup": "unsupported",
+        "root_transport_relay": "Agent_and_SendMessage",
+        "transport_session_reuse": "runtime_verify"
       },
       "enforcement": {
         "sandbox": "host_dependent",
@@ -56,7 +64,8 @@
         "read_only": "probe_required_before_claiming_enforcement",
         "write_roots": "probe_required_before_claiming_enforcement",
         "current_adapter_model_default": "role_frontmatter_alias"
-      }
+      },
+      "adapter_notice": "ZCode exposes collaboration tools (Agent/SendMessage) only to the root conversation; child subagent sessions receive no nested spawn/follow-up schemas. Swarm managers run through the explicit host_relay transport adapter in skills/swarm/references/host-relay-transport.md: manager-authored RELAY_DISPATCH/RELAY_FOLLOWUP directives are mechanically carried by the root conversation with no management authority."
     }
   }
 }

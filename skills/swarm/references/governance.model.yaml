@@ -4,7 +4,7 @@
 # Handwritten role prose is reference-only (non-normative) until migrated.
 schema_version: "1.0"
 model_id: swarm-governance
-model_version: "1.1.0"
+model_version: "1.4.0"
 
 managed_scope:
   contexts: [swarm, xqc-swarm, expert-team]
@@ -16,6 +16,7 @@ managed_scope:
     - skills/xqc-swarm/SKILL.md
     - skills/expert-team/SKILL.md
     - skills/swarm/references/agent-owned-orchestration.md
+    - skills/swarm/references/agent-visualization.md
     - skills/swarm/references/host-capabilities.json
     - skills/swarm/references/report-template.html
     - skills/swarm/references/governance.model.yaml
@@ -191,10 +192,11 @@ appointments:
     class: producing-manager
     contexts: [expert-team]
     write_roots:
+      - .expert-team/state/
       - .governance/capabilities/<run_id>/
     span: true
     required_governance_write: true
-    notes: "Stage-3 migration grants restricted Write for mode-one capabilities only; mode two never writes capabilities."
+    notes: "The manager owns its durable scheduling ledger under .expert-team/state/ and restricted capability files; there is no relay writer fallback."
   producing-worker:
     base_roles: [researcher, analyst, architect, coder, test-designer, tech-writer, vision]
     class: worker
@@ -375,6 +377,10 @@ artifacts:
     path: .swarm/state.md
     audience: process
     writers: [swarm-executive, swarm-director, swarm-lead]
+  expert-team-state:
+    path: .expert-team/state/expert_team_state.md
+    audience: process
+    writers: [orchestrator]
   director-report:
     path: .swarm/artifacts/<domain>/DIRECTOR_REPORT.md
     audience: process
@@ -650,7 +656,7 @@ gate_results:
 ledger:
   dispatch_telemetry:
     includes: [all dispatched instances, off-chain services, user-writer#N]
-    fields: [instance, assigned_work, status, requests, tokens, tool_calls, reworks, saturation, span]
+    fields: [logical_handle, role, appointment_id, reporting_parent, current_transport_session, transport_session_refs, spawn_reason, spawn_count, followup_count, assigned_work, status, session_id, parent_instance, transport_parent, agent_path, wave, launched_at, completed_at, requests, tokens, tool_calls, reworks, saturation, span]
     statuses: [success, reworked, failed, BLOCKED, dismissed, aborted]
   span_accountability:
     includes: [producing, acceptance]
@@ -693,6 +699,8 @@ report_output_contract:
   template: skills/swarm/references/report-template.html
   html_self_contained: true
   excludes_process_tables_from_user_writer: true
+  final_visualizations: [logical_management_graph, host_transport_diagnostic, transport_session_launch_timeline]
+  visualization_contract: skills/swarm/references/agent-visualization.md
 
 migration:
   manifest_path: governance/migration.yaml
@@ -722,12 +730,24 @@ rules:
     applies_to: [swarm, xqc-swarm]
   - id: R-ORCH-03
     owner: governance
-    statement: "A host capability gap may change topology or transport, never transfer management authority away from the executive."
+    statement: "A host capability gap may select a smaller topology before production or return BLOCKED; it never transfers management authority to the main conversation or a relay layer."
     applies_to: [swarm, xqc-swarm]
   - id: R-ORCH-04
     owner: swarm-executive
-    statement: "Mode two proves payload delivery with nonces; after one failed probe, use a ledgered transport continuation of the same logical appointment instead of blind follow-up or skip-level acceptance."
+    statement: "Every delegating manager must expose callable spawn/follow-up/message tools and pass a nonce round trip, except under the explicit single-level host_relay transport adapter where manager-authored RELAY_DISPATCH/RELAY_FOLLOWUP directives are mechanically carried by the root conversation; after the gate, same-appointment follow-up reuses the logical handle and only recorded initial, continuation, rotation, or new-capacity causes may create a transport session."
     applies_to: [swarm, xqc-swarm]
+  - id: R-ORCH-05
+    owner: swarm-executive
+    statement: "The main conversation dispatches only the initial executive. It never instantiates directors, leads, or workers on a manager's behalf and never relays the management loop, except that in explicit transport_mode:host_relay the root conversation mechanically carries manager-authored directives and returns artifact path + SUMMARY verbatim without management authority; manager dispatch unavailability without that declaration returns BLOCKED before production."
+    applies_to: [swarm, xqc-swarm]
+  - id: R-ORCH-06
+    owner: orchestrator
+    statement: "The main conversation dispatches only the initial orchestrator. The orchestrator owns expert spawn/follow-up, reuse, acceptance and its .expert-team/state ledger; missing callable manager dispatch returns BLOCKED before production."
+    applies_to: [expert-team]
+  - id: R-ORCH-07
+    owner: governance
+    statement: "mode_two and relay_transport_write are deprecated compatibility fields only; active swarm-family runtimes use manager-owned dispatch or the explicit signed host_relay transport adapter and must never offer an undocumented main-conversation relay execution."
+    applies_to: [swarm, xqc-swarm, expert-team]
   - id: R-AUTH-01
     owner: governance-maintainer
     statement: "Protected constants are not part of the policy schema and cannot be overridden by overlays."

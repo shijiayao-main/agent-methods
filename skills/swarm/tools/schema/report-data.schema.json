@@ -3,11 +3,148 @@
   "required": ["run_id", "conclusions", "deliverables", "metrics"],
   "properties": {
     "run_id": {"type": "string", "minLength": 1},
+    "report_kind": {
+      "type": "string",
+      "enum": ["kickoff", "outcome-forecast", "wave-acceptance", "final"]
+    },
     "conclusions": {"type": "array", "items": {"type": "string"}},
     "deliverables": {"type": "array", "items": {"type": "string"}},
     "metrics": {"type": "object"},
     "obligations_refs": {"type": "array", "items": {"type": "string"}},
-    "provenance_refs": {"type": "array", "items": {"type": "string"}}
+    "provenance_refs": {"type": "array", "items": {"type": "string"}},
+    "agent_graph": {
+      "type": "object",
+      "required": ["source", "window", "nodes", "edges"],
+      "properties": {
+        "source": {"type": "string", "minLength": 1},
+        "logical_topology_status": {
+          "type": "string",
+          "enum": ["complete", "incomplete"]
+        },
+        "logical_topology_gap": {"type": "string"},
+        "window": {
+          "type": "object",
+          "required": ["started_at", "ended_at"],
+          "properties": {
+            "started_at": {"type": "string", "format": "date-time"},
+            "ended_at": {"type": "string", "format": "date-time"}
+          },
+          "additionalProperties": true
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["instance", "role", "status", "launched_at"],
+            "properties": {
+              "id": {"type": "string"},
+              "instance": {"type": "string", "minLength": 1},
+              "role": {"type": "string", "minLength": 1},
+              "status": {
+                "type": "string",
+                "enum": ["success", "reworked", "failed", "blocked", "aborted", "incomplete"]
+              },
+              "launched_at": {"type": "string", "format": "date-time"},
+              "completed_at": {"type": ["string", "null"], "format": "date-time"},
+              "sequence": {"type": "integer", "minimum": 0},
+              "assigned_work": {"type": "string"},
+              "transport_parent": {"type": ["string", "null"]},
+              "reporting_parent": {"type": ["string", "null"]},
+              "current_transport_session": {"type": "string"},
+              "transport_session_refs": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "is_root": {"type": "boolean"}
+            },
+            "additionalProperties": true
+          }
+        },
+        "edges": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["from", "to", "kind"],
+            "properties": {
+              "from": {"type": "string", "minLength": 1},
+              "to": {"type": "string", "minLength": 1},
+              "kind": {"type": "string", "enum": ["transport", "reporting"]}
+            },
+            "additionalProperties": true
+          }
+        },
+        "transport_sessions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["session_ref", "instance", "launched_at"],
+            "properties": {
+              "session_ref": {"type": "string", "minLength": 1},
+              "instance": {"type": "string", "minLength": 1},
+              "transport_parent_session_ref": {"type": ["string", "null"]},
+              "spawn_reason": {
+                "type": "string",
+                "enum": [
+                  "initial_appointment",
+                  "transport_continuation",
+                  "rotation",
+                  "new_capacity"
+                ]
+              },
+              "launched_at": {"type": "string", "format": "date-time"},
+              "completed_at": {"type": ["string", "null"], "format": "date-time"}
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "agent_launch_order": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["sequence", "instance", "role", "status", "launched_at"],
+        "properties": {
+          "sequence": {"type": "integer", "minimum": 1},
+          "session_ref": {"type": "string"},
+          "instance": {"type": "string", "minLength": 1},
+          "role": {"type": "string", "minLength": 1},
+          "status": {
+            "type": "string",
+            "enum": ["success", "reworked", "failed", "blocked", "aborted", "incomplete"]
+          },
+          "launched_at": {"type": "string", "format": "date-time"},
+          "completed_at": {"type": ["string", "null"], "format": "date-time"},
+          "assigned_work": {"type": "string"},
+          "spawn_reason": {
+            "type": "string",
+            "enum": [
+              "initial_appointment",
+              "transport_continuation",
+              "rotation",
+              "new_capacity"
+            ]
+          },
+          "reused_logical_appointment": {"type": "boolean"}
+        },
+        "additionalProperties": true
+      }
+    }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"report_kind": {"const": "final"}},
+        "required": ["report_kind"]
+      },
+      "then": {
+        "required": ["agent_graph", "agent_launch_order"]
+      }
+    }
+  ],
   "additionalProperties": true
 }
