@@ -3,6 +3,10 @@
 This contract is binding for the swarm and xqc-swarm families. It defines the
 division between agent-owned management and host-provided execution primitives.
 
+## Machine-readable companion
+
+The typed `semantic_contracts` section in `governance.model.yaml` mirrors the canonical report vocabulary and is parity-checked against the report validator at runtime. Generated governance blocks and host agent profiles must be derived from that source, not hand-maintained copies. A malformed direction order is rejected with `topology_order_defect`; off-chain services never enter the primary management graph or span.
+
 ## Non-negotiable ownership
 
 The swarm exists to let an agent manage a task to completion. The executive role
@@ -99,9 +103,14 @@ an appointment on an existing profile.
 1. The executive is the management subject for every swarm run.
 2. A producing workstream has a lead. The lead owns technical design, worker
    selection, execution control, and technical acceptance.
-3. A director is appointed only when one domain contains at least two genuinely
-   separable workstreams. Separability requires different deliverables or file
-   ownership. A renamed coupled file set remains one workstream.
+3. One producing direction equals one producing workstream and one `swarm-lead`.
+   A director is appointed when one domain contains at least two genuinely
+   separable directions. Separability includes different deliverables or file
+   ownership, and independently owned evidence lanes with different questions,
+   methods, or acceptance criteria. A shared final report is not a coupling
+   boundary; a renamed coupled file set remains one workstream. When two or
+   more directions exist, the director layer is mandatory and each direction is
+   dispatched through its own lead.
 4. With one workstream, the executive dispatches the lead directly. A director
    returns a compression receipt before any lead dispatch if intake collapses
    to one workstream.
@@ -118,8 +127,8 @@ desire to reproduce a company hierarchy.
 
 | Topology | Select when | Shape |
 |---|---|---|
-| `lead-direct` | One workstream with one technical design owner | executive -> lead -> workers |
-| `director-fanout` | One domain has two or more genuinely separable workstreams | executive -> director -> leads -> workers |
+| `lead-direct` | One direction/workstream with one technical design owner | executive -> lead -> workers |
+| `director-fanout` | One domain has two or more genuinely separable directions/workstreams | executive -> director -> leads -> workers |
 | `mixed-portfolio` | Some domains need a director and others compress to lead-direct | executive selects per domain |
 | `probe-then-build` | Feasibility or ownership is unknown before decomposition | executive -> smallest probe -> evidence -> revised topology |
 | `independent-acceptance` | Production and acceptance must be structurally separated | production line plus non-producing acceptance line |
@@ -132,8 +141,8 @@ for every swarm request.
 | Registered role | Owns | Must not absorb |
 |---|---|---|
 | `swarm-executive` | Charter, topology, policy, schedule, cross-domain acceptance, escalation, final report | Domain or worker production |
-| `swarm-director` | Domain decomposition, workstream boundaries and interfaces, lead gates, domain acceptance | Lead technical design or worker implementation |
-| `swarm-lead` | Technical design, worker orders, workstream acceptance, rework ruling | Worker production or cross-workstream management |
+| `swarm-director` | Domain decomposition, direction/workstream boundaries and interfaces, lead gates, domain acceptance | Lead technical design or worker implementation |
+| `swarm-lead` | One direction's technical design, worker orders, workstream acceptance, rework ruling | Worker production or cross-direction management |
 | Worker profiles | Their assigned artifact and required evidence | Organization, scheduling, or acceptance of other workers |
 | Acceptance appointments | Independent verification and verdicts | Production, patching, or direct rework ownership |
 | `user-writer` | Fact-invariant presentation | Facts, verdicts, scope, or decisions |

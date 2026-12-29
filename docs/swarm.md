@@ -2,7 +2,7 @@
 
 [← 返回 README](../README.md) · [文档索引](README.md)
 
-**agent 自行管理闭环**：用户只面对主对话；主对话把需求原样交给独立 `swarm-executive`。executive 拥有目标解释、任务宪章、拓扑选择、调度、验收、返工、升级和最终汇报权；宿主派单与工作流原语只执行或强制这些决定，不能替 executive 管理。executive 按任务选择最小充分拓扑：一个耦合 workstream 走 `lead-direct`，只有至少两个真正可分离的 workstream 才创建 `swarm-director`。面向用户的节点/最终报告由 `user-writer` 呈现服务从 executive 的事实 brief 成文（事实不变，executive 校验并签名；不可用时 executive 自写）。初步调研后、进入全量执行前，executive 会先交付一版面向投资人的**效果汇报（outcome forecast）**：能做到什么效果、证据、边界、选项与代价。
+**agent 自行管理闭环**：用户只面对主对话；主对话把需求原样交给独立 `swarm-executive`。executive 拥有目标解释、任务宪章、拓扑选择、调度、验收、返工、升级和最终汇报权；宿主派单与工作流原语只执行或强制这些决定，不能替 executive 管理。executive 按方向归属选择最小充分拓扑：一个产出方向走 `lead-direct`；两个及以上独立方向必须创建不参与产出的 `swarm-director`，每个方向各有一名 `swarm-lead`。面向用户的节点/最终报告由 `user-writer` 呈现服务从 executive 的事实 brief 成文（事实不变，executive 校验并签名；不可用时 executive 自写）。初步调研后、进入全量执行前，executive 会先交付一版面向投资人的**效果汇报（outcome forecast）**：能做到什么效果、证据、边界、选项与代价。
 
 ## 结构
 
@@ -29,15 +29,15 @@
 
 | 模式 | executive 任命什么 | 适用 |
 |---|---|---|
-| `standard` | 按领域选择最小充分拓扑：单 workstream 走 `lead-direct`，至少两个真正可分离的 workstream 才用 `director-fanout` | 默认，低风险任务 |
+| `standard` | 按方向归属选择最小充分拓扑：单方向走 `lead-direct`，两个及以上独立方向才用 `director-fanout` | 默认，低风险任务 |
 | `lead-direct` | executive 直派一个 `swarm-lead`；lead 负责技术设计、最少 worker、执行控制和 workstream 验收 | 单个耦合交付物或单一文件所有权边界 |
-| `director-fanout` | 未参与产出的 director 管理至少两个真正可分离的 workstream，以及它们的边界、接口和验收 | 同一领域包含多个独立交付物或所有权边界 |
+| `director-fanout` | 未参与产出的 director 管理至少两个独立方向，以及它们的边界、接口和验收 | 同一领域包含多个独立交付物、证据线、方法或验收口径 |
 | `split acceptance` | 任命一位**未参与产出**的 director 实例任 acceptance director：产出域过完自身门禁后转交，其细分验收方向派 acceptance lead，再派 reviewer/verifier/spec-reviewer 实质验收；跨线交接一律经 executive 中转，两线实例不重叠 | 高风险交付、多产出域统一验收口径 |
 | `adversarial re-check` | 终审前对关键结论派独立证伪式复核 | 高风险技术决策 |
 | `exploratory decomposition` | 高不确定区先派小规模探针方向，收敛后再完整拆分 | 探索型目标 |
 | `mixed` | 按领域混搭 | 大型异质风险任务 |
 
-门槛：`standard` 表示最小充分组织，不表示必须凑足三层。director 只用于至少两个真正可分离的 workstream；单 workstream 一律 `lead-direct`。重模式只在高风险（关键交付、多产出域、用户加压）时开启，不在每次运行开满结构。另设 leaf 专家 `arbiter`（冲突裁决）：评审结论冲突、双门 P0 争议、方案僵局、前提/可行性争议、返工责任争议时给出基于证据的裁定建议；仲裁不替代评审，无真实冲突不派，终裁权仍在派出方。
+门槛：`standard` 表示最小充分组织，不表示必须凑足三层。一个产出方向等于一个 workstream 和一名 `swarm-lead`；不同问题、方法、证据归属或验收口径的证据线即使汇入同一份报告，也仍是独立方向。两个及以上独立方向必须使用 director，并要求每个方向各有一名 lead；单一方向才走 `lead-direct`。重模式只在高风险（关键交付、多产出域、用户加压）时开启，不在每次运行开满结构。另设 leaf 专家 `arbiter`（冲突裁决）：评审结论冲突、双门 P0 争议、方案僵局、前提/可行性争议、返工责任争议时给出基于证据的裁定建议；仲裁不替代评审，无真实冲突不派，终裁权仍在派出方。
 
 ## 什么时候用
 
@@ -67,7 +67,7 @@
 - **机械验收门**：下级报告首段固定 `SUMMARY:` + `INSTANCE:` 行；`P0 > 0` 必返工；`gaps > 0` 需处置；`verifier` 返回 `FAIL` 或 `NO_COMMANDS` 有明确分支；缺 `SUMMARY`/`INSTANCE` 判不通过；义务台账为 `Obligation | Evidence type | Evidence path | Checked by | Verdict`。验收看产物与证据，不看转述。
 - **方向判断与证据校准**：证据分层——只有真实输出回放（真实输入/模型输出/数据跑真实 pipeline，含误杀/漏放阈值）或用户 ground truth 能支撑真实世界主张；合成样本、静态检查、单测、设计自洽、同模型/同上下文 review（只是程序独立，不是认识论独立）只证明内部一致性。真实数据/模型输出类交付物必须在宪章写真实输出回放义务，验收标准须含真实运行可测结果；拿不到则标 `unverified`。约束（fail-closed、不擅自改产品等）不是前提成立的证据。
 - **结构性产品取舍升级**：改变用户可见行为、输出/数据格式、失败语义（fail-closed/open、误杀/漏放取舍）、兼容性或接受限制的选项必须 `BLOCKED (category: needs user decision)` 交回用户，带选项/影响/代价/推荐；不默认选程序上最省事的 no-approval 选项。
-- **实例花名**：每个逻辑 appointment 自取 `<注册角色>-<昵称>`（昵称取自用户输入语言的名著/影视特色角色，不取普通人名或演员名）；报告头写 `INSTANCE: <handle>`，账本 instance registry 登记唯一性；返工/续跑沿用同花名。因传输层丢 payload 而创建 fresh session 时，只要职责、作者身份和验收边界未变，就用同一 handle 记录为 transport continuation；因执行失败而 replacement 才起新花名。per-instance 表按逻辑 handle 一行归并，成功 agent 数按去重 handle 计数；`user-writer` 标 `user-writer#N`。
+- **实例花名**：每个逻辑 appointment 自取 `<注册角色>-<昵称>`（昵称取自用户输入语言的名著/影视特色角色，不取普通人名或演员名），并必须使用该输入语言的正常文字：中文请求使用汉字，禁止拼音或拉丁转写；英文请求使用拉丁文字。报告头写 `INSTANCE: <handle>`，账本 instance registry 登记唯一性；返工/续跑沿用同花名。因传输层丢 payload 而创建 fresh session 时，只要职责、作者身份和验收边界未变，就用同一 handle 记录为 transport continuation；因执行失败而 replacement 才起新花名。per-instance 表按逻辑 handle 一行归并，成功 agent 数按去重 handle 计数；`user-writer` 与 `arbiter` 是 off-chain 服务，标 `user-writer#N` / `arbiter#N`，不进入主管理图、直接下属或 span。
 - **熔断与失败处理**：同一子任务返工 ≤ 2 次、波次上限默认 8；单个领域/worker 失败不影响整体，过半领域失败终止并报告已完成部分；缺关键信息或需不可逆决策时返回 `BLOCKED`。
 - **管理者自持派单（fail closed）**：主对话只派发初始 executive；executive、director、lead 都必须证明自己持有可调用的 spawn/follow-up/message 工具，并在生产前完成 nonce 往返。缺失能力时返回 `BLOCKED (category: manager_dispatch_unavailable)`，主对话不代执行层级或转述专家结果。已建立的逻辑 appointment 优先通过同会话 follow-up 续接；只有 nonce/follow-up 证明传输会话失联时，才由所属管理者用同一 handle 记录 transport continuation。逻辑 appointment 与传输会话分别统计，最终报告必须展示账本驱动的逻辑管理图、独立传输诊断和启动时间线。单层宿主（如 ZCode，仅根对话持有 `Agent`/`SendMessage`）下唯一例外是显式 `transport_mode: host_relay` 传输适配器（`skills/swarm/references/host-relay-transport.md`）：管理者仍自写任务单与验收并输出 `RELAY_DISPATCH`/`RELAY_FOLLOWUP`/`RELAY_DONE` 指令，主对话只机械代传指令与产物路径 + `SUMMARY:`，不承担管理、设计或验收。
 - **上下文与流程优化**：任务单与回报以路径 + `SUMMARY` 引用为主，不重复贴宪章/计划书全文；同域小改动可合并派单（独立评审优先不硬并）；不重复查读前序产物（复核例外）；工具循环软预算只是收敛提醒，质量与验证完备优先；上下文膨胀时在同一逻辑 appointment 内做紧凑的产物路径接力，不能仅因上下文大就新建逻辑 agent。

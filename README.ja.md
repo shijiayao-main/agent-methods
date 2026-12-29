@@ -31,14 +31,14 @@ Claude Code / ZCode 向けのマルチエージェント協働およびドキュ
         └─ /swarm または /xqc-swarm ─▶ executive（管理閉ループ + 最小十分なトポロジー）
                                      ├─▶ user-writer（executive の事実 brief からユーザー向けレポートを成文）
                                      ├─▶ lead-direct：lead → 同じ 12 名のエキスパート
-                                     └─▶ director-fanout（2 つ以上の独立した作業単位の場合のみ）：
+                                     └─▶ director-fanout（2 つ以上の独立所有方向の場合のみ）：
                                            director → leads → 同じ 12 名のエキスパート
 
 ユーザー向け出力 ──▶ メインモデルがユーザー向けレポート／ドキュメント／回答を書くとき anti-doc-ddos を自動ロード
                    （AI の中間工程ドキュメントは対象外；swarm のユーザー向けレポートは user-writer が成文）
 ```
 
-協働入口は同じ agent ファイル群を共有し、違いは組織方法とガバナンスの強度だけです。swarm は **agent 自己管理型の閉ループ**です。executive がチャーター、トポロジー、スケジュール、検収、再作業、エスカレーション、報告を所有し、ホストの派遣・ワークフロー機能はその決定を実行または強制するだけです。最小トポロジーは `lead-direct` で、director は本当に分離可能な 2 つ以上の作業単位がある場合にだけ存在します。`xqc-swarm` はレビュー強度と容量を変えますが、管理責任は変えません。委譲する各 manager は本番開始前に、自身の呼び出し可能な spawn/follow-up/message ツールを確認し nonce 往復を証明する必要があります。できない場合は `BLOCKED (manager_dispatch_unavailable)` で停止します。論理 appointment は follow-up で再利用し、同じ handle の transport continuation は別に記録します。最終レポートは論理管理グラフを、実測した宿主 transport グラフと起動タイムラインから分けて表示します。`council` は終始読み取り専用で、agent ファイルではなく Workflow ツールを使います。`combo` は構造化 brief で 2 つのエンジンをつなぎます。`anti-doc-ddos` はすべての入口にまたがりますが、対象はユーザー向け出力に限ります。
+協働入口は同じ agent ファイル群を共有し、違いは組織方法とガバナンスの強度だけです。swarm は **agent 自己管理型の閉ループ**です。executive がチャーター、トポロジー、スケジュール、検収、再作業、エスカレーション、報告を所有し、ホストの派遣・ワークフロー機能はその決定を実行または強制するだけです。1 つの生産方向は 1 つの workstream と 1 名の `swarm-lead` に対応します。問い、方法、証拠の所有権、受入基準が異なる証拠レーンは、同じレポートへ集約されても別方向です。2 つ以上の独立所有方向には、生産を行わない director と方向ごとの lead が必要です。`xqc-swarm` はレビュー強度と容量を変えますが、管理責任は変えません。委譲する各 manager は本番開始前に、自身の呼び出し可能な spawn/follow-up/message ツールを確認し nonce 往復を証明する必要があります。できない場合は `BLOCKED (manager_dispatch_unavailable)` で停止します。論理 appointment は follow-up で再利用し、同じ handle の transport continuation は別に記録します。最終レポートは論理管理グラフ、off-chain サービスレーン、独立した宿主 transport 診断、起動タイムラインを分けて表示します。`council` は終始読み取り専用で、agent ファイルではなく Workflow ツールを使います。`combo` は構造化 brief で 2 つのエンジンをつなぎます。`anti-doc-ddos` はすべての入口にまたがりますが、対象はユーザー向け出力に限ります。
 
 ## 選び方
 

@@ -9,6 +9,7 @@ model: sonnet
 role: orchestrator
 appointments: orchestrator
 - orchestrator: class=producing-manager offline=False span=True
+rules: R-ORCH-06
 <!-- governance:end -->
 
 # Role: Multi-Agent Expert Team Commander (Orchestrator)

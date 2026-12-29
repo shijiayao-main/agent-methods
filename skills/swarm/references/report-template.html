@@ -13,7 +13,7 @@
   - 按报告类型的最小强制区块（运行时只输出适用区块；不适用区块整段删除并同步删除导航链接，禁止空节）：
       kickoff / outcome-forecast: #conclusion #expected #risks #next（精简预期页）
       wave-acceptance: #conclusion #wave-acceptance #evidence #risks #next（最小子集）
-      final: #conclusion #organization #agent-topology #agent-launch-order #deliverables #obligations #evidence #risks #cost #corrections #next（全量）
+      final: #conclusion #organization #agent-topology #agent-service-lane #agent-transport-diagnostic #agent-launch-order #deliverables #obligations #evidence #risks #cost #corrections #next（全量）
   - `{{PLAN_VS_ACTUAL}}` 在估计与实测不可比时写「不可比并说明原因」，不硬算百分比。
 -->
 <style>
@@ -139,6 +139,8 @@
       <a href="#wave-acceptance" data-kind="wave-acceptance">波次验收</a>
       <a href="#organization" data-kind="final">组织与 span</a>
       <a href="#agent-topology" data-kind="final">Agent 调度审计</a>
+      <a href="#agent-service-lane" data-kind="final">Off-chain 服务</a>
+      <a href="#agent-transport-diagnostic" data-kind="final">Transport 诊断</a>
       <a href="#agent-launch-order" data-kind="final">会话启动顺序</a>
       <a href="#deliverables" data-kind="final">交付与验收</a>
       <a href="#obligations" data-kind="final">验收义务台账</a>
@@ -193,6 +195,14 @@
     <section id="agent-topology" class="swarm-viz" data-kind="final">
       <h2>Agent 调度审计：管理层级与宿主传输</h2>
       {{AGENT_TOPOLOGY}}
+    </section>
+    <section id="agent-service-lane" class="swarm-viz" data-kind="final">
+      <h2>Off-chain 服务栏</h2>
+      {{AGENT_SERVICE_LANE}}
+    </section>
+    <section id="agent-transport-diagnostic" class="swarm-viz" data-kind="final">
+      <h2>宿主 Transport 诊断</h2>
+      {{AGENT_TRANSPORT_DIAGNOSTIC}}
     </section>
     <section id="agent-launch-order" class="swarm-viz" data-kind="final">
       <h2>Agent 传输会话启动顺序与并行时间线</h2>
@@ -250,7 +260,7 @@
 
   var filters = Array.prototype.slice.call(document.querySelectorAll('[data-swarm-filter]'));
   var activityItems = Array.prototype.slice.call(
-    document.querySelectorAll('#agent-topology [data-role], #agent-launch-order [data-role]')
+    document.querySelectorAll('#agent-topology [data-role], #agent-service-lane [data-role], #agent-transport-diagnostic [data-role], #agent-launch-order [data-role]')
   );
   filters.forEach(function (button) {
     button.addEventListener('click', function () {
@@ -263,5 +273,6 @@
   });
 })();
 </script>
+<script type="application/json" id="swarm-report-facts">{{REPORT_FACTS_JSON}}</script>
 </body>
 </html>

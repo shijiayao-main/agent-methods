@@ -31,14 +31,14 @@
         └─ /swarm 或 /xqc-swarm ─▶ executive（完整管理闭环 + 最小充分拓扑）
                                      ├─▶ user-writer（从 executive 的事实 brief 成文用户可读报告）
                                      ├─▶ lead-direct：lead → 同一批 12 位专家
-                                     └─▶ director-fanout（仅 2+ 个真正可拆方向）：
+                                     └─▶ director-fanout（仅 2+ 个独立归属方向）：
                                            director → leads → 同一批 12 位专家
 
 用户可读输出 ──▶ 主模型生成面向用户的报告/文档/回答时自动加载 anti-doc-ddos
                    （AI 过程文档不是它的目标；swarm 用户报告由 user-writer 成文）
 ```
 
-协作入口共享同一批 agent 文件；区别只在组织方式和治理强度。swarm 是 **agent 自管理闭环**：executive 拥有宪章、拓扑、排期、验收、返工、升级和汇报权，宿主派单与工作流原语只负责执行或强制这些决定。最小拓扑是 `lead-direct`，只有至少两个真正可分离的 workstream 才创建 director；`xqc-swarm` 改变评审压力和容量，不改变管理归属。每个委派管理者都必须先证明自己持有可调用的 spawn/follow-up/message 工具并完成 nonce 往返，否则生产开始前返回 `BLOCKED (manager_dispatch_unavailable)`。逻辑 appointment 通过 follow-up 复用，同 handle 的 transport continuation 单独记账；最终报告把逻辑管理图与实测宿主传输图、启动时间线分开呈现。`council` 全程只读，走 Workflow 工具而非派发 agent 文件。`combo` 用结构化 brief 衔接两个引擎、不新增运行规则。`anti-doc-ddos` 只管用户可读输出。
+协作入口共享同一批 agent 文件；区别只在组织方式和治理强度。swarm 是 **agent 自管理闭环**：executive 拥有宪章、拓扑、排期、验收、返工、升级和汇报权，宿主派单与工作流原语只负责执行或强制这些决定。一个产出方向等于一个 workstream 和一名 `swarm-lead`；不同问题、方法、证据归属或验收口径的证据线即使汇入同一份报告，也仍是独立方向。两个及以上独立归属方向必须创建不参与产出的 director，并给每个方向一名 lead。`xqc-swarm` 改变评审压力和容量，不改变管理归属。每个委派管理者都必须先证明自己持有可调用的 spawn/follow-up/message 工具并完成 nonce 往返，否则生产开始前返回 `BLOCKED (manager_dispatch_unavailable)`。逻辑 appointment 通过 follow-up 复用，同 handle 的 transport continuation 单独记账；最终报告把逻辑管理图、off-chain 服务车道、独立宿主传输诊断和启动时间线分开呈现。`council` 全程只读，走 Workflow 工具而非派发 agent 文件。`combo` 用结构化 brief 衔接两个引擎、不新增运行规则。`anti-doc-ddos` 只管用户可读输出。
 
 ## 怎么选
 

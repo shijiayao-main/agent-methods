@@ -28,7 +28,7 @@ REQUIRED_MODEL_SECTIONS = [
     "schema_version", "managed_scope", "authority", "contexts", "roles",
     "orchestration", "host_capabilities", "appointments", "edges", "artifacts",
     "obligations", "capabilities", "tooling", "policy", "constraints",
-    "gate_results", "ledger",
+    "semantic_contracts", "gate_results", "ledger",
     "deployment", "report_output_contract", "migration", "rules",
 ]
 PARENT_ROLE_RE = re.compile(r"\b(orchestrator|swarm-executive|swarm-director|swarm-lead)\b")
@@ -482,6 +482,285 @@ def validate_migration(root: Path, model: dict, errors: list[str], warnings: lis
             errors.append(f"migration.files missing managed skill: {rel}")
 
 
+def validate_semantic_contracts(model: dict) -> list[str]:
+    """Validate the typed contract declaratively mirrored for generation."""
+    errors: list[str] = []
+    sc = model.get("semantic_contracts")
+    if not isinstance(sc, dict):
+        return ["semantic_contracts: must be an object"]
+
+    expected_direction = {
+        "lead_producing_directions": 1,
+        "director_min_directions": 2,
+        "defect_code": "topology_order_defect",
+        "director_role": "swarm-director",
+        "lead_role": "swarm-lead",
+        "single_child_management_layer_forbidden": True,
+        "shared_output_or_evidence_destination_does_not_couple": True,
+    }
+    actual_direction = sc.get("direction_ownership")
+    if not isinstance(actual_direction, dict):
+        errors.append("semantic_contracts.direction_ownership: must be an object")
+    else:
+        for key, expected in expected_direction.items():
+            if actual_direction.get(key) != expected:
+                errors.append(
+                    f"semantic_contracts.direction_ownership.{key}: expected {expected!r}"
+                )
+
+    expected_off_chain = {
+        "roles": ["user-writer", "arbiter"],
+        "primary_management_allowed": False,
+        "span": False,
+        "primary_edge_kinds": ["reporting"],
+        "service_id_pattern": r"^(user-writer|arbiter)#[0-9]+$",
+    }
+    actual_off_chain = sc.get("off_chain")
+    if not isinstance(actual_off_chain, dict):
+        errors.append("semantic_contracts.off_chain: must be an object")
+    else:
+        for key, expected in expected_off_chain.items():
+            if actual_off_chain.get(key) != expected:
+                errors.append(f"semantic_contracts.off_chain.{key}: expected {expected!r}")
+
+    expected_handle = {
+        "input_to_script": {"zh": "han", "en": "latin"},
+        "zh_requires_han": True,
+        "zh_forbids_ascii_letters": True,
+        "en_requires_latin": True,
+        "exempt_roles": ["user-writer", "arbiter"],
+    }
+    actual_handle = sc.get("handle_orthography")
+    if not isinstance(actual_handle, dict):
+        errors.append("semantic_contracts.handle_orthography: must be an object")
+    else:
+        for key, expected in expected_handle.items():
+            if actual_handle.get(key) != expected:
+                errors.append(f"semantic_contracts.handle_orthography.{key}: expected {expected!r}")
+
+    actual_axes = sc.get("outcome_axes")
+    if not isinstance(actual_axes, dict):
+        errors.append("semantic_contracts.outcome_axes: must be an object")
+    else:
+        if actual_axes.get("legacy_coarse_status_authoritative") is not False:
+            errors.append(
+                "semantic_contracts.outcome_axes.legacy_coarse_status_authoritative must be false"
+            )
+        for key in ("execution_state", "review_state", "product_test_state"):
+            value = actual_axes.get(key)
+            if not isinstance(value, list) or not value or len(value) != len(set(value)):
+                errors.append(f"semantic_contracts.outcome_axes.{key}: must be unique nonempty list")
+
+    actual_telemetry = sc.get("telemetry")
+    if not isinstance(actual_telemetry, dict):
+        errors.append("semantic_contracts.telemetry: must be an object")
+    else:
+        if actual_telemetry.get("zero_denominator") != "json_null_with_reason":
+            errors.append("semantic_contracts.telemetry.zero_denominator: expected json_null_with_reason")
+        if actual_telemetry.get("logical_appointment_count") != "management_nodes":
+            errors.append("semantic_contracts.telemetry.logical_appointment_count: expected management_nodes")
+        if actual_telemetry.get("transport_session_count") != "transport_sessions":
+            errors.append("semantic_contracts.telemetry.transport_session_count: expected transport_sessions")
+
+    return errors
+
+
+def validate_semantic_contract_parity(root: Path, model: dict) -> list[str]:
+    """Lazy-import D1 production constants so governance cannot silently drift."""
+    errors: list[str] = []
+    sc = model.get("semantic_contracts")
+    if not isinstance(sc, dict):
+        return ["semantic_contract_parity: semantic_contracts missing"]
+    try:
+        # report_validate imports this module at load time. Importing it lazily
+        # after governance_check initializes avoids a circular import.
+        import report_validate as rv
+    except Exception as exc:
+        return [f"semantic_contract_parity: cannot import report_validate: {exc}"]
+
+    axes = sc.get("outcome_axes") if isinstance(sc.get("outcome_axes"), dict) else {}
+    expected_sets = {
+        "execution_state": getattr(rv, "EXECUTION_STATES", set()),
+        "review_state": getattr(rv, "REVIEW_STATES", set()),
+        "product_test_state": getattr(rv, "PRODUCT_TEST_STATES", set()),
+    }
+    for key, expected in expected_sets.items():
+        actual = set(axes.get(key) or [])
+        if actual != set(expected):
+            errors.append(
+                f"semantic_contract_parity: outcome_axes.{key} differs from report_validate"
+            )
+
+    actual_off_chain = set(
+        ((sc.get("off_chain") or {}).get("roles") or [])
+        if isinstance(sc.get("off_chain"), dict) else []
+    )
+    if actual_off_chain != set(getattr(rv, "OFF_CHAIN_ROLES", set())):
+        errors.append("semantic_contract_parity: off_chain.roles differs from report_validate")
+
+    actual_formulas = (
+        (sc.get("telemetry") or {}).get("formulas")
+        if isinstance(sc.get("telemetry"), dict) else None
+    )
+    if actual_formulas != getattr(rv, "TELEMETRY_FORMULAS", {}):
+        errors.append("semantic_contract_parity: telemetry.formulas differs from report_validate")
+
+    try:
+        schema = load_schema(root, "skills/swarm/tools/schema/report-data.schema.json")
+        pattern = schema["properties"]["service_lane"]["items"]["properties"]["service_id"]["pattern"]
+    except Exception as exc:
+        errors.append(f"semantic_contract_parity: cannot read report-data service pattern: {exc}")
+        pattern = None
+    actual_pattern = (
+        (sc.get("off_chain") or {}).get("service_id_pattern")
+        if isinstance(sc.get("off_chain"), dict) else None
+    )
+    if pattern is not None and actual_pattern != pattern:
+        errors.append(
+            "semantic_contract_parity: off_chain.service_id_pattern differs from report-data schema"
+        )
+    return errors
+
+
+def validate_handle(
+    instance: str,
+    role: str,
+    input_language: str,
+    model: dict,
+) -> list[str]:
+    """Enforce the model's input-language to nickname-script policy."""
+    sc = model.get("semantic_contracts") or {}
+    exempt = set(((sc.get("handle_orthography") or {}).get("exempt_roles") or []))
+    if role in exempt:
+        return []
+    errors: list[str] = []
+    prefix = f"{role}-"
+    if not isinstance(instance, str) or not instance.startswith(prefix) or len(instance) <= len(prefix):
+        return [
+            f"handle_script_violation: {instance!r} must use registered role prefix {prefix!r}"
+        ]
+    nickname = instance[len(prefix):]
+    if input_language == "zh":
+        has_han = bool(re.search(r"[\u3400-\u4dbf\u4e00-\u9fff]", nickname))
+        has_ascii_letters = bool(re.search(r"[A-Za-z]", nickname))
+        if not has_han:
+            errors.append(
+                f"handle_script_violation: Chinese handle {instance!r} requires a Han-character nickname"
+            )
+        if has_ascii_letters:
+            errors.append(
+                f"handle_script_violation: Chinese handle {instance!r} contains Latin nickname characters"
+            )
+    elif input_language == "en":
+        has_latin = bool(re.search(r"[A-Za-z]", nickname))
+        has_han = bool(re.search(r"[\u3400-\u4dbf\u4e00-\u9fff]", nickname))
+        if not has_latin or has_han:
+            errors.append(
+                f"handle_script_violation: English handle {instance!r} requires a Latin nickname"
+            )
+    return errors
+
+
+def validate_direction_order(order: Any) -> list[str]:
+    """Validate one producing order before any lead is allowed to delegate."""
+    errors: list[str] = []
+    if not isinstance(order, dict):
+        return ["direction_order_schema: order must be an object"]
+    order_id = order.get("order_id")
+    if not isinstance(order_id, str) or not order_id.strip():
+        errors.append("direction_order_schema: order_id must be a nonempty string")
+    role = order.get("assignee_role")
+    if role not in ("swarm-lead", "swarm-director"):
+        errors.append("direction_order_schema: assignee_role must be swarm-lead or swarm-director")
+    handle = order.get("assignee_handle")
+    if not isinstance(handle, str) or not handle.strip():
+        errors.append("direction_order_schema: assignee_handle must be a nonempty string")
+    directions = order.get("direction_ids")
+    if not isinstance(directions, list) or any(
+        not isinstance(item, str) or not item.strip() for item in directions
+    ):
+        errors.append("direction_order_schema: direction_ids must be a list of nonempty strings")
+        directions = []
+    delegations = order.get("delegations")
+    if not isinstance(delegations, list):
+        errors.append("direction_order_schema: delegations must be a list")
+        delegations = []
+    if errors:
+        return errors
+
+    if len(directions) != len(set(directions)):
+        errors.append("duplicate_direction_id: direction_ids contains duplicates")
+
+    if role == "swarm-lead":
+        if len(directions) != 1:
+            errors.append(
+                "topology_order_defect: a producing swarm-lead must own exactly one direction"
+            )
+        if delegations:
+            errors.append(
+                "topology_order_defect: a producing swarm-lead cannot delegate producing directions"
+            )
+        return errors
+
+    if len(set(directions)) < 2:
+        errors.append(
+            "topology_order_defect: a producing swarm-director requires at least two distinct directions"
+        )
+    if len(delegations) == 1:
+        errors.append("single_child_management_layer: director fanout cannot contain one delegation")
+
+    seen_handles: set[str] = set()
+    delegated_directions: list[str] = []
+    for index, delegation in enumerate(delegations):
+        if not isinstance(delegation, dict):
+            errors.append(f"direction_order_schema: delegations[{index}] must be an object")
+            continue
+        child_role = delegation.get("role")
+        child_handle = delegation.get("handle")
+        child_directions = delegation.get("direction_ids")
+        if child_role != "swarm-lead":
+            errors.append(
+                f"topology_order_defect: delegations[{index}].role must be swarm-lead"
+            )
+        if not isinstance(child_handle, str) or not child_handle.strip():
+            errors.append(
+                f"direction_order_schema: delegations[{index}].handle must be a nonempty string"
+            )
+            child_handle = ""
+        if not isinstance(child_directions, list) or any(
+            not isinstance(item, str) or not item.strip() for item in child_directions
+        ):
+            errors.append(
+                f"direction_order_schema: delegations[{index}].direction_ids must be a string list"
+            )
+            child_directions = []
+        if child_handle:
+            if child_handle == handle:
+                errors.append(
+                    "duplicate_lead_handle: a delegated lead handle must differ from the director handle"
+                )
+            if child_handle in seen_handles:
+                errors.append(
+                    f"duplicate_lead_handle: delegated lead handle {child_handle!r} is repeated"
+                )
+            seen_handles.add(child_handle)
+        if len(child_directions) != 1:
+            errors.append(
+                "topology_order_defect: each delegated swarm-lead must own exactly one direction"
+            )
+        delegated_directions.extend(child_directions)
+
+    expected = set(directions)
+    delegated_counts = {direction: delegated_directions.count(direction) for direction in set(delegated_directions)}
+    if len(delegations) != len(expected) or set(delegated_directions) != expected or any(
+        delegated_counts.get(direction) != 1 for direction in expected
+    ):
+        errors.append(
+            "topology_order_defect: director directions and child-lead direction_ids must map one-to-one"
+        )
+    return list(dict.fromkeys(errors))
+
+
 def validate_model(root: Path, model: dict) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -492,6 +771,8 @@ def validate_model(root: Path, model: dict) -> tuple[list[str], list[str]]:
         return errors, warnings
     if model.get("schema_version") != "1.0":
         errors.append("model: schema_version must be '1.0'")
+    errors.extend(validate_semantic_contracts(model))
+    errors.extend(validate_semantic_contract_parity(root, model))
 
     # managed_scope
     scope = model["managed_scope"]
@@ -912,6 +1193,20 @@ def cmd_resolve(root: Path, args: argparse.Namespace) -> int:
     return 1 if result.get("hard_failure") else 0
 
 
+def cmd_assignment(root: Path, args: argparse.Namespace) -> int:
+    try:
+        order = json.loads(Path(args.file).read_text(encoding="utf-8"))
+    except Exception as exc:
+        print(f"ERROR: direction_order_schema: cannot read {args.file}: {exc}")
+        print("SUMMARY: FAIL errors=1")
+        return 1
+    errors = validate_direction_order(order)
+    for error in errors:
+        print(f"ERROR: {error}")
+    print(f"SUMMARY: {'PASS' if not errors else 'FAIL'} errors={len(errors)}")
+    return 1 if errors else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="swarm governance validator")
     ap.add_argument("--root", default=None, help="workspace root")
@@ -927,6 +1222,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--capabilities", required=True)
     p.add_argument("--role", default=None)
     p.add_argument("--context", default=None)
+    p = sub.add_parser("assignment")
+    p.add_argument("--file", required=True)
     args = ap.parse_args(argv)
     root = Path(args.root).resolve() if args.root else repo_root_from_script()
     if args.cmd == "validate":
@@ -937,6 +1234,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_inventory(root, args)
     if args.cmd == "resolve":
         return cmd_resolve(root, args)
+    if args.cmd == "assignment":
+        return cmd_assignment(root, args)
     return 2
 
 

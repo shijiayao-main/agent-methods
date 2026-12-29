@@ -4,8 +4,45 @@
 # Handwritten role prose is reference-only (non-normative) until migrated.
 schema_version: "1.0"
 model_id: swarm-governance
-model_version: "1.4.0"
+model_version: "1.5.0"
 
+semantic_contracts:
+  direction_ownership:
+    lead_producing_directions: 1
+    director_min_directions: 2
+    defect_code: topology_order_defect
+    director_role: swarm-director
+    lead_role: swarm-lead
+    single_child_management_layer_forbidden: true
+    shared_output_or_evidence_destination_does_not_couple: true
+  off_chain:
+    roles: [user-writer, arbiter]
+    primary_management_allowed: false
+    span: false
+    primary_edge_kinds: [reporting]
+    service_id_pattern: "^(user-writer|arbiter)#[0-9]+$"
+  handle_orthography:
+    input_to_script:
+      zh: han
+      en: latin
+    zh_requires_han: true
+    zh_forbids_ascii_letters: true
+    en_requires_latin: true
+    exempt_roles: [user-writer, arbiter]
+  outcome_axes:
+    execution_state: [success, failed, blocked, aborted, incomplete]
+    review_state: [not_applicable, not_run, pending, conditions_open, passed, rework]
+    product_test_state: [not_applicable, not_run, passed, red]
+    legacy_coarse_status_authoritative: false
+  telemetry:
+    formulas:
+      cache_share: "cache_share = cache_read_input_tokens / nullif(input_tokens, 0)"
+      uncached_input: "uncached_input = input_tokens - cache_read_input_tokens - cache_creation_input_tokens"
+      total_tokens: "total_tokens = computed_total_tokens = input_tokens + output_tokens"
+      management_share: "management_share = (executive + director) / total"
+    zero_denominator: json_null_with_reason
+    logical_appointment_count: management_nodes
+    transport_session_count: transport_sessions
 managed_scope:
   contexts: [swarm, xqc-swarm, expert-team]
   agents_glob: "agents/*.md"
@@ -726,7 +763,7 @@ rules:
     applies_to: [swarm, xqc-swarm]
   - id: R-ORCH-02
     owner: swarm-executive
-    statement: "Choose the minimum sufficient topology: director only for at least two genuinely separable workstreams; one workstream goes lead-direct; acceptance line only when structural separation is required."
+    statement: "Choose the minimum sufficient topology by direction ownership: one direction/workstream goes lead-direct; two or more independently owned directions require a director with one lead per direction. A shared final report or destination directory does not merge independent evidence lanes; acceptance line only when structural separation is required."
     applies_to: [swarm, xqc-swarm]
   - id: R-ORCH-03
     owner: governance
@@ -748,6 +785,14 @@ rules:
     owner: governance
     statement: "mode_two and relay_transport_write are deprecated compatibility fields only; active swarm-family runtimes use manager-owned dispatch or the explicit signed host_relay transport adapter and must never offer an undocumented main-conversation relay execution."
     applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-HANDLE-01
+    owner: swarm-executive
+    statement: "A Chinese run uses Han-character handles and rejects pinyin/Latin nicknames; an English run uses Latin nicknames. user-writer and arbiter are the only handle-orthography exemptions."
+    applies_to: [swarm, xqc-swarm]
+  - id: R-FAIL-01
+    owner: swarm-lead
+    statement: "Execution failure, review condition, and product-test red are independent typed facts; one legacy red status never substitutes for the three axes."
+    applies_to: [swarm, xqc-swarm]
   - id: R-AUTH-01
     owner: governance-maintainer
     statement: "Protected constants are not part of the policy schema and cannot be overridden by overlays."
@@ -796,6 +841,10 @@ rules:
     owner: governance
     statement: "The lead layer is never compressed; a lead may have one worker."
     applies_to: [swarm, xqc-swarm]
+  - id: R-OFF-02
+    owner: user-writer
+    statement: "user-writer is an off-chain presentation service: its service lane never becomes a primary management node, reporting edge, direct report, or span member."
+    applies_to: [swarm, xqc-swarm]
   - id: R-OFF-01
     owner: governance
     statement: "Off-chain services are logged in dispatch/telemetry ledger but have no span and do not enter rework/dismissal records."
@@ -820,6 +869,10 @@ rules:
     owner: report-validation-executor
     statement: "report_validate unconditionally recomputes provenance from read-only host DB (no hash-only branch); DB unreadable/mismatch/missing result -> BLOCKED."
     applies_to: [swarm, xqc-swarm, expert-team]
+  - id: R-STAT-01
+    owner: swarm-executive
+    statement: "Telemetry uses the canonical cache, uncached-input, total-token and management-share formulas; zero denominators are null with a reason; logical appointments and transport sessions are counted separately."
+    applies_to: [swarm, xqc-swarm]
   - id: R-EVID-01
     owner: gate-worker
     statement: "Real-world behavior claims require real-output replay or user ground truth; synthetic/static/same-source evidence is supporting only."

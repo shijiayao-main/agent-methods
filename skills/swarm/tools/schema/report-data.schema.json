@@ -1,76 +1,256 @@
 {
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "swarm-report-data.v1",
   "type": "object",
-  "required": ["run_id", "conclusions", "deliverables", "metrics"],
+  "required": [
+    "run_id",
+    "conclusions",
+    "deliverables",
+    "metrics"
+  ],
   "properties": {
-    "run_id": {"type": "string", "minLength": 1},
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "report_kind": {
       "type": "string",
-      "enum": ["kickoff", "outcome-forecast", "wave-acceptance", "final"]
+      "enum": [
+        "kickoff",
+        "outcome-forecast",
+        "wave-acceptance",
+        "final"
+      ]
     },
-    "conclusions": {"type": "array", "items": {"type": "string"}},
-    "deliverables": {"type": "array", "items": {"type": "string"}},
-    "metrics": {"type": "object"},
-    "obligations_refs": {"type": "array", "items": {"type": "string"}},
-    "provenance_refs": {"type": "array", "items": {"type": "string"}},
+    "conclusions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "deliverables": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "metrics": {
+      "type": "object"
+    },
+    "obligations_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "provenance_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence_classes": {
+      "type": [
+        "object",
+        "array"
+      ],
+      "description": "Labels evidence without upgrading static or synthetic checks."
+    },
     "agent_graph": {
       "type": "object",
-      "required": ["source", "window", "nodes", "edges"],
+      "required": [
+        "source",
+        "logical_topology_status",
+        "window",
+        "nodes",
+        "edges",
+        "handle_policy",
+        "transport_sessions"
+      ],
       "properties": {
-        "source": {"type": "string", "minLength": 1},
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
         "logical_topology_status": {
           "type": "string",
-          "enum": ["complete", "incomplete"]
+          "enum": [
+            "complete",
+            "incomplete"
+          ]
         },
-        "logical_topology_gap": {"type": "string"},
+        "logical_topology_gap": {
+          "type": "string"
+        },
         "window": {
           "type": "object",
-          "required": ["started_at", "ended_at"],
+          "required": [
+            "started_at",
+            "ended_at"
+          ],
           "properties": {
-            "started_at": {"type": "string", "format": "date-time"},
-            "ended_at": {"type": "string", "format": "date-time"}
+            "started_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "ended_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "additionalProperties": true
+        },
+        "handle_policy": {
+          "type": "object",
+          "required": [
+            "input_language",
+            "nickname_script",
+            "exempt_roles"
+          ],
+          "properties": {
+            "input_language": {
+              "enum": [
+                "zh",
+                "en",
+                "unknown"
+              ]
+            },
+            "nickname_script": {
+              "enum": [
+                "han",
+                "latin",
+                "unknown"
+              ]
+            },
+            "exempt_roles": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           },
           "additionalProperties": true
         },
         "nodes": {
           "type": "array",
-          "minItems": 2,
           "items": {
             "type": "object",
-            "required": ["instance", "role", "status", "launched_at"],
+            "required": [
+              "instance",
+              "role",
+              "reporting_parent",
+              "assigned_work",
+              "execution_state",
+              "review_state",
+              "product_test_state",
+              "launched_at",
+              "transport_session_refs"
+            ],
             "properties": {
-              "id": {"type": "string"},
-              "instance": {"type": "string", "minLength": 1},
-              "role": {"type": "string", "minLength": 1},
-              "status": {
-                "type": "string",
-                "enum": ["success", "reworked", "failed", "blocked", "aborted", "incomplete"]
+              "id": {
+                "type": "string"
               },
-              "launched_at": {"type": "string", "format": "date-time"},
-              "completed_at": {"type": ["string", "null"], "format": "date-time"},
-              "sequence": {"type": "integer", "minimum": 0},
-              "assigned_work": {"type": "string"},
-              "transport_parent": {"type": ["string", "null"]},
-              "reporting_parent": {"type": ["string", "null"]},
-              "current_transport_session": {"type": "string"},
+              "instance": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reporting_parent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "assigned_work": {
+                "type": "string"
+              },
+              "direction_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "execution_state": {
+                "enum": [
+                  "success",
+                  "failed",
+                  "blocked",
+                  "aborted",
+                  "incomplete"
+                ]
+              },
+              "review_state": {
+                "enum": [
+                  "not_applicable",
+                  "not_run",
+                  "pending",
+                  "conditions_open",
+                  "passed",
+                  "rework"
+                ]
+              },
+              "product_test_state": {
+                "enum": [
+                  "not_applicable",
+                  "not_run",
+                  "passed",
+                  "red"
+                ]
+              },
+              "launched_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "completed_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
               "transport_session_refs": {
                 "type": "array",
-                "items": {"type": "string"}
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
               },
-              "is_root": {"type": "boolean"}
+              "status": {
+                "type": "string"
+              },
+              "span": {
+                "type": "integer",
+                "minimum": 0
+              }
             },
             "additionalProperties": true
           }
         },
         "edges": {
           "type": "array",
-          "minItems": 1,
           "items": {
             "type": "object",
-            "required": ["from", "to", "kind"],
+            "required": [
+              "from",
+              "to",
+              "kind"
+            ],
             "properties": {
-              "from": {"type": "string", "minLength": 1},
-              "to": {"type": "string", "minLength": 1},
-              "kind": {"type": "string", "enum": ["transport", "reporting"]}
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "const": "reporting"
+              }
             },
             "additionalProperties": true
           }
@@ -79,22 +259,125 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["session_ref", "instance", "launched_at"],
+            "required": [
+              "session_ref",
+              "owner_kind",
+              "transport_parent_session_ref",
+              "spawn_reason",
+              "reused_logical_appointment",
+              "launched_at",
+              "execution_state",
+              "completion_evidence"
+            ],
             "properties": {
-              "session_ref": {"type": "string", "minLength": 1},
-              "instance": {"type": "string", "minLength": 1},
-              "transport_parent_session_ref": {"type": ["string", "null"]},
-              "spawn_reason": {
+              "session_ref": {
                 "type": "string",
+                "minLength": 1
+              },
+              "owner_kind": {
+                "enum": [
+                  "management",
+                  "off_chain",
+                  "main",
+                  "unmapped"
+                ]
+              },
+              "instance": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "service_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "role": {
+                "type": "string"
+              },
+              "transport_parent_session_ref": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "spawn_reason": {
                 "enum": [
                   "initial_appointment",
                   "transport_continuation",
                   "rotation",
-                  "new_capacity"
+                  "new_capacity",
+                  "not_applicable"
                 ]
               },
-              "launched_at": {"type": "string", "format": "date-time"},
-              "completed_at": {"type": ["string", "null"], "format": "date-time"}
+              "reused_logical_appointment": {
+                "type": "boolean"
+              },
+              "launched_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "completed_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "execution_state": {
+                "enum": [
+                  "success",
+                  "failed",
+                  "blocked",
+                  "aborted",
+                  "incomplete"
+                ]
+              },
+              "completion_evidence": {
+                "enum": [
+                  "task_complete",
+                  "unknown"
+                ]
+              },
+              "ledger_execution_state": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "success",
+                  "failed",
+                  "blocked",
+                  "aborted",
+                  "incomplete",
+                  null
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "transport_parentage": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "from_session_ref",
+              "to_session_ref",
+              "kind"
+            ],
+            "properties": {
+              "from_session_ref": {
+                "type": "string"
+              },
+              "to_session_ref": {
+                "type": "string"
+              },
+              "kind": {
+                "const": "transport"
+              }
             },
             "additionalProperties": true
           }
@@ -102,47 +385,441 @@
       },
       "additionalProperties": true
     },
-    "agent_launch_order": {
+    "service_lane": {
       "type": "array",
-      "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["sequence", "instance", "role", "status", "launched_at"],
+        "required": [
+          "service_id",
+          "service_role",
+          "summoned_by",
+          "session_ref",
+          "assigned_work",
+          "execution_state",
+          "launched_at",
+          "completed_at",
+          "completion_evidence"
+        ],
         "properties": {
-          "sequence": {"type": "integer", "minimum": 1},
-          "session_ref": {"type": "string"},
-          "instance": {"type": "string", "minLength": 1},
-          "role": {"type": "string", "minLength": 1},
-          "status": {
+          "service_id": {
             "type": "string",
-            "enum": ["success", "reworked", "failed", "blocked", "aborted", "incomplete"]
+            "pattern": "^(user-writer|arbiter)#[0-9]+$"
           },
-          "launched_at": {"type": "string", "format": "date-time"},
-          "completed_at": {"type": ["string", "null"], "format": "date-time"},
-          "assigned_work": {"type": "string"},
-          "spawn_reason": {
-            "type": "string",
+          "service_role": {
             "enum": [
-              "initial_appointment",
-              "transport_continuation",
-              "rotation",
-              "new_capacity"
+              "user-writer",
+              "arbiter"
             ]
           },
-          "reused_logical_appointment": {"type": "boolean"}
+          "summoned_by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "session_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "assigned_work": {
+            "type": "string"
+          },
+          "execution_state": {
+            "enum": [
+              "success",
+              "failed",
+              "blocked",
+              "aborted",
+              "incomplete"
+            ]
+          },
+          "launched_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "completion_evidence": {
+            "enum": [
+              "task_complete",
+              "unknown"
+            ]
+          }
         },
         "additionalProperties": true
       }
+    },
+    "agent_launch_order": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sequence",
+          "session_ref",
+          "owner_kind",
+          "role",
+          "execution_state",
+          "launched_at",
+          "spawn_reason",
+          "reused_logical_appointment",
+          "completion_evidence"
+        ],
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "session_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "owner_kind": {
+            "enum": [
+              "management",
+              "off_chain",
+              "main",
+              "unmapped"
+            ]
+          },
+          "instance": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "service_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "execution_state": {
+            "enum": [
+              "success",
+              "failed",
+              "blocked",
+              "aborted",
+              "incomplete"
+            ]
+          },
+          "launched_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "assigned_work": {
+            "type": "string"
+          },
+          "spawn_reason": {
+            "type": "string"
+          },
+          "reused_logical_appointment": {
+            "type": "boolean"
+          },
+          "completion_evidence": {
+            "enum": [
+              "task_complete",
+              "unknown"
+            ]
+          },
+          "ledger_execution_state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "success",
+              "failed",
+              "blocked",
+              "aborted",
+              "incomplete",
+              null
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "required": [
+        "availability",
+        "window",
+        "totals",
+        "per_role",
+        "per_instance",
+        "management_share",
+        "source_audit"
+      ],
+      "properties": {
+        "availability": {
+          "enum": [
+            "measured",
+            "partial",
+            "unavailable"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "missing_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "window": {
+          "type": "object",
+          "required": [
+            "started_at",
+            "ended_at",
+            "timezone"
+          ],
+          "properties": {
+            "started_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "ended_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "timezone": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "totals": {
+          "type": "object",
+          "required": [
+            "model_requests",
+            "logical_requests",
+            "failed_requests",
+            "input_tokens",
+            "output_tokens",
+            "reasoning_tokens",
+            "cache_read_input_tokens",
+            "cache_creation_input_tokens",
+            "uncached_input_tokens",
+            "computed_total_tokens",
+            "cache_share",
+            "tool_calls",
+            "failed_tool_calls",
+            "tool_duration_ms",
+            "elapsed_seconds"
+          ],
+          "additionalProperties": true
+        },
+        "per_role": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "role",
+              "instances"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "per_instance": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "instance",
+              "assigned_work",
+              "status"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "management_share": {
+          "type": "object",
+          "required": [
+            "token_numerator",
+            "token_denominator",
+            "token_share",
+            "request_numerator",
+            "request_denominator",
+            "request_share"
+          ],
+          "additionalProperties": true
+        },
+        "source_audit": {
+          "type": "object",
+          "required": [
+            "token_records_encountered",
+            "missing_token_response_id_records",
+            "distinct_token_response_ids",
+            "token_response_ids_attributed",
+            "unresolved_token_response_ids",
+            "token_records_attributed",
+            "unresolved_token_records",
+            "duplicate_token_records",
+            "tool_call_records_encountered",
+            "distinct_tool_call_ids",
+            "tool_calls_attributed",
+            "unresolved_tool_call_ids",
+            "missing_tool_call_id_records",
+            "unresolved_tool_call_records",
+            "duplicate_tool_call_records",
+            "completion_unknown_sessions",
+            "peak_concurrency_availability"
+          ],
+          "properties": {
+            "token_records_encountered": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "missing_token_response_id_records": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "distinct_token_response_ids": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "token_response_ids_attributed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unresolved_token_response_ids": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "token_records_attributed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unresolved_token_records": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "duplicate_token_records": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "tool_call_records_encountered": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "distinct_tool_call_ids": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "tool_calls_attributed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unresolved_tool_call_ids": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "missing_tool_call_id_records": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unresolved_tool_call_records": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "duplicate_tool_call_records": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "completion_unknown_sessions": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "peak_concurrency_availability": {
+              "enum": [
+                "measured",
+                "unknown"
+              ]
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "validated_output": {
+      "type": "boolean"
+    },
+    "validation_issues": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "diagnostic_non_final": {
+      "type": "boolean"
     }
   },
   "allOf": [
     {
       "if": {
-        "properties": {"report_kind": {"const": "final"}},
-        "required": ["report_kind"]
+        "properties": {
+          "report_kind": {
+            "const": "final"
+          }
+        },
+        "required": [
+          "report_kind"
+        ]
       },
       "then": {
-        "required": ["agent_graph", "agent_launch_order"]
+        "required": [
+          "agent_graph",
+          "service_lane",
+          "agent_launch_order",
+          "telemetry",
+          "validated_output",
+          "validation_issues",
+          "diagnostic_non_final"
+        ],
+        "properties": {
+          "agent_graph": {
+            "required": [
+              "logical_topology_status",
+              "transport_sessions"
+            ],
+            "properties": {
+              "logical_topology_status": {
+                "const": "complete"
+              },
+              "nodes": {
+                "items": {
+                  "properties": {
+                    "transport_session_refs": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   ],
