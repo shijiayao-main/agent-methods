@@ -1,0 +1,52 @@
+README.ja.md
+  h_7dc1bf3887130d 34,41
+README.md
+  h_7dc1bf3887130d 34,41
+README.zh-CN.md
+  h_7dc1bf3887130d 34,41
+agents/orchestrator.md
+  h_7dc1bf3887130d 12
+agents/swarm-director.md
+  h_7dc1bf3887130d 22-23
+agents/swarm-executive.md
+  h_7dc1bf3887130d 12,21-22,105,115,177-178
+agents/swarm-lead.md
+  h_7dc1bf3887130d 14,19,23-24,43-44
+agents/user-writer.md
+  h_7dc1bf3887130d 12,19-20
+docs/swarm.md
+  h_7dc1bf3887130d 5,32,34,40,70
+skills/swarm/SKILL.md
+  h_7dc1bf3887130d 37-38,41,77-78,247
+skills/swarm/references/agent-owned-orchestration.md
+  h_7dc1bf3887130d 6-9,106-113,130-131,144-145
+skills/swarm/references/agent-visualization.md
+  h_7dc1bf3887130d 7-12,21-22,25-35,44-49,57-66,76,81-86,96-99,105,135,163-401,404-410,413-417,419-425,427-430,432-434,444-445,449-456
+skills/swarm/references/deployment.yaml
+  h_7dc1bf3887130d 3
+skills/swarm/references/governance.model.yaml
+  h_7dc1bf3887130d 7,9-45,766,788-795,844-847,872-875
+skills/swarm/references/report-template.html
+  h_7dc1bf3887130d 16,142-143,199-206,263,276
+skills/swarm/tools/activity_semantics.py
+  h_7dc1bf3887130d 1-91
+skills/swarm/tools/governance_check.py
+  h_7dc1bf3887130d 31,485-763,774-775,1196-1209,1225-1226,1237-1238
+skills/swarm/tools/governance_derive.py
+  h_7dc1bf3887130d 2,19-21,30-37,56-129,131-160,168-170,178-179,182-187,190-199,208-209,216-253,256,260,262
+skills/swarm/tools/report_validate.py
+  h_7dc1bf3887130d 12,15-16,27,51-1023,1068-1071,1077-1167,1190,1196-1197,1214-1219,1237-1256
+skills/swarm/tools/schema/report-data.schema.json
+  h_7dc1bf3887130d 2-3,5-10,12-15,18-57,61-69,71-74,77-83,87-109,111-130,138-148,150-204,206-214,217-223,225-228,237-241,243-253,262-271,273,275-306,311-335,338-380,388-454,459-469,471-475,477,479-499,501-503,505-509,512-551,555-776,782-789,792-822
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c6fe156d031f24232408e491c42f660579c7c560",
+  "prompts": {},
+  "humans": {
+    "h_7dc1bf3887130d": {
+      "author": "shijiayao <32740499+shijiayao-main@users.noreply.github.com>"
+    }
+  }
+}
