@@ -1,0 +1,64 @@
+README.ja.md
+  h_7dc1bf3887130d 41,77,124,144
+README.md
+  h_7dc1bf3887130d 41,77,124,144
+README.zh-CN.md
+  h_7dc1bf3887130d 41,77,124,144
+agents/orchestrator.md
+  h_7dc1bf3887130d 20-21,93,131-190,194,219,227,243
+agents/swarm-director.md
+  h_7dc1bf3887130d 38,43,45,47,49-55,80-81,87,100,109
+agents/swarm-executive.md
+  h_7dc1bf3887130d 25,47-59,121,128,134,151,163,173,179,193-196,202,204-205,207,217
+agents/swarm-lead.md
+  h_7dc1bf3887130d 38,42-52,84,94,140,151,157
+agents/user-writer.md
+  h_7dc1bf3887130d 27,42,47,49,54
+docs/combo.md
+  h_7dc1bf3887130d 38
+docs/expert-team.md
+  h_7dc1bf3887130d 17,54,61-63,70
+docs/swarm.md
+  h_7dc1bf3887130d 60,68,72-73
+docs/xqc-swarm.md
+  h_7dc1bf3887130d 37,58
+skills/commit-fusion/SKILL.md
+  h_7dc1bf3887130d 3,10-11,28,30,32,45-55,60-61,63-64,73,78,80-83,87,92
+skills/expert-team/SKILL.md
+  h_7dc1bf3887130d 14,28-29,56-80,83-84
+skills/swarm/SKILL.md
+  h_7dc1bf3887130d 37,41,69,73,110,124-126,146-150,156,159,162-222,231,233,239,241,249-256,259,264,283,291,305,308,314,316,319
+skills/swarm/references/agent-owned-orchestration.md
+  h_7dc1bf3887130d 21-81,159-161
+skills/swarm/references/agent-visualization.md
+  h_7dc1bf3887130d 1-168
+skills/swarm/references/deployment.yaml
+  h_7dc1bf3887130d 3
+skills/swarm/references/governance.model.yaml
+  h_7dc1bf3887130d 7,19,195,199,380-383,659,702-703,733,737-741,743-750
+skills/swarm/references/host-capabilities.json
+  h_7dc1bf3887130d 5,13,15-16,23-26,35-36,54-58,67-68
+skills/swarm/references/host-relay-transport.md
+  h_7dc1bf3887130d 1-105
+skills/swarm/references/report-template.html
+  h_7dc1bf3887130d 16,78-106,141-142,193-200,234-261
+skills/swarm/tools/report_validate.py
+  h_7dc1bf3887130d 47-102,115,119-120,150-164
+skills/swarm/tools/schema/report-data.schema.json
+  h_7dc1bf3887130d 6-9,14-136,138-148
+skills/swarm/tools/selftest.py
+  h_7dc1bf3887130d 62-64,76
+skills/xqc-swarm/SKILL.md
+  h_7dc1bf3887130d 14,18,54,64-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7d67368aeb364aecee8ec50d550464cc5fd8d2c3",
+  "prompts": {},
+  "humans": {
+    "h_7dc1bf3887130d": {
+      "author": "shijiayao <32740499+shijiayao-main@users.noreply.github.com>"
+    }
+  }
+}
